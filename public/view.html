@@ -73,6 +73,8 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
           <span class="mono" style="font-size:15px;color:#ECEDEF"><span id="tText" style="color:#E8864A"></span> <span id="tTotal" style="color:#7E8591"></span></span>
         </div>
 
+        <div id="now" style="border-top:1px solid #23262E;padding-top:14px;min-width:0"></div>
+
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:12px">
           <span style="color:#7E8591;font-size:13px">Coloured blocks are songs, tinted by score. Click a block to jump. Hover a pin to read the full comment.</span>
           <span style="flex:1"></span>
@@ -92,15 +94,10 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
           <div id="pins" style="position:relative"></div>
         </div>
 
-        <div style="border-top:1px solid #23262E;padding-top:14px">
-          <iframe id="scframe" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" style="border:0;border-radius:10px"></iframe>
-          <div style="margin-top:6px;font-size:12px;color:#7E8591"><span id="credit"></span></div>
-        </div>
       </section>
 
       <section style="background:#15171C;border:1px solid #23262E;border-radius:16px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
-        <div id="now" style="flex:1 1 280px;min-width:0"></div>
-        <div style="flex:2 1 420px;min-width:0">
+        <div style="flex:1 1 100%;min-width:0">
           <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8FA9FF;font-weight:600">Coming up</div>
           <div id="upcoming" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"></div>
         </div>
@@ -115,6 +112,10 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
           <button type="button" id="noteToggle" aria-expanded="false" class="ghost" style="height:44px;padding:0 16px;border-radius:10px;background:#262A33;border:0;font-size:14px">Read the full note</button>
         </div>
         <div id="noteBody" hidden style="max-width:70ch;font-size:15px;line-height:1.65;color:#C4C8D0"></div>
+      </section>
+      <section style="background:#15171C;border:1px solid #23262E;border-radius:16px;padding:16px 24px">
+        <iframe id="scframe" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" style="border:0;border-radius:10px"></iframe>
+        <div style="margin-top:6px;font-size:12px;color:#7E8591"><span id="credit"></span></div>
       </section>
     </main>
 
