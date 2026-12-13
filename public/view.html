@@ -137,6 +137,7 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
       <div id="editBlock">
         <div style="font-weight:600;font-size:14px">Private edit link <span style="font-weight:400;color:#E8864A">· keep this to yourself</span></div>
         <div style="display:flex;gap:8px;margin:6px 0 8px"><input id="editLink" readonly style="flex:1;min-width:0;background:#0D0E11;color:#ECEDEF;border:1px solid #3A3F4B;border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="editLink" style="height:42px;padding:0 14px;border-radius:10px;background:#262A33;border:0">Copy</button></div>
+        <a id="editOpen" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;height:40px;padding:0 14px;margin:0 0 10px;border-radius:10px;background:#262A33;color:#ECEDEF;text-decoration:none;font-size:14px">Open edit page in a new tab ↗</a>
         <p style="margin:0 0 8px;color:#A3A9B5;font-size:13px">This is the only way to edit or delete your page. It can’t be recovered if lost, and anyone who has it can change or delete your page.</p>
       </div>
       <div style="text-align:right;margin-top:12px"><button id="mClose" type="button" style="height:44px;padding:0 18px;border-radius:10px;background:#E8864A;color:#1A1109;border:0;font-weight:600">Done</button></div>
@@ -322,7 +323,7 @@ function boot(D) {
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     const viewUrl = location.origin + '/p/' + pageId;
     const editUrl = token ? location.origin + '/?edit=' + pageId + '&token=' + token : '';
-    $('viewLink').value = viewUrl; $('editLink').value = editUrl; $('editBlock').hidden = !editUrl;
+    $('viewLink').value = viewUrl; $('editLink').value = editUrl; if (editUrl) $('editOpen').href = editUrl; $('editBlock').hidden = !editUrl;
     $('saveLinks').hidden = false;
     const open = () => { $('modal').hidden = false; $('mClose').focus(); };
     const close = () => { $('modal').hidden = true; $('saveLinks').focus(); };
