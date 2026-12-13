@@ -5,41 +5,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Make a Mix Review page</title>
+
+<script>try{var t=localStorage.getItem("mr-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#0D0E11;--card:#15171C;--line:#23262E;--raised:#1D2027;--btn:#262A33;--line2:#2B2F39;--line3:#3A3F4B;--text:#ECEDEF;--muted:#A3A9B5;--faint:#7E8591;--bar:#565C69;--bodytxt:#C4C8D0;--accent:#E8864A;--onaccent:#1A1109;--blue:#8FA9FF;--bluetext:#B7C7FF;--onblue:#0E1530;--scoretxt:#F2A878;--strong:#FFFFFF;--blue16:rgba(143,169,255,.16);--blue30:rgba(143,169,255,.3);--blue14:rgba(143,169,255,.14);--orange14:rgba(232,134,74,.14);--wline:rgba(255,255,255,.14);--wstem:rgba(255,255,255,.3);--ring:rgba(236,237,239,.25);--overlay:rgba(0,0,0,.65);--tipshadow:rgba(0,0,0,.5);--tip:#23262E;--tipline:#3A3F4B;--errbg:#3a1d1d;--errline:#6b2b2b;--errtxt:#ffb4b4;--okbg:#14301f;--okline:#2b6b45;--oktxt:#b4ffd0;--dangerbg:#3a1d1d;--dangertxt:#ffb4b4;color-scheme:dark}
+:root[data-theme=light]{--bg:#F6F3EE;--card:#FFFFFF;--line:#E6E0D6;--raised:#F1ECE4;--btn:#EAE4DA;--line2:#DDD6CA;--line3:#CFC7BA;--text:#1E1B18;--muted:#6B645C;--faint:#8A8379;--bar:#CFC8BE;--bodytxt:#4A443D;--accent:#D9692A;--onaccent:#FFFFFF;--blue:#4361D8;--bluetext:#3350C0;--onblue:#FFFFFF;--scoretxt:#B4521B;--strong:#000000;--blue16:rgba(67,97,216,.12);--blue30:rgba(67,97,216,.22);--blue14:rgba(67,97,216,.10);--orange14:rgba(217,105,42,.12);--wline:rgba(60,40,20,.12);--wstem:rgba(60,40,20,.25);--ring:rgba(30,27,24,.18);--overlay:rgba(40,30,20,.35);--tipshadow:rgba(60,40,20,.18);--tip:#FFFFFF;--tipline:#DDD6CA;--errbg:#FBE9E7;--errline:#E9B7B0;--errtxt:#9A2A1F;--okbg:#E6F4EA;--okline:#A9D5B8;--oktxt:#1D6B3A;--dangerbg:#F9E3E0;--dangertxt:#9A2A1F;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:#0D0E11;color:#ECEDEF;font:15px/1.5 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:32px 24px 64px}
 h1{font:700 30px/1.15 'Space Grotesk',Inter,sans-serif;margin:0 0 6px}
 h2{font:700 18px 'Space Grotesk',Inter,sans-serif;margin:0 0 4px}
-p{margin:0 0 12px;color:#A3A9B5}
-a{color:#8FA9FF}
-.card{background:#15171C;border:1px solid #23262E;border-radius:16px;padding:20px 24px;margin:16px 0}
+p{margin:0 0 12px;color:var(--muted)}
+a{color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin:16px 0}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-.hint{font-size:13px;color:#7E8591;margin:0 0 6px}
-input,textarea,select{width:100%;background:#0D0E11;color:#ECEDEF;border:1px solid #3A3F4B;border-radius:10px;padding:10px 12px;font:inherit}
+.hint{font-size:13px;color:var(--faint);margin:0 0 6px}
+input,textarea,select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:inherit}
 textarea{min-height:150px;resize:vertical}
-input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:0 18px;height:44px}
-.primary{background:#E8864A;color:#1A1109;font-weight:600}
-.ghost{background:#262A33;color:#ECEDEF}
-.danger{background:#3a1d1d;color:#ffb4b4}
+.primary{background:var(--accent);color:var(--onaccent);font-weight:600}
+.ghost{background:var(--btn);color:var(--text)}
+.danger{background:var(--dangerbg);color:var(--dangertxt)}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.song{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #23262E}
-.song .t{flex:1;min-width:0}.song .t small{display:block;color:#7E8591}
+.song{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.song .t{flex:1;min-width:0}.song .t small{display:block;color:var(--faint)}
 .song select{width:110px}
-.cm{padding:10px 0;border-top:1px solid #23262E}
-.cm b{font-weight:600}.cm .ts{font-family:'JetBrains Mono',monospace;color:#E8864A;font-size:13px}
+.cm{padding:10px 0;border-top:1px solid var(--line)}
+.cm b{font-weight:600}.cm .ts{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px}
 .cm textarea{min-height:56px;margin-top:6px}
-.err{background:#3a1d1d;border:1px solid #6b2b2b;color:#ffb4b4;border-radius:10px;padding:10px 14px;margin:12px 0}
-.ok{background:#14301f;border:1px solid #2b6b45;color:#b4ffd0;border-radius:10px;padding:14px 16px;margin:12px 0}
-.ok code{display:block;word-break:break-all;background:#0D0E11;padding:8px 10px;border-radius:8px;margin:6px 0 12px;color:#ECEDEF}
+.err{background:var(--errbg);border:1px solid var(--errline);color:var(--errtxt);border-radius:10px;padding:10px 14px;margin:12px 0}
+.ok{background:var(--okbg);border:1px solid var(--okline);color:var(--oktxt);border-radius:10px;padding:14px 16px;margin:12px 0}
+.ok code{display:block;word-break:break-all;background:var(--bg);padding:8px 10px;border-radius:8px;margin:6px 0 12px;color:var(--text)}
 [hidden]{display:none!important}
-footer{font-size:12px;color:#7E8591;margin-top:28px;line-height:1.6}
+footer{font-size:12px;color:var(--faint);margin-top:28px;line-height:1.6}
 </style>
 </head>
 <body>
 <main>
+  <button id="themeBtn" type="button" class="ghost" style="float:right;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:10px"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <h1 id="h">Make a Mix Review page</h1>
   <p id="lead">Paste your SoundCloud mix link. All the timed comments and the tracklist in your description are read straight from SoundCloud, fresh every time your page opens. Scores and an overall note are optional extras.</p>
 
@@ -52,7 +57,7 @@ footer{font-size:12px;color:#7E8591;margin-top:28px;line-height:1.6}
     <label for="url">SoundCloud link</label>
     <input id="url" type="url" placeholder="https://soundcloud.com/you/your-mix" autocomplete="off">
     <div id="codeWrap" hidden><label for="code">Class code</label><input id="code" autocomplete="off"></div>
-    <div class="row" style="margin-top:14px"><button id="load" class="primary">Load my mix</button><span id="loading" hidden style="color:#A3A9B5">Reading SoundCloud…</span></div>
+    <div class="row" style="margin-top:14px"><button id="load" class="primary">Load my mix</button><span id="loading" hidden style="color:var(--muted)">Reading SoundCloud…</span></div>
   </div>
 
   <div id="form" hidden>
@@ -62,13 +67,13 @@ footer{font-size:12px;color:#7E8591;margin-top:28px;line-height:1.6}
     </div>
 
     <div class="card">
-      <h2>2. Score each song <span style="font-weight:400;color:#7E8591;font-size:14px">(optional)</span></h2>
+      <h2>2. Score each song <span style="font-weight:400;color:var(--faint);font-size:14px">(optional)</span></h2>
       <p class="hint">Scores 1–7. Skip any you like, or all of them.</p>
       <div id="songs"></div>
     </div>
 
     <div class="card">
-      <h2>3. Overall feedback <span style="font-weight:400;color:#7E8591;font-size:14px">(optional)</span></h2>
+      <h2>3. Overall feedback <span style="font-weight:400;color:var(--faint);font-size:14px">(optional)</span></h2>
       <p class="hint">First paragraph becomes the big opening line. Blank lines separate paragraphs. **bold** and *italic* work. Ask your reviewer before pasting their words.</p>
       <textarea id="note" maxlength="12000"></textarea>
     </div>
@@ -154,6 +159,17 @@ $('del').onclick = async () => {
     $('h').textContent = 'Edit your Mix Review page'; $('step1').hidden = true; $('del').hidden = false; $('lead').textContent = 'Change your scores or note, then save.';
     try { const j = await api('/api/pages/' + encodeURIComponent(editId) + '/edit', { headers: { 'x-edit-token': editToken || '' } }); render(j.sc, j.record); } catch (e) { showErr(e.message); }
   }
+})();
+
+// ---- light / dark switch
+(function () {
+  const btn = document.getElementById('themeBtn'); if (!btn) return;
+  const root = document.documentElement;
+  const paint = () => { const dark = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.querySelector('.sun').style.display = dark ? 'block' : 'none'; btn.querySelector('.moon').style.display = dark ? 'none' : 'block'; };
+  btn.onclick = () => { const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try { localStorage.setItem('mr-theme', next); } catch (e) {} paint(); };
+  paint();
 })();
 </script>
 </body>
