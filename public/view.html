@@ -73,7 +73,7 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
           <span class="mono" style="font-size:15px;color:#ECEDEF"><span id="tText" style="color:#E8864A"></span> <span id="tTotal" style="color:#7E8591"></span></span>
         </div>
 
-        <div id="now" style="border-top:1px solid #23262E;padding-top:14px;min-width:0"></div>
+        <div id="now" style="border-top:1px solid #23262E;padding-top:14px;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px"></div>
 
         <div style="position:relative">
           <div id="lane" style="position:relative;height:30px"></div>
@@ -267,13 +267,14 @@ function boot(D) {
       el.style.boxShadow = isNext ? '0 0 0 3px rgba(236,237,239,.25)' : 'none'; el.style.zIndex = isNext ? 20 : ''; el.style.opacity = past ? .45 : 1; });
     $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); $('iconPause').hidden = !playing; $('iconPlay').hidden = playing;
 
-    let now = '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#E8864A;font-weight:600">Now playing</div>' +
-      '<div class="mono" style="margin-top:10px;font-size:13px;color:#A3A9B5">Song ' + cur.n + ' of ' + L.length + (cur.score ? ' · Score ' + cur.score : '') + ' · ' + fmt(T - cur.start) + ' in</div>' +
-      '<div class="head" style="margin-top:4px;font-size:24px;line-height:1.2;font-weight:700">' + esc(cur.title) + '</div>' +
-      (cur.score ? '<span class="mono" style="' + tagStyle(cur.score) + '">Score ' + cur.score + '</span>' : '') +
-      (cur.artist ? '<div style="margin-top:4px;font-size:15px;color:#A3A9B5">' + esc(cur.artist) + '</div>' : '');
-    if (nextSong) now += '<div style="margin-top:16px;padding-top:14px;border-top:1px solid #23262E;font-size:13px;color:#A3A9B5">Next in <span class="mono" style="color:#ECEDEF">' + fmt(nextSong.start - T) + '</span>' +
-      '<div style="margin-top:4px;font-size:14px;color:#ECEDEF"><span class="mono" style="color:#7E8591">#' + nextSong.n + '</span> ' + esc(nextSong.title) + '</div>' +
+    let now = '<div style="min-width:0;flex:1 1 260px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#E8864A;font-weight:600">Now playing</div>' +
+      '<div class="mono" style="margin-top:6px;font-size:13px;color:#A3A9B5">Song ' + cur.n + ' of ' + L.length + (cur.score ? ' · Score ' + cur.score : '') + ' · ' + fmt(T - cur.start) + ' in</div>' +
+      '<div class="head" style="margin-top:2px;font-size:24px;line-height:1.2;font-weight:700">' + esc(cur.title) + '</div>' +
+      (cur.artist ? '<div style="margin-top:2px;font-size:15px;color:#A3A9B5">' + esc(cur.artist) + '</div>' : '') +
+      (cur.score ? '<span class="mono" style="' + tagStyle(cur.score) + '">Score ' + cur.score + '</span>' : '') + '</div>';
+    if (nextSong) now += '<div style="min-width:0;flex:0 1 320px;text-align:right;margin-left:auto"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8FA9FF;font-weight:600">Next in <span class="mono" style="color:#ECEDEF">' + fmt(nextSong.start - T) + '</span></div>' +
+      '<div style="margin-top:6px;font-size:16px;line-height:1.3;color:#ECEDEF"><span class="mono" style="color:#7E8591">#' + nextSong.n + '</span> ' + esc(nextSong.title) + '</div>' +
+      (nextSong.artist ? '<div style="margin-top:2px;font-size:14px;color:#A3A9B5">' + esc(nextSong.artist) + '</div>' : '') +
       (nextSong.score ? '<span class="mono" style="' + tagStyle(nextSong.score) + '">Score ' + nextSong.score + (nextSong.score === cur.score ? ' (same)' : ' next') + '</span>' : '') + '</div>';
     $('now').innerHTML = now;
 
