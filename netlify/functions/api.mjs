@@ -17,14 +17,7 @@ const okToken = (record, token) => {
 function cleanInput(body, songCount) {
   const str = (v, n) => String(v == null ? '' : v).replace(/\u0000/g, '').slice(0, n);
   const scores = Array.isArray(body.scores) ? body.scores.slice(0, 60).map((s) => { const n = Number(s); return Number.isInteger(n) && n >= 1 && n <= 7 ? n : 0; }) : [];
-  const replies = {};
-  if (body.replies && typeof body.replies === 'object') {
-    for (const [cid, list] of Object.entries(body.replies).slice(0, 300)) {
-      const arr = (Array.isArray(list) ? list : [list]).map((t) => str(t, 600).trim()).filter(Boolean).slice(0, 5);
-      if (arr.length) replies[str(cid, 40)] = arr;
-    }
-  }
-  return { reviewer: str(body.reviewer, 80).trim(), note: str(body.note, 12000), scores, replies };
+  return { note: str(body.note, 12000), scores };
 }
 
 async function readBody(req) {
@@ -66,7 +59,7 @@ export default async function handler(req) {
       const rec = await pages.get(id);
       if (!rec) throw httpError(404, 'Page not found.');
       const token = req.headers.get('x-edit-token');
-      const publicRec = { reviewer: rec.reviewer, note: rec.note, scores: rec.scores, replies: rec.replies };
+      const publicRec = { note: rec.note, scores: rec.scores };
 
       if (parts.length === 2 && method === 'GET') {
         const live = await loadLive(rec.scUrl);

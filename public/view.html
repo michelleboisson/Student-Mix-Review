@@ -38,6 +38,7 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
     <div style="max-width:1440px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
       <span class="head" style="font-weight:700;font-size:17px;letter-spacing:.01em">Mix Review</span>
       <span style="flex:1"></span>
+      <button id="saveLinks" type="button" hidden class="ghost" style="height:36px;padding:0 14px;border-radius:10px;background:#262A33;border:0;font-size:14px">Save links</button>
       <span style="display:flex;align-items:center;gap:10px;color:#A3A9B5;font-size:14px">
         <span id="ownerAv" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#E8864A;color:#1A1109;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px"></span>
         <span id="ownerName"></span>
@@ -107,9 +108,7 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
 
       <section id="noteSection" style="background:#15171C;border:1px solid #23262E;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <span id="revAv" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#8FA9FF;color:#0E1530;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center"></span>
-          <b id="revName" style="font-weight:600;font-size:14px"></b>
-          <span style="font-size:13px;color:#7E8591">Overall feedback</span>
+          <b style="font-weight:600;font-size:14px">Overall feedback</b>
         </div>
         <div id="lead" style="display:flex;flex-direction:column;gap:12px;max-width:62ch"></div>
         <div id="noteToggleWrap" style="border-top:1px solid #23262E;padding-top:18px">
@@ -128,8 +127,23 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
     </aside>
   </div>
 
+  <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle" style="position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100">
+    <div style="background:#15171C;border:1px solid #3A3F4B;border-radius:16px;max-width:560px;width:100%;padding:24px;max-height:90vh;overflow:auto">
+      <h2 id="mTitle" class="head" style="margin:0 0 6px;font-size:22px">Save your links</h2>
+      <p style="margin:0 0 16px;color:#A3A9B5;font-size:14px">Copy both somewhere safe, like a note or password manager.</p>
+      <div style="font-weight:600;font-size:14px">Share link <span style="font-weight:400;color:#7E8591">· anyone with this can view your page</span></div>
+      <div style="display:flex;gap:8px;margin:6px 0 16px"><input id="viewLink" readonly style="flex:1;min-width:0;background:#0D0E11;color:#ECEDEF;border:1px solid #3A3F4B;border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="viewLink" style="height:42px;padding:0 14px;border-radius:10px;background:#262A33;border:0">Copy</button></div>
+      <div id="editBlock">
+        <div style="font-weight:600;font-size:14px">Private edit link <span style="font-weight:400;color:#E8864A">· keep this to yourself</span></div>
+        <div style="display:flex;gap:8px;margin:6px 0 8px"><input id="editLink" readonly style="flex:1;min-width:0;background:#0D0E11;color:#ECEDEF;border:1px solid #3A3F4B;border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="editLink" style="height:42px;padding:0 14px;border-radius:10px;background:#262A33;border:0">Copy</button></div>
+        <p style="margin:0 0 8px;color:#A3A9B5;font-size:13px">This is the only way to edit or delete your page. It can’t be recovered if lost, and anyone who has it can change or delete your page.</p>
+      </div>
+      <div style="text-align:right;margin-top:12px"><button id="mClose" type="button" style="height:44px;padding:0 18px;border-radius:10px;background:#E8864A;color:#1A1109;border:0;font-weight:600">Done</button></div>
+    </div>
+  </div>
+
   <footer style="max-width:1440px;margin:0 auto;padding:0 32px 32px;color:#7E8591;font-size:12px;line-height:1.6">
-    Audio, comments, tracklist and waveform are read live from SoundCloud and are not saved here. This site saves only what the maker typed: the song scores, the overall note and any replies. The maker can delete this page at any time with their private edit link.
+    Audio, comments, tracklist and waveform are read live from SoundCloud and are not saved here. This site saves only what the maker typed: the song scores and the overall note. The maker can delete this page at any time with their private edit link.
   </footer>
 </div>
 
@@ -169,7 +183,7 @@ function boot(D) {
 
   const sorted = SONGS.slice().sort((a, b) => a.start - b.start), seen = {};
   const L = sorted.map((s, i) => { const first = seen[s.key] === undefined; if (first) seen[s.key] = i + 1; return { n: i + 1, start: s.start, end: i + 1 < sorted.length ? sorted[i + 1].start : TOTAL, title: s.title, artist: s.artist, score: s.score, ret: first ? 0 : seen[s.key], ts: fmt(s.start) }; });
-  const COMMENTS = SC.comments.map((c) => ({ ...c, owner: c.userId === SC.owner.id, replies: ((REC.replies || {})[c.id] || []).map((t) => ({ owner: true, name: OWNER, text: t })) }));
+  const COMMENTS = SC.comments.map((c) => ({ ...c, owner: c.userId === SC.owner.id, replies: [] }));
   const all = COMMENTS.slice().sort((a, b) => a.t - b.t);
   const auOf = (c) => c.owner ? { name: OWNER, initial: ownerInitial, bg: '#E8864A', fg: '#1A1109' } : { name: c.name, initial: (c.name[0] || '?').toUpperCase(), bg: '#8FA9FF', fg: '#0E1530' };
   const songAt = (t) => { let r = L[0]; for (const s of L) { if (s.start <= t) r = s; } return r; };
@@ -189,8 +203,6 @@ function boot(D) {
   (function () {
     const note = (REC.note || '').trim();
     if (!note) { $('noteSection').hidden = true; return; }
-    const rev = REC.reviewer || 'Reviewer';
-    $('revName').textContent = rev; $('revAv').textContent = (rev[0] || '?').toUpperCase();
     const lines = note.split('\n'); let i = 0, lead = '';
     while (i < lines.length && lines[i].trim() === '') i++;
     while (i < lines.length && lines[i].trim() !== '') { lead += '<p class="head" style="margin:0;font-size:26px;line-height:1.35;font-weight:500;letter-spacing:-.01em;color:#ECEDEF">' + parseInline(lines[i]) + '</p>'; i++; }
@@ -298,6 +310,30 @@ function boot(D) {
   document.addEventListener('click', (e) => { const el = e.target.closest('[data-seek]'); if (el) seek(Number(el.dataset.seek)); });
   $('msg').hidden = true; $('app').hidden = false;
   update();
+
+  // ----- save-links box (edit token comes from the #hash after saving, or from this browser's memory)
+  (function () {
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const fresh = hash.has('new');
+    let token = hash.get('edit') || '';
+    try { if (token) localStorage.setItem('mr:' + pageId, token); else token = localStorage.getItem('mr:' + pageId) || ''; } catch (e) {}
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    const viewUrl = location.origin + '/p/' + pageId;
+    const editUrl = token ? location.origin + '/?edit=' + pageId + '&token=' + token : '';
+    $('viewLink').value = viewUrl; $('editLink').value = editUrl; $('editBlock').hidden = !editUrl;
+    $('saveLinks').hidden = false;
+    const open = () => { $('modal').hidden = false; $('mClose').focus(); };
+    const close = () => { $('modal').hidden = true; $('saveLinks').focus(); };
+    $('saveLinks').onclick = open; $('mClose').onclick = close;
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) close(); });
+    document.querySelectorAll('.cp').forEach((b) => b.onclick = async () => {
+      const inp = $(b.dataset.for); inp.select();
+      try { await navigator.clipboard.writeText(inp.value); b.textContent = 'Copied'; } catch (e) { document.execCommand('copy'); b.textContent = 'Copied'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+    });
+    if (fresh) open();
+  })();
 }
 </script>
 </body>
