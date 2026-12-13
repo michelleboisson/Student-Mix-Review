@@ -52,8 +52,8 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
       <section style="background:#15171C;border:1px solid #23262E;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:16px">
         <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
           <button id="play" aria-label="Play" style="width:64px;height:64px;border-radius:50%;background:#E8864A;color:#1A1109;border:0;display:flex;align-items:center;justify-content:center;flex:none">
-            <svg id="iconPause" hidden width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-            <svg id="iconPlay" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="iconPause" style="display:none" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg id="iconPlay" style="display:block" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           </button>
           <div style="flex:1 1 320px;min-width:0">
             <h1 id="title" class="head" style="margin:0;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-.01em"></h1>
@@ -265,7 +265,7 @@ function boot(D) {
     pinEls.forEach((el, i) => { const c = all[i], au = auOf(c), isNext = i === upIdx, past = c.t < T - 15;
       el.style.background = au.bg; el.style.color = au.fg; el.style.border = '2px solid ' + (isNext ? '#ECEDEF' : au.bg);
       el.style.boxShadow = isNext ? '0 0 0 3px rgba(236,237,239,.25)' : 'none'; el.style.zIndex = isNext ? 20 : ''; el.style.opacity = past ? .45 : 1; });
-    $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); $('iconPause').hidden = !playing; $('iconPlay').hidden = playing;
+    $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); $('iconPause').style.display = playing ? '' : 'none'; $('iconPlay').style.display = playing ? 'none' : '';
 
     let now = '<div style="min-width:0;flex:1 1 260px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#E8864A;font-weight:600">Now playing</div>' +
       '<div class="mono" style="margin-top:6px;font-size:13px;color:#A3A9B5">Song ' + cur.n + ' of ' + L.length + (cur.score ? ' · Score ' + cur.score : '') + ' · ' + fmt(T - cur.start) + ' in</div>' +
