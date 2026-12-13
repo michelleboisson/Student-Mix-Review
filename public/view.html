@@ -37,9 +37,10 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
   <div style="border-bottom:1px solid #22252D">
     <div style="max-width:1440px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
       <span class="head" style="font-weight:700;font-size:17px;letter-spacing:.01em">Mix Review</span>
+      <a id="newPage" href="/" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:#262A33;color:#ECEDEF;text-decoration:none;font-size:14px;border:0">Make a new mix page</a>
       <span style="flex:1"></span>
-      <button id="saveLinks" type="button" hidden class="ghost" style="height:36px;padding:0 14px;border-radius:10px;background:#262A33;border:0;font-size:14px">Save links</button>
-      <a id="newPage" href="/" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:#262A33;color:#ECEDEF;text-decoration:none;font-size:14px">Make a new page</a>
+      <a id="editBtn" href="#" hidden class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:#262A33;color:#ECEDEF;text-decoration:none;font-size:14px;border:0">Edit</a>
+      <button id="shareBtn" type="button" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:#262A33;color:#ECEDEF;text-decoration:none;font-size:14px;border:0">Share</button>
       <span style="display:flex;align-items:center;gap:10px;color:#A3A9B5;font-size:14px">
         <span id="ownerAv" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#E8864A;color:#1A1109;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px"></span>
         <span id="ownerName"></span>
@@ -325,10 +326,15 @@ function boot(D) {
     const viewUrl = location.origin + '/p/' + pageId;
     const editUrl = token ? location.origin + '/?edit=' + pageId + '&token=' + token : '';
     $('viewLink').value = viewUrl; $('editLink').value = editUrl; if (editUrl) $('editOpen').href = editUrl; $('editBlock').hidden = !editUrl;
-    $('saveLinks').hidden = false;
     const open = () => { $('modal').hidden = false; $('mClose').focus(); };
-    const close = () => { $('modal').hidden = true; $('saveLinks').focus(); };
-    $('saveLinks').onclick = open; $('mClose').onclick = close;
+    const close = () => { $('modal').hidden = true; };
+    $('mClose').onclick = close;
+    if (editUrl) { $('editBtn').href = editUrl; $('editBtn').hidden = false; }
+    $('shareBtn').onclick = async () => {
+      const b = $('shareBtn');
+      try { await navigator.clipboard.writeText(viewUrl); } catch (e) { $('viewLink').select(); try { document.execCommand('copy'); } catch (e2) {} }
+      b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Share'; }, 1800);
+    };
     $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) close(); });
     document.querySelectorAll('.cp').forEach((b) => b.onclick = async () => {
