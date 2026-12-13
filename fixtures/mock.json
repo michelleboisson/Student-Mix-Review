@@ -1,0 +1,17 @@
+{
+  "track": {
+    "id": 1, "kind": "track", "title": "Example Mix (mock data)", "duration": 1800000,
+    "permalink_url": "https://soundcloud.com/example-dj/example-mix",
+    "user": { "id": 10, "username": "Example DJ" },
+    "description": "Tracklist\n0:00 Opening Groove - Artist One\n(2) 4:30 Second Wind - Artist Two\n(3) 9:10 Rising Up (Extended Mix) - Artist Three\n15:00 Opening Groove - Artist One\n22:45 Landing - Artist Four",
+    "mockBars": null
+  },
+  "comments": [
+    { "id": 101, "timestamp": 20000, "body": "Lovely opener, steady build.", "user": { "id": 20, "username": "Reviewer Ray" } },
+    { "id": 102, "timestamp": 275000, "body": "Great phrasing in this transition.", "user": { "id": 20, "username": "Reviewer Ray" } },
+    { "id": 103, "timestamp": 300000, "body": "Meant to bring this in earlier.", "user": { "id": 10, "username": "Example DJ" } },
+    { "id": 104, "timestamp": 700000, "body": "Would want a clearer build into this around 9:10.", "user": { "id": 20, "username": "Reviewer Ray" } },
+    { "id": 105, "timestamp": 1000000, "body": "<b>HTML should show as text</b> not as markup", "user": { "id": 20, "username": "Reviewer Ray" } },
+    { "id": 106, "timestamp": null, "body": "General comment with no timestamp", "user": { "id": 20, "username": "Reviewer Ray" } }
+  ]
+}

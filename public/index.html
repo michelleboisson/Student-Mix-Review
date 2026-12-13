@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Make a Mix Review page</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0D0E11;color:#ECEDEF;font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 24px 64px}
+h1{font:700 30px/1.15 'Space Grotesk',Inter,sans-serif;margin:0 0 6px}
+h2{font:700 18px 'Space Grotesk',Inter,sans-serif;margin:0 0 4px}
+p{margin:0 0 12px;color:#A3A9B5}
+a{color:#8FA9FF}
+.card{background:#15171C;border:1px solid #23262E;border-radius:16px;padding:20px 24px;margin:16px 0}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.hint{font-size:13px;color:#7E8591;margin:0 0 6px}
+input,textarea,select{width:100%;background:#0D0E11;color:#ECEDEF;border:1px solid #3A3F4B;border-radius:10px;padding:10px 12px;font:inherit}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:0 18px;height:44px}
+.primary{background:#E8864A;color:#1A1109;font-weight:600}
+.ghost{background:#262A33;color:#ECEDEF}
+.danger{background:#3a1d1d;color:#ffb4b4}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.song{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #23262E}
+.song .t{flex:1;min-width:0}.song .t small{display:block;color:#7E8591}
+.song select{width:110px}
+.cm{padding:10px 0;border-top:1px solid #23262E}
+.cm b{font-weight:600}.cm .ts{font-family:'JetBrains Mono',monospace;color:#E8864A;font-size:13px}
+.cm textarea{min-height:56px;margin-top:6px}
+.err{background:#3a1d1d;border:1px solid #6b2b2b;color:#ffb4b4;border-radius:10px;padding:10px 14px;margin:12px 0}
+.ok{background:#14301f;border:1px solid #2b6b45;color:#b4ffd0;border-radius:10px;padding:14px 16px;margin:12px 0}
+.ok code{display:block;word-break:break-all;background:#0D0E11;padding:8px 10px;border-radius:8px;margin:6px 0 12px;color:#ECEDEF}
+[hidden]{display:none!important}
+footer{font-size:12px;color:#7E8591;margin-top:28px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h">Make a Mix Review page</h1>
+  <p id="lead">Paste your SoundCloud mix link. Your reviewer's timed comments and the tracklist in your description are read straight from SoundCloud. You add the scores, the overall note and your replies.</p>
+
+  <div id="err" class="err" hidden role="alert"></div>
+  <div id="done" class="ok" hidden></div>
+
+  <div class="card" id="step1">
+    <h2>1. Your SoundCloud mix</h2>
+    <p class="hint">The track must be public. Put the tracklist in the description, one song per line, like <span style="font-family:'JetBrains Mono',monospace">0:00 Title - Artist</span>.</p>
+    <label for="url">SoundCloud link</label>
+    <input id="url" type="url" placeholder="https://soundcloud.com/you/your-mix" autocomplete="off">
+    <div id="codeWrap" hidden><label for="code">Class code</label><input id="code" autocomplete="off"></div>
+    <div class="row" style="margin-top:14px"><button id="load" class="primary">Load my mix</button><span id="loading" hidden style="color:#A3A9B5">Reading SoundCloud…</span></div>
+  </div>
+
+  <div id="form" hidden>
+    <div class="card">
+      <h2 id="mixTitle"></h2>
+      <p id="mixMeta"></p>
+      <label for="reviewer">Reviewer name</label>
+      <input id="reviewer" maxlength="80" placeholder="e.g. Jess Here">
+    </div>
+
+    <div class="card">
+      <h2>2. Score each song</h2>
+      <p class="hint">Scores 1–7. Leave blank for none.</p>
+      <div id="songs"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Overall feedback</h2>
+      <p class="hint">First paragraph becomes the big opening line. Blank lines separate paragraphs. **bold** and *italic* work. Ask your reviewer before pasting their words.</p>
+      <textarea id="note" maxlength="12000"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>4. Your replies (optional)</h2>
+      <p class="hint">Reply to a timed comment. Replies show under the comment on your page.</p>
+      <div id="comments"></div>
+    </div>
+
+    <div class="row">
+      <button id="save" class="primary">Save my page</button>
+      <button id="del" class="danger" hidden>Delete this page</button>
+    </div>
+  </div>
+
+  <footer>
+    SoundCloud audio, comments and tracklist are read live from SoundCloud and are never saved on this site. Only what you type here (scores, note, replies, reviewer name and your link) is saved. Anyone with your page link can view it. Keep your private edit link to change or delete the page; nobody else can. Not affiliated with SoundCloud.
+  </footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = (n) => String(n).padStart(2, '0'); return h ? h + ':' + p(m) + ':' + p(x) : m + ':' + p(x); };
+const qs = new URLSearchParams(location.search);
+const editId = qs.get('edit'), editToken = qs.get('token');
+let SC = null;
+
+function showErr(m) { $('err').textContent = m; $('err').hidden = !m; if (m) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'content-type': 'application/json', ...(opts.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+
+function render(sc, rec) {
+  SC = sc;
+  $('mixTitle').textContent = sc.title;
+  $('mixMeta').textContent = 'by ' + sc.owner.name + ' · ' + fmt(sc.duration) + ' · ' + sc.songs.length + ' songs found · ' + sc.comments.length + ' timed comments';
+  $('reviewer').value = rec.reviewer || '';
+  $('note').value = rec.note || '';
+  const scores = rec.scores || [];
+  $('songs').innerHTML = sc.songs.length ? sc.songs.map((s, i) => {
+    const cur = scores[i] || s.descScore || '';
+    return '<div class="song"><div class="t">' + esc(s.title) + '<small>' + fmt(s.start) + (s.artist ? ' · ' + esc(s.artist) : '') + '</small></div>' +
+      '<select data-i="' + i + '" aria-label="Score for ' + esc(s.title) + '"><option value="">—</option>' + [1, 2, 3, 4, 5, 6, 7].map((n) => '<option' + (n == cur ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>';
+  }).join('') : '<p>No tracklist found in the description yet. Add lines like “0:00 Title - Artist” on SoundCloud, then reload.</p>';
+  const reps = rec.replies || {};
+  $('comments').innerHTML = sc.comments.length ? sc.comments.map((c) =>
+    '<div class="cm"><span class="ts">' + fmt(c.t) + '</span> <b>' + esc(c.name) + '</b><div>' + esc(c.text) + '</div>' +
+    '<textarea data-c="' + esc(c.id) + '" placeholder="Your reply (optional)" aria-label="Reply to ' + esc(c.name) + ' at ' + fmt(c.t) + '">' + esc((reps[c.id] || []).join('\n\n')) + '</textarea></div>').join('')
+    : '<p>No timed comments yet.</p>';
+  $('form').hidden = false;
+}
+
+function collect() {
+  const scores = Array.from(document.querySelectorAll('#songs select')).map((s) => Number(s.value) || 0);
+  const replies = {};
+  document.querySelectorAll('#comments textarea').forEach((t) => { const v = t.value.trim(); if (v) replies[t.dataset.c] = v.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean); });
+  return { reviewer: $('reviewer').value, note: $('note').value, scores, replies };
+}
+
+$('load').onclick = async () => {
+  showErr('');
+  const u = $('url').value.trim(); if (!u) return showErr('Paste your SoundCloud link first.');
+  $('loading').hidden = false; $('load').disabled = true;
+  try { const j = await api('/api/sc?url=' + encodeURIComponent(u)); render(j.sc, {}); } catch (e) { showErr(e.message); }
+  $('loading').hidden = true; $('load').disabled = false;
+};
+
+$('save').onclick = async () => {
+  showErr(''); $('save').disabled = true;
+  try {
+    const data = collect();
+    if (editId) {
+      await api('/api/pages/' + encodeURIComponent(editId), { method: 'PUT', headers: { 'x-edit-token': editToken }, body: JSON.stringify(data) });
+      const link = location.origin + '/p/' + editId;
+      $('done').innerHTML = 'Saved. <a href="' + esc(link) + '">Open your page</a>'; $('done').hidden = false;
+    } else {
+      const j = await api('/api/pages', { method: 'POST', body: JSON.stringify({ ...data, scUrl: SC.url, code: $('code').value }) });
+      const view = location.origin + j.viewPath, edit = location.origin + j.editPath;
+      $('done').innerHTML = '<b>Your page is ready.</b><br>Share this link with anyone:<code>' + esc(view) + '</code>' +
+        '<b>Save this private edit link.</b> It is the only way to change or delete your page, and it can’t be recovered:<code>' + esc(edit) + '</code>' +
+        '<a href="' + esc(view) + '">Open my page</a>';
+      $('done').hidden = false; $('step1').hidden = true; $('form').hidden = true;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) { showErr(e.message); }
+  $('save').disabled = false;
+};
+
+$('del').onclick = async () => {
+  if (!confirm('Delete this page for good? The link will stop working.')) return;
+  try { await api('/api/pages/' + encodeURIComponent(editId), { method: 'DELETE', headers: { 'x-edit-token': editToken } }); $('form').hidden = true; $('done').textContent = 'Your page has been deleted.'; $('done').hidden = false; } catch (e) { showErr(e.message); }
+};
+
+(async function init() {
+  try { const c = await api('/api/config'); $('codeWrap').hidden = !c.codeRequired; } catch {}
+  if (editId) {
+    $('h').textContent = 'Edit your Mix Review page'; $('step1').hidden = true; $('del').hidden = false; $('lead').textContent = 'Change your scores, note or replies, then save.';
+    try { const j = await api('/api/pages/' + encodeURIComponent(editId) + '/edit', { headers: { 'x-edit-token': editToken || '' } }); render(j.sc, j.record); } catch (e) { showErr(e.message); }
+  }
+})();
+</script>
+</body>
+</html>

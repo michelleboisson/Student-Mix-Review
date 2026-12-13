@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mix Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0D0E11}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#8FA9FF}
+.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+.head{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+.pin .tip{display:none}
+.pin:hover .tip,.pin:focus-visible .tip{display:block}
+.pin:hover{z-index:30}
+.seek{-webkit-appearance:none;appearance:none;position:absolute;left:0;top:0;width:100%;height:100%;margin:0;background:transparent;opacity:0;cursor:pointer}
+.seek::-webkit-slider-runnable-track{background:transparent;height:100%}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:200px}
+.seek::-moz-range-thumb{width:2px;height:200px;border:0;background:transparent}
+.wavewrap:focus-within{outline:2px solid #8FA9FF;outline-offset:3px;border-radius:6px}
+button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
+.tsl{background:rgba(143,169,255,.16);color:#B7C7FF;border:0;border-radius:6px;padding:0 6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;line-height:22px}
+.tsl:hover{background:rgba(143,169,255,.3)}
+.row:hover{filter:brightness(1.25)}
+.ghost:hover{background:#262A33}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="msg" style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#A3A9B5;font-family:Inter,system-ui,sans-serif;padding:24px;text-align:center">Loading the review…</div>
+
+<div id="app" hidden style="min-height:100vh;background:#0D0E11;color:#ECEDEF;font-family:Inter,system-ui,sans-serif;font-size:15px">
+  <div style="border-bottom:1px solid #22252D">
+    <div style="max-width:1440px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <span class="head" style="font-weight:700;font-size:17px;letter-spacing:.01em">Mix Review</span>
+      <span style="flex:1"></span>
+      <span style="display:flex;align-items:center;gap:10px;color:#A3A9B5;font-size:14px">
+        <span id="ownerAv" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#E8864A;color:#1A1109;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px"></span>
+        <span id="ownerName"></span>
+      </span>
+    </div>
+  </div>
+
+  <div style="max-width:1440px;margin:0 auto;padding:24px 32px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+    <main style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">
+
+      <section style="background:#15171C;border:1px solid #23262E;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
+          <button id="play" aria-label="Play" style="width:64px;height:64px;border-radius:50%;background:#E8864A;color:#1A1109;border:0;display:flex;align-items:center;justify-content:center;flex:none">
+            <svg id="iconPause" hidden width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg id="iconPlay" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div style="flex:1 1 320px;min-width:0">
+            <h1 id="title" class="head" style="margin:0;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-.01em"></h1>
+            <div id="sub" style="margin-top:6px;color:#A3A9B5;font-size:14px"></div>
+          </div>
+          <div style="display:flex;gap:20px;color:#A3A9B5;font-size:13px">
+            <div><div id="count" class="mono" style="font-size:22px;font-weight:700;color:#ECEDEF"></div>comments</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+          <button id="prev" aria-label="Previous song" class="ghost" style="width:44px;height:44px;border-radius:10px;background:#1D2027;border:0;display:flex;align-items:center;justify-content:center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M19 5v14L9 12z"/></svg>
+          </button>
+          <button id="next" aria-label="Next song" class="ghost" style="width:44px;height:44px;border-radius:10px;background:#1D2027;border:0;display:flex;align-items:center;justify-content:center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M5 5v14l10-7z"/></svg>
+          </button>
+          <span class="mono" style="font-size:15px;color:#ECEDEF"><span id="tText" style="color:#E8864A"></span> <span id="tTotal" style="color:#7E8591"></span></span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:12px">
+          <span style="color:#7E8591;font-size:13px">Coloured blocks are songs, tinted by score. Click a block to jump. Hover a pin to read the full comment.</span>
+          <span style="flex:1"></span>
+          <span style="display:flex;align-items:center;gap:6px;color:#A3A9B5;font-size:12px"><span aria-hidden="true" style="width:14px;height:10px;background:#272B35;border-top:2px solid #8FA9FF;display:inline-block"></span>Return of an earlier track</span>
+          <span style="display:flex;align-items:center;gap:6px;color:#A3A9B5;font-size:12px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:#8FA9FF;display:inline-block"></span>Commenters</span>
+          <span style="display:flex;align-items:center;gap:6px;color:#A3A9B5;font-size:12px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:#E8864A;display:inline-block"></span><span id="legendOwner"></span></span>
+        </div>
+
+        <div style="position:relative">
+          <div id="lane" style="position:relative;height:30px"></div>
+          <div class="wavewrap" style="position:relative;height:110px;margin-top:6px">
+            <div id="bars" style="position:absolute;inset:0;display:flex;align-items:center;gap:1px"></div>
+            <div id="playhead" aria-hidden="true" style="position:absolute;left:0;top:-36px;bottom:0;width:2px;background:#ECEDEF;pointer-events:none"></div>
+            <input id="seek" class="seek" type="range" min="0" step="1" value="0" aria-label="Seek within the mix">
+          </div>
+          <div id="lines" aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:146px;pointer-events:none"></div>
+          <div id="pins" style="position:relative"></div>
+        </div>
+
+        <div style="border-top:1px solid #23262E;padding-top:14px">
+          <iframe id="scframe" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" style="border:0;border-radius:10px"></iframe>
+          <div style="margin-top:6px;font-size:12px;color:#7E8591"><span id="credit"></span></div>
+        </div>
+      </section>
+
+      <section style="background:#15171C;border:1px solid #23262E;border-radius:16px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+        <div id="now" style="flex:1 1 280px;min-width:0"></div>
+        <div style="flex:2 1 420px;min-width:0">
+          <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8FA9FF;font-weight:600">Coming up</div>
+          <div id="upcoming" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </section>
+
+      <section id="noteSection" style="background:#15171C;border:1px solid #23262E;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span id="revAv" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#8FA9FF;color:#0E1530;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center"></span>
+          <b id="revName" style="font-weight:600;font-size:14px"></b>
+          <span style="font-size:13px;color:#7E8591">Overall feedback</span>
+        </div>
+        <div id="lead" style="display:flex;flex-direction:column;gap:12px;max-width:62ch"></div>
+        <div id="noteToggleWrap" style="border-top:1px solid #23262E;padding-top:18px">
+          <button type="button" id="noteToggle" aria-expanded="false" class="ghost" style="height:44px;padding:0 16px;border-radius:10px;background:#262A33;border:0;font-size:14px">Read the full note</button>
+        </div>
+        <div id="noteBody" hidden style="max-width:70ch;font-size:15px;line-height:1.65;color:#C4C8D0"></div>
+      </section>
+    </main>
+
+    <aside style="flex:1 1 360px;min-width:0;background:#15171C;border:1px solid #23262E;border-radius:16px;padding:18px 0 8px;display:flex;flex-direction:column">
+      <div style="padding:0 20px 12px;display:flex;align-items:baseline;gap:10px">
+        <h2 class="head" style="margin:0;font-size:16px;font-weight:700">Tracklist</h2>
+        <span id="segs" style="color:#7E8591;font-size:13px"></span>
+      </div>
+      <div id="rows" style="border-top:1px solid #23262E;max-height:980px;overflow:auto"></div>
+    </aside>
+  </div>
+
+  <footer style="max-width:1440px;margin:0 auto;padding:0 32px 32px;color:#7E8591;font-size:12px;line-height:1.6">
+    Audio, comments, tracklist and waveform are read live from SoundCloud and are not saved here. This site saves only what the maker typed: the song scores, the overall note and any replies. The maker can delete this page at any time with their private edit link.
+  </footer>
+</div>
+
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60, p = (n) => String(n).padStart(2, '0'); return h > 0 ? h + ':' + p(m) + ':' + p(x) : p(m) + ':' + p(x); };
+const parseTs = (str) => { const a = str.split(':').map(Number); return a.length === 3 ? a[0] * 3600 + a[1] * 60 + a[2] : a[0] * 60 + a[1]; };
+const safeHref = (u) => (/^https:\/\/(www\.)?soundcloud\.com\//.test(u) ? u : 'https://soundcloud.com');
+
+const pageId = location.pathname.split('/').filter(Boolean).pop();
+fetch('/api/pages/' + encodeURIComponent(pageId))
+  .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || 'Could not load this page.'); return j; }))
+  .then(boot)
+  .catch((e) => { $('msg').textContent = e.message || 'Could not load this page.'; });
+
+function boot(D) {
+  const SC = D.sc, REC = D.record;
+  const TOTAL = Math.max(60, SC.duration || 60);
+  const BARS = (SC.bars && SC.bars.length === 170) ? SC.bars : Array.from({ length: 170 }, (_, i) => 40 + Math.round(18 * Math.sin(i / 7)));
+  const OWNER = SC.owner.name, ownerInitial = (OWNER[0] || '?').toUpperCase();
+  const CHK = { 1: '232,80,80', 2: '240,140,50', 3: '235,200,60', 4: '80,190,110', 5: '70,170,230', 6: '110,100,230', 7: '180,100,220' };
+  const rgb = (n) => CHK[n] || '120,125,140';
+
+  document.title = SC.title + ' · Mix Review';
+  $('title').textContent = SC.title;
+  $('sub').textContent = OWNER + ' · ' + fmt(TOTAL);
+  $('ownerAv').textContent = ownerInitial; $('ownerName').textContent = OWNER; $('legendOwner').textContent = OWNER;
+  $('credit').innerHTML = 'Uploaded by ' + esc(OWNER) + ' · audio plays from <a href="' + esc(safeHref(SC.permalink)) + '" target="_blank" rel="noopener">' + esc(SC.title) + ' on SoundCloud</a>';
+
+  // songs: from the SoundCloud tracklist, scores from what the maker typed
+  let songsIn = SC.songs.length ? SC.songs : [{ start: 0, title: SC.title, artist: OWNER, key: 'k0', descScore: 0 }];
+  if (songsIn[0].start > 0) songsIn = [{ start: 0, title: 'Intro', artist: '', key: 'intro', descScore: 0 }].concat(songsIn);
+  const hasIntroShift = songsIn.length !== SC.songs.length && SC.songs.length > 0;
+  const SONGS = songsIn.map((s, i) => { const si = i - (hasIntroShift ? 1 : 0); return { ...s, score: (REC.scores && REC.scores[si]) || s.descScore || 0 }; });
+
+  const sorted = SONGS.slice().sort((a, b) => a.start - b.start), seen = {};
+  const L = sorted.map((s, i) => { const first = seen[s.key] === undefined; if (first) seen[s.key] = i + 1; return { n: i + 1, start: s.start, end: i + 1 < sorted.length ? sorted[i + 1].start : TOTAL, title: s.title, artist: s.artist, score: s.score, ret: first ? 0 : seen[s.key], ts: fmt(s.start) }; });
+  const COMMENTS = SC.comments.map((c) => ({ ...c, owner: c.userId === SC.owner.id, replies: ((REC.replies || {})[c.id] || []).map((t) => ({ owner: true, name: OWNER, text: t })) }));
+  const all = COMMENTS.slice().sort((a, b) => a.t - b.t);
+  const auOf = (c) => c.owner ? { name: OWNER, initial: ownerInitial, bg: '#E8864A', fg: '#1A1109' } : { name: c.name, initial: (c.name[0] || '?').toUpperCase(), bg: '#8FA9FF', fg: '#0E1530' };
+  const songAt = (t) => { let r = L[0]; for (const s of L) { if (s.start <= t) r = s; } return r; };
+  const tagStyle = (n) => 'display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#ECEDEF;border-radius:999px;padding:3px 10px;background:rgba(' + rgb(n) + ',.35);border:1px solid rgb(' + rgb(n) + ')';
+  const reps = (c, small) => c.replies.map((r) => small
+    ? '<span style="display:block;margin-top:8px;padding-top:8px;border-top:1px solid #3A3F4B;font-size:13px;line-height:1.4;color:#C4C8D0"><b style="color:#ECEDEF;font-weight:600">' + esc(r.name) + '</b> ' + esc(r.text) + '</span>'
+    : '<div style="margin-top:10px;margin-left:36px;padding-left:12px;border-left:2px solid #2B2F39;font-size:14px;line-height:1.5;color:#C4C8D0"><b style="color:#ECEDEF;font-weight:600">' + esc(r.name) + '</b> ' + esc(r.text) + '</div>').join('');
+
+  let T = 0, playing = false, pendingSeek = null, lastSeekAt = 0, widget = null, noteOpen = false;
+
+  // ----- overall note
+  const parseInline = (line) => line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).filter((x) => x !== '').map((x) => {
+    if (x.indexOf('**') === 0 && x.length > 4) return '<span style="font-weight:700;color:#FFFFFF">' + esc(x.slice(2, -2)) + '</span>';
+    if (x.charAt(0) === '*' && x.length > 2) return '<span style="font-style:italic;color:#E8864A">' + esc(x.slice(1, -1)) + '</span>';
+    return '<span>' + esc(x) + '</span>';
+  }).join('');
+  (function () {
+    const note = (REC.note || '').trim();
+    if (!note) { $('noteSection').hidden = true; return; }
+    const rev = REC.reviewer || 'Reviewer';
+    $('revName').textContent = rev; $('revAv').textContent = (rev[0] || '?').toUpperCase();
+    const lines = note.split('\n'); let i = 0, lead = '';
+    while (i < lines.length && lines[i].trim() === '') i++;
+    while (i < lines.length && lines[i].trim() !== '') { lead += '<p class="head" style="margin:0;font-size:26px;line-height:1.35;font-weight:500;letter-spacing:-.01em;color:#ECEDEF">' + parseInline(lines[i]) + '</p>'; i++; }
+    while (i < lines.length && lines[i].trim() === '') i++;
+    const body = lines.slice(i).map((l) => l.trim() === '' ? '<p style="margin:0;height:12px"></p>' : '<p style="margin:0 0 2px">' + parseInline(l) + '</p>').join('');
+    $('lead').innerHTML = lead; $('noteBody').innerHTML = body;
+    if (!body) $('noteToggleWrap').hidden = true;
+    $('noteToggle').onclick = () => { noteOpen = !noteOpen; $('noteBody').hidden = !noteOpen; $('noteToggle').textContent = noteOpen ? 'Hide the full note' : 'Read the full note'; $('noteToggle').setAttribute('aria-expanded', String(noteOpen)); };
+  })();
+
+  // ----- static pieces
+  $('tTotal').textContent = '/ ' + fmt(TOTAL);
+  $('count').textContent = all.length;
+  $('segs').textContent = L.length + (L.length === 1 ? ' segment' : ' segments');
+  $('seek').max = TOTAL;
+  $('bars').innerHTML = BARS.map((h) => '<div style="flex:1 1 0;min-width:0;border-radius:1px;height:' + h + '%;background:#565C69"></div>').join('');
+  const barEls = $('bars').children;
+  $('lines').innerHTML = L.slice(1).map((s) => '<div style="position:absolute;top:0;bottom:0;left:' + (s.start / TOTAL * 100) + '%;width:1px;background:rgba(255,255,255,.14)"></div>').join('');
+  $('lane').innerHTML = L.map((s) => '<button data-seek="' + s.start + '" title="' + esc(s.n + '. ' + s.title + (s.artist ? ' — ' + s.artist : '')) + '" aria-label="' + esc(s.title) + '"></button>').join('');
+  const laneEls = Array.from($('lane').children);
+  const laneStyle = (s, isCur) => 'position:absolute;top:0;bottom:0;left:' + (s.start / TOTAL * 100) + '%;width:calc(' + ((s.end - s.start) / TOTAL * 100) + '% - 1px);border:0;padding:0;border-radius:4px;background:rgba(' + rgb(s.score) + ',' + (isCur ? '.6' : '.32') + ');border-top:2px solid ' + (s.ret ? '#8FA9FF' : 'rgb(' + rgb(s.score) + ')');
+
+  const rowEnd = [-99, -99, -99]; let maxRow = 0;
+  const pinInfo = all.map((c) => { const left = c.t / TOTAL * 100; let r = 0; while (r < 2 && left - rowEnd[r] < 3.2) r++; rowEnd[r] = left; if (r > maxRow) maxRow = r; return { c, left, r }; });
+  $('pins').style.height = (44 + maxRow * 30) + 'px';
+  $('pins').innerHTML = pinInfo.map((p) => {
+    const au = auOf(p.c), song = songAt(p.c.t);
+    return '<button class="pin" data-seek="' + Math.max(0, p.c.t - 5) + '" aria-label="' + esc('Comment by ' + au.name + ' at ' + fmt(p.c.t)) + '" style="position:absolute;top:' + (10 + p.r * 30) + 'px;left:' + p.left + '%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;padding:0;font-size:12px;font-weight:600">' +
+      '<span aria-hidden="true" style="position:absolute;left:50%;top:' + (-10 - p.r * 30) + 'px;height:' + (10 + p.r * 30) + 'px;width:1px;background:rgba(255,255,255,.3)"></span>' + esc(au.initial) +
+      '<span class="tip" style="position:absolute;top:34px;left:' + (p.left > 80 ? '-250px' : (p.left < 20 ? '-10px' : '50%')) + ';' + (p.left >= 20 && p.left <= 80 ? 'transform:translateX(-50%);' : '') + 'width:300px;text-align:left;background:#23262E;border:1px solid #3A3F4B;border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.5);font-weight:400;color:#ECEDEF;z-index:40">' +
+      '<span style="display:block;font-size:12px;color:#A3A9B5;margin-bottom:6px"><b style="color:#ECEDEF;font-weight:600">' + esc(au.name) + '</b> at <span class="mono">' + fmt(p.c.t) + '</span> · #' + song.n + ' ' + esc(song.title) + '</span>' +
+      '<span style="display:block;font-size:14px;line-height:1.45">' + esc(p.c.text) + '</span>' + reps(p.c, true) +
+      '<span style="display:block;font-size:12px;color:#8FA9FF;margin-top:8px">Click to jump here</span></span></button>';
+  }).join('');
+  const pinEls = Array.from($('pins').children);
+
+  $('rows').innerHTML = L.map((s) => {
+    const count = all.filter((c) => c.t >= s.start && c.t < s.end).length;
+    return '<button type="button" class="row" data-seek="' + s.start + '" aria-label="' + esc('Song ' + s.n + ', ' + s.title + ', starts at ' + s.ts) + '">' +
+      '<span class="mono" style="width:26px;flex:none;font-size:12px;color:#7E8591;text-align:right">' + s.n + '</span>' +
+      '<span class="mono" style="width:64px;flex:none;font-size:13px;color:#A3A9B5;text-align:left">' + s.ts + '</span>' +
+      '<span style="flex:1;min-width:0;text-align:left"><span style="display:block;font-size:14px;line-height:1.3;color:#ECEDEF">' + esc(s.title) + '</span><span style="display:block;font-size:12px;line-height:1.3;color:#A3A9B5">' + esc(s.artist) + '</span>' +
+      (s.score ? '<span style="display:inline-block;margin-top:4px;margin-right:6px;font-size:11px;color:#F2A878;background:rgba(232,134,74,.14);border-radius:999px;padding:1px 8px">Score ' + s.score + '</span>' : '') +
+      (s.ret ? '<span style="display:inline-block;margin-top:4px;font-size:11px;color:#B7C7FF;background:rgba(143,169,255,.14);border-radius:999px;padding:1px 8px">Return of #' + s.ret + '</span>' : '') + '</span>' +
+      (count ? '<span style="flex:none;display:flex;align-items:center;gap:4px;font-size:12px;color:#B7C7FF;background:rgba(143,169,255,.14);border-radius:999px;padding:2px 9px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' + count + '</span>' : '') + '</button>';
+  }).join('');
+  const rowEls = Array.from($('rows').children);
+  const rowStyle = (s, isCur) => 'display:flex;align-items:flex-start;gap:10px;width:100%;min-height:52px;padding:10px 20px;border:0;background:rgba(' + rgb(s.score) + ',' + (isCur ? '.26' : '.1') + ');box-shadow:inset 4px 0 0 rgb(' + rgb(s.score) + ')';
+
+  $('scframe').title = SC.title + ' on SoundCloud';
+  $('scframe').src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(SC.url) + '&color=%23e8864a&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+
+  function update() {
+    const cur = songAt(T), nextSong = L[cur.n] || null;
+    $('tText').textContent = fmt(T); $('seek').value = T; $('playhead').style.left = (T / TOTAL * 100) + '%';
+    for (let i = 0; i < barEls.length; i++) barEls[i].style.background = ((i + 0.5) / barEls.length * TOTAL) <= T ? '#E8864A' : '#565C69';
+    L.forEach((s, i) => { const isCur = T >= s.start && T < s.end; laneEls[i].style.cssText = laneStyle(s, isCur); rowEls[i].style.cssText = rowStyle(s, isCur); });
+    const upIdx = all.findIndex((c) => c.t >= T - 15);
+    pinEls.forEach((el, i) => { const c = all[i], au = auOf(c), isNext = i === upIdx, past = c.t < T - 15;
+      el.style.background = au.bg; el.style.color = au.fg; el.style.border = '2px solid ' + (isNext ? '#ECEDEF' : au.bg);
+      el.style.boxShadow = isNext ? '0 0 0 3px rgba(236,237,239,.25)' : 'none'; el.style.zIndex = isNext ? 20 : ''; el.style.opacity = past ? .45 : 1; });
+    $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); $('iconPause').hidden = !playing; $('iconPlay').hidden = playing;
+
+    let now = '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#E8864A;font-weight:600">Now playing</div>' +
+      '<div class="mono" style="margin-top:10px;font-size:13px;color:#A3A9B5">Song ' + cur.n + ' of ' + L.length + (cur.score ? ' · Score ' + cur.score : '') + ' · ' + fmt(T - cur.start) + ' in</div>' +
+      '<div class="head" style="margin-top:4px;font-size:24px;line-height:1.2;font-weight:700">' + esc(cur.title) + '</div>' +
+      (cur.score ? '<span class="mono" style="' + tagStyle(cur.score) + '">Score ' + cur.score + '</span>' : '') +
+      (cur.artist ? '<div style="margin-top:4px;font-size:15px;color:#A3A9B5">' + esc(cur.artist) + '</div>' : '');
+    if (nextSong) now += '<div style="margin-top:16px;padding-top:14px;border-top:1px solid #23262E;font-size:13px;color:#A3A9B5">Next in <span class="mono" style="color:#ECEDEF">' + fmt(nextSong.start - T) + '</span>' +
+      '<div style="margin-top:4px;font-size:14px;color:#ECEDEF"><span class="mono" style="color:#7E8591">#' + nextSong.n + '</span> ' + esc(nextSong.title) + '</div>' +
+      (nextSong.score ? '<span class="mono" style="' + tagStyle(nextSong.score) + '">Score ' + nextSong.score + (nextSong.score === cur.score ? ' (same)' : ' next') + '</span>' : '') + '</div>';
+    $('now').innerHTML = now;
+
+    const ups = all.filter((c) => c.t >= T - 15).slice(0, 3);
+    $('upcoming').innerHTML = ups.length ? ups.map((c, i) => {
+      const d = c.t - T, justNow = d <= 0, au = auOf(c), song = songAt(c.t);
+      const parts = c.text.split(/(\d{1,2}:\d{2}(?::\d{2})?)/).filter((x) => x !== '').map((x) => /^\d{1,2}:\d{2}(?::\d{2})?$/.test(x) ? '<button type="button" class="tsl" data-seek="' + parseTs(x) + '">' + x + '</button>' : '<span>' + esc(x) + '</span>').join('');
+      return '<article style="background:#1D2027;border-radius:14px;padding:14px 16px;border:1px solid ' + (i === 0 ? '#8FA9FF' : '#2B2F39') + '">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;background:' + au.bg + ';color:' + au.fg + ';font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">' + esc(au.initial) + '</span>' +
+        '<b style="font-weight:600;font-size:14px">' + esc(au.name) + '</b>' +
+        '<button type="button" class="mono ghost" data-seek="' + Math.max(0, c.t - 5) + '" aria-label="Jump to ' + fmt(c.t) + '" style="height:32px;padding:0 10px;border-radius:8px;background:#262A33;border:0;font-size:13px;color:#E8864A">' + fmt(c.t) + '</button>' +
+        '<span style="font-size:12px;color:#A3A9B5">during #' + song.n + ' ' + esc(song.title) + '</span><span style="flex:1"></span>' +
+        '<span class="mono" style="font-size:13px;font-weight:700;color:' + (justNow ? '#E8864A' : (i === 0 ? '#ECEDEF' : '#A3A9B5')) + '">' + (justNow ? 'now' : 'in ' + fmt(d)) + '</span></div>' +
+        '<p style="margin:10px 0 0;font-size:15px;line-height:1.55">' + parts + '</p>' + reps(c, false) + '</article>';
+    }).join('') : '<div style="color:#A3A9B5;font-size:14px">No more comments in the rest of the mix.</div>';
+  }
+
+  function seek(t) { T = Math.max(0, Math.min(TOTAL, Math.round(t))); lastSeekAt = Date.now(); if (widget) { widget.seekTo(T * 1000); if (!playing) pendingSeek = T; } update(); }
+
+  function initSC() {
+    if (widget || !window.SC || !SC_W()) return;
+    widget = window.SC.Widget($('scframe')); const E = window.SC.Widget.Events;
+    widget.bind(E.PLAY, () => { playing = true; if (pendingSeek !== null) { widget.seekTo(pendingSeek * 1000); pendingSeek = null; } update(); });
+    widget.bind(E.PAUSE, () => { playing = false; update(); });
+    widget.bind(E.FINISH, () => { playing = false; T = TOTAL; update(); });
+    widget.bind(E.PLAY_PROGRESS, (e) => { if (Date.now() - lastSeekAt < 900) return; const t = Math.min(TOTAL, Math.floor(e.currentPosition / 1000)); if (t !== T) { T = t; update(); } });
+  }
+  function SC_W() { return window.SC && window.SC.Widget; }
+  window.addEventListener('load', initSC); initSC();
+
+  $('play').onclick = () => { if (!widget) initSC(); if (widget) widget.toggle(); };
+  $('prev').onclick = () => { const c = songAt(T); seek(((T - c.start > 3) ? c : (L[c.n - 2] || c)).start); };
+  $('next').onclick = () => { const c = songAt(T); seek((L[c.n] || c).start); };
+  $('seek').oninput = (e) => seek(Number(e.target.value));
+  document.addEventListener('click', (e) => { const el = e.target.closest('[data-seek]'); if (el) seek(Number(el.dataset.seek)); });
+  $('msg').hidden = true; $('app').hidden = false;
+  update();
+}
+</script>
+</body>
+</html>
