@@ -92,7 +92,7 @@ button:focus-visible{outline:2px solid #8FA9FF;outline-offset:2px}
           <span style="color:#7E8591;font-size:13px">Coloured blocks are songs, tinted by score. Click a block to jump. Hover a pin to read the full comment.</span>
           <span style="flex:1"></span>
           <span style="display:flex;align-items:center;gap:6px;color:#A3A9B5;font-size:12px"><span aria-hidden="true" style="width:14px;height:10px;background:#272B35;border-top:2px solid #8FA9FF;display:inline-block"></span>Return of an earlier track</span>
-          <span style="display:flex;align-items:center;gap:6px;color:#A3A9B5;font-size:12px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:#8FA9FF;display:inline-block"></span>Commenters</span>
+          <span id="legendOthersWrap" style="display:flex;align-items:center;gap:6px;color:#A3A9B5;font-size:12px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:#8FA9FF;display:inline-block"></span><span id="legendOthers"></span></span>
           <span style="display:flex;align-items:center;gap:6px;color:#A3A9B5;font-size:12px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:#E8864A;display:inline-block"></span><span id="legendOwner"></span></span>
         </div>
 
@@ -189,6 +189,12 @@ function boot(D) {
   const L = sorted.map((s, i) => { const first = seen[s.key] === undefined; if (first) seen[s.key] = i + 1; return { n: i + 1, start: s.start, end: i + 1 < sorted.length ? sorted[i + 1].start : TOTAL, title: s.title, artist: s.artist, score: s.score, ret: first ? 0 : seen[s.key], ts: fmt(s.start) }; });
   const COMMENTS = SC.comments.map((c) => ({ ...c, owner: c.userId === SC.owner.id, replies: [] }));
   const all = COMMENTS.slice().sort((a, b) => a.t - b.t);
+  (function () {
+    const names = [];
+    COMMENTS.forEach((c) => { if (!c.owner && names.indexOf(c.name) < 0) names.push(c.name); });
+    $('legendOthers').textContent = names.length > 3 ? names.slice(0, 3).join(', ') + ' +' + (names.length - 3) : names.join(', ');
+    $('legendOthersWrap').hidden = !names.length;
+  })();
   const auOf = (c) => c.owner ? { name: OWNER, initial: ownerInitial, bg: '#E8864A', fg: '#1A1109' } : { name: c.name, initial: (c.name[0] || '?').toUpperCase(), bg: '#8FA9FF', fg: '#0E1530' };
   const songAt = (t) => { let r = L[0]; for (const s of L) { if (s.start <= t) r = s; } return r; };
   const tagStyle = (n) => 'display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#ECEDEF;border-radius:999px;padding:3px 10px;background:rgba(' + rgb(n) + ',.35);border:1px solid rgb(' + rgb(n) + ')';
