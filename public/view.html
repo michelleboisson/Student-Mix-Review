@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Mix Review</title>
+<title>Mix Journal</title>
 <script>try{var t=localStorage.getItem("mr-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
@@ -33,13 +33,13 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="msg" style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:Inter,system-ui,sans-serif;padding:24px;text-align:center">Loading the review…</div>
+<div id="msg" style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:Inter,system-ui,sans-serif;padding:24px;text-align:center">Loading the reviews…</div>
 
 <div id="app" hidden style="min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px">
   <div style="border-bottom:1px solid var(--line)">
     <div style="max-width:1440px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-      <span class="head" style="font-weight:700;font-size:17px;letter-spacing:.01em">Mix Review</span>
-      <a id="newPage" href="/" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">Make a new mix page</a>
+      <span class="head" style="font-weight:700;font-size:17px;letter-spacing:.01em">Mix Journal</span>
+      <a id="newPage" href="/" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">Create New</a>
       <span style="flex:1"></span>
       <a id="editBtn" href="#" hidden class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">Edit</a>
       <button id="shareBtn" type="button" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">Share</button>
@@ -145,7 +145,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
         <a id="editOpen" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;height:40px;padding:0 14px;margin:0 0 10px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px">Open edit page in a new tab ↗</a>
         <p style="margin:0 0 8px;color:var(--muted);font-size:13px">This is the only way to edit or delete your page. It can’t be recovered if lost, and anyone who has it can change or delete your page.</p>
       </div>
-      <div style="text-align:right;margin-top:12px"><button id="mClose" type="button" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Done</button></div>
+      <div style="text-align:right;margin-top:12px"><button id="mClose" type="button" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Close</button></div>
     </div>
   </div>
 
@@ -164,9 +164,9 @@ const safeHref = (u) => (/^https:\/\/(www\.)?soundcloud\.com\//.test(u) ? u : 'h
 
 const pageId = location.pathname.split('/').filter(Boolean).pop();
 fetch('/api/pages/' + encodeURIComponent(pageId))
-  .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || 'Could not load this page.'); return j; }))
+  .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || 'Could not load this entry.'); return j; }))
   .then(boot)
-  .catch((e) => { $('msg').textContent = e.message || 'Could not load this page.'; });
+  .catch((e) => { $('msg').textContent = e.message || 'Could not load this entry.'; });
 
 function boot(D) {
   const SC = D.sc, REC = D.record;
@@ -176,7 +176,7 @@ function boot(D) {
   const CHK = { 1: '232,80,80', 2: '240,140,50', 3: '235,200,60', 4: '80,190,110', 5: '70,170,230', 6: '110,100,230', 7: '180,100,220' };
   const rgb = (n) => CHK[n] || '120,125,140';
 
-  document.title = SC.title + ' · Mix Review';
+  document.title = SC.title + ' · Mix Journal';
   $('title').textContent = SC.title;
   $('sub').textContent = OWNER + ' · ' + fmt(TOTAL);
   $('ownerAv').textContent = ownerInitial; $('ownerName').textContent = OWNER; $('legendOwner').textContent = OWNER;
@@ -244,7 +244,7 @@ function boot(D) {
       '<span class="tip" style="position:absolute;top:34px;left:' + (p.left > 80 ? '-250px' : (p.left < 20 ? '-10px' : '50%')) + ';' + (p.left >= 20 && p.left <= 80 ? 'transform:translateX(-50%);' : '') + 'width:300px;text-align:left;background:var(--tip);border:1px solid var(--tipline);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px var(--tipshadow);font-weight:400;color:var(--text);z-index:40">' +
       '<span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px"><b style="color:var(--text);font-weight:600">' + esc(au.name) + '</b> at <span class="mono">' + fmt(p.c.t) + '</span> · #' + song.n + ' ' + esc(song.title) + '</span>' +
       '<span style="display:block;font-size:14px;line-height:1.45">' + esc(p.c.text) + '</span>' +
-      '<span style="display:block;font-size:12px;color:var(--blue);margin-top:8px">Click to jump here</span></span></button>';
+      '</span></button>';
   }).join('');
   const pinEls = Array.from($('pins').children);
 
