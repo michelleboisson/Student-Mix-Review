@@ -1,11 +1,20 @@
 import crypto from 'node:crypto';
 import { getKV } from './lib/store.mjs';
 import { loadLive, cleanUrl, httpError } from './lib/soundcloud.mjs';
+import { sha, safeEqual, clientIp } from './lib/security.mjs';
+import { rateLimit } from './lib/ratelimit.mjs';
+import { missingEnv, envStatus } from './lib/config.mjs';
+import { log, errorFields } from './lib/log.mjs';
 
 export const config = { path: '/api/*' };
 
+// Checked once per cold start so a missing setting shows up in the function logs straight away.
+{
+  const missing = missingEnv();
+  if (missing.length) log('error', 'missing environment variables', { missing, hint: 'Set them in Netlify: Site configuration, Environment variables' });
+}
+
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const rid = () => crypto.randomBytes(9).toString('base64url');
 const okToken = (record, token) => {
   if (!token || !record || !record.tokenHash) return false;
@@ -14,48 +23,90 @@ const okToken = (record, token) => {
 };
 
 // Only what the student typed is saved. Nothing from SoundCloud is stored.
-function cleanInput(body, songCount) {
-  const str = (v, n) => String(v == null ? '' : v).replace(/\u0000/g, '').slice(0, n);
+function cleanInput(body) {
+  const str = (v, n) => String(v == null ? '' : v).split('\0').join('').slice(0, n);
   const scores = Array.isArray(body.scores) ? body.scores.slice(0, 60).map((s) => { const n = Number(s); return Number.isInteger(n) && n >= 1 && n <= 7 ? n : 0; }) : [];
   return { note: str(body.note, 12000), scores };
 }
 
 async function readBody(req) {
+  if (Number(req.headers.get('content-length') || 0) > 200000) throw httpError(413, 'That is too much text.');
   const text = await req.text();
   if (text.length > 200000) throw httpError(413, 'That is too much text.');
   try { return JSON.parse(text || '{}'); } catch { throw httpError(400, 'Bad request.'); }
 }
 
-export default async function handler(req) {
+function limit(bucket, ip) {
+  const wait = rateLimit(bucket, ip);
+  if (wait) { const e = httpError(429, 'Too many requests. Please wait a minute and try again.'); e.retryAfter = wait; throw e; }
+}
+
+function requireClassCode(given) {
+  if (process.env.INVITE_CODE && !safeEqual(given == null ? '' : given, process.env.INVITE_CODE)) throw httpError(403, 'That class code is not right.');
+}
+
+// Names a request without ids, tokens or query strings, so logs stay safe to share.
+function routeLabel(method, pathname) {
+  const parts = pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
+  if (parts[0] === 'pages' && parts[1]) parts[1] = ':id';
+  return method + ' /api/' + parts.slice(0, 3).join('/');
+}
+
+export default async function handler(req, context) {
+  const started = Date.now();
+  const requestId = crypto.randomUUID().slice(0, 8);
+  const res = await handle(req, context, requestId);
+  res.headers.set('x-request-id', requestId);
+  const level = res.status >= 500 ? 'error' : res.status >= 400 ? 'warn' : 'info';
+  log(level, 'request', { requestId, route: routeLabel(req.method, new URL(req.url).pathname), status: res.status, ms: Date.now() - started });
+  return res;
+}
+
+async function handle(req, context, requestId) {
   try {
+    const ip = clientIp(req, context);
     const url = new URL(req.url);
     const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
-    const pages = await getKV('pages');
     const method = req.method;
+
+    if (parts[0] === 'health' && method === 'GET') {
+      let store = true;
+      try { await getKV('pages'); } catch (e) { store = false; log('error', 'health: storage unavailable', { requestId, ...errorFields(e) }); }
+      const missing = missingEnv();
+      const ok = store && missing.length === 0;
+      return json(ok ? 200 : 503, { ok, store, missing, env: envStatus(), node: process.version });
+    }
+
+    const pages = await getKV('pages');
 
     if (parts[0] === 'config' && method === 'GET') {
       return json(200, { codeRequired: !!process.env.INVITE_CODE });
     }
 
     if (parts[0] === 'sc' && method === 'GET') {
+      requireClassCode(req.headers.get('x-class-code'));
+      limit('sc', ip);
       const live = await loadLive(url.searchParams.get('url'));
       return json(200, { sc: live });
     }
 
     if (parts[0] === 'pages' && parts.length === 1 && method === 'POST') {
+      limit('create', ip);
       const body = await readBody(req);
-      if (process.env.INVITE_CODE && body.code !== process.env.INVITE_CODE) throw httpError(403, 'That class code is not right.');
+      requireClassCode(body.code);
       const scUrl = cleanUrl(body.scUrl);
       if (!scUrl) throw httpError(400, 'Please paste a SoundCloud track link.');
       await loadLive(scUrl); // makes sure the track can be read before saving
       const id = rid(), token = crypto.randomBytes(18).toString('base64url');
       const rec = { id, scUrl, ...cleanInput(body), tokenHash: sha(token), createdAt: new Date().toISOString() };
       await pages.set(id, rec);
-      return json(201, { id, editToken: token, viewPath: '/p/' + id, editPath: '/?edit=' + id + '&token=' + token });
+      // editPath is kept for compatibility; editHashPath keeps the secret in the #hash, which browsers never send to servers
+      return json(201, { id, editToken: token, viewPath: '/p/' + id, editPath: '/?edit=' + id + '&token=' + token, editHashPath: '/#edit=' + id + '&token=' + token });
     }
 
     if (parts[0] === 'pages' && parts[1]) {
       const id = parts[1].slice(0, 40);
+      limit(method === 'GET' && parts.length === 2 ? 'view' : 'write', ip);
       const rec = await pages.get(id);
       if (!rec) throw httpError(404, 'Page not found.');
       const token = req.headers.get('x-edit-token');
@@ -91,7 +142,10 @@ export default async function handler(req) {
     return json(404, { error: 'Not found.' });
   } catch (e) {
     const status = e.status || 500;
-    if (status >= 500) console.error(e);
-    return json(status, { error: status >= 500 && !e.status ? 'Something went wrong.' : e.message });
+    if (status >= 500) log('error', 'request failed', { requestId, ...errorFields(e) });
+    const show = e.expose !== undefined ? e.expose : status < 500;
+    const res = json(status, { error: show ? e.message : 'Something went wrong on our side. Please try again in a moment.' });
+    if (e.retryAfter) res.headers.set('retry-after', String(e.retryAfter));
+    return res;
   }
 }

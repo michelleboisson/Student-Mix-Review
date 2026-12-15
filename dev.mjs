@@ -19,5 +19,9 @@ http.createServer(async (req, res) => {
     const file = path.join(process.cwd(), 'public', path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
     const data = await fs.readFile(file);
     res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }); res.end(data);
-  } catch { res.writeHead(404); res.end('Not found'); }
+  } catch (e) {
+    const notFound = e && (e.code === 'ENOENT' || e.code === 'EISDIR');
+    if (!notFound) console.error(e);
+    res.writeHead(notFound ? 404 : 500); res.end(notFound ? 'Not found' : 'Server error');
+  }
 }).listen(PORT, () => console.log('http://localhost:' + PORT));

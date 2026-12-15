@@ -3,6 +3,22 @@
   "private": true,
   "type": "module",
   "version": "1.0.0",
-  "scripts": { "dev": "SC_MOCK=1 node dev.mjs", "test": "node test.mjs" },
-  "dependencies": { "@netlify/blobs": "^8.1.0" }
+  "scripts": {
+    "dev": "SC_MOCK=1 node dev.mjs",
+    "test": "LOG_LEVEL=silent SC_MOCK=1 node test.mjs && LOG_LEVEL=silent node test.sc.mjs",
+    "lint": "eslint .",
+    "check-html": "node scripts/check-html.mjs",
+    "check": "npm run lint && npm run check-html && npm test"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

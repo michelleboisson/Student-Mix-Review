@@ -6,8 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Mix Review</title>
 <script>try{var t=localStorage.getItem("mr-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{--bg:#0D0E11;--card:#15171C;--line:#23262E;--raised:#1D2027;--btn:#262A33;--line2:#2B2F39;--line3:#3A3F4B;--text:#ECEDEF;--muted:#A3A9B5;--faint:#7E8591;--bar:#565C69;--bodytxt:#C4C8D0;--accent:#E8864A;--onaccent:#1A1109;--blue:#8FA9FF;--bluetext:#B7C7FF;--onblue:#0E1530;--scoretxt:#F2A878;--strong:#FFFFFF;--blue16:rgba(143,169,255,.16);--blue30:rgba(143,169,255,.3);--blue14:rgba(143,169,255,.14);--orange14:rgba(232,134,74,.14);--wline:rgba(255,255,255,.14);--wstem:rgba(255,255,255,.3);--ring:rgba(236,237,239,.25);--overlay:rgba(0,0,0,.65);--tipshadow:rgba(0,0,0,.5);--tip:#23262E;--tipline:#3A3F4B;--errbg:#3a1d1d;--errline:#6b2b2b;--errtxt:#ffb4b4;--okbg:#14301f;--okline:#2b6b45;--oktxt:#b4ffd0;--dangerbg:#3a1d1d;--dangertxt:#ffb4b4;color-scheme:dark}
 :root[data-theme=light]{--bg:#F6F3EE;--card:#FFFFFF;--line:#E6E0D6;--raised:#F1ECE4;--btn:#EAE4DA;--line2:#DDD6CA;--line3:#CFC7BA;--text:#1E1B18;--muted:#6B645C;--faint:#8A8379;--bar:#CFC8BE;--bodytxt:#4A443D;--accent:#D9692A;--onaccent:#FFFFFF;--blue:#4361D8;--bluetext:#3350C0;--onblue:#FFFFFF;--scoretxt:#B4521B;--strong:#000000;--blue16:rgba(67,97,216,.12);--blue30:rgba(67,97,216,.22);--blue14:rgba(67,97,216,.10);--orange14:rgba(217,105,42,.12);--wline:rgba(60,40,20,.12);--wstem:rgba(60,40,20,.25);--ring:rgba(30,27,24,.18);--overlay:rgba(40,30,20,.35);--tipshadow:rgba(60,40,20,.18);--tip:#FFFFFF;--tipline:#DDD6CA;--errbg:#FBE9E7;--errline:#E9B7B0;--errtxt:#9A2A1F;--okbg:#E6F4EA;--okline:#A9D5B8;--oktxt:#1D6B3A;--dangerbg:#F9E3E0;--dangertxt:#9A2A1F;color-scheme:light}
@@ -191,7 +190,7 @@ function boot(D) {
 
   const sorted = SONGS.slice().sort((a, b) => a.start - b.start), seen = {};
   const L = sorted.map((s, i) => { const first = seen[s.key] === undefined; if (first) seen[s.key] = i + 1; return { n: i + 1, start: s.start, end: i + 1 < sorted.length ? sorted[i + 1].start : TOTAL, title: s.title, artist: s.artist, score: s.score, ret: first ? 0 : seen[s.key], ts: fmt(s.start) }; });
-  const COMMENTS = SC.comments.map((c) => ({ ...c, owner: c.userId === SC.owner.id, replies: [] }));
+  const COMMENTS = SC.comments.map((c) => ({ ...c, owner: c.userId === SC.owner.id }));
   const all = COMMENTS.slice().sort((a, b) => a.t - b.t);
   (function () {
     const names = [];
@@ -202,10 +201,6 @@ function boot(D) {
   const auOf = (c) => c.owner ? { name: OWNER, initial: ownerInitial, bg: 'var(--accent)', fg: 'var(--onaccent)' } : { name: c.name, initial: (c.name[0] || '?').toUpperCase(), bg: 'var(--blue)', fg: 'var(--onblue)' };
   const songAt = (t) => { let r = L[0]; for (const s of L) { if (s.start <= t) r = s; } return r; };
   const tagStyle = (n) => 'display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--text);border-radius:999px;padding:3px 10px;background:rgba(' + rgb(n) + ',.35);border:1px solid rgb(' + rgb(n) + ')';
-  const reps = (c, small) => c.replies.map((r) => small
-    ? '<span style="display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line3);font-size:13px;line-height:1.4;color:var(--bodytxt)"><b style="color:var(--text);font-weight:600">' + esc(r.name) + '</b> ' + esc(r.text) + '</span>'
-    : '<div style="margin-top:10px;margin-left:36px;padding-left:12px;border-left:2px solid var(--line2);font-size:14px;line-height:1.5;color:var(--bodytxt)"><b style="color:var(--text);font-weight:600">' + esc(r.name) + '</b> ' + esc(r.text) + '</div>').join('');
-
   let T = 0, playing = false, pendingSeek = null, lastSeekAt = 0, widget = null, noteOpen = false;
 
   // ----- overall note
@@ -248,7 +243,7 @@ function boot(D) {
       '<span aria-hidden="true" style="position:absolute;left:50%;top:' + (-10 - p.r * 30) + 'px;height:' + (10 + p.r * 30) + 'px;width:1px;background:var(--wstem)"></span>' + esc(au.initial) +
       '<span class="tip" style="position:absolute;top:34px;left:' + (p.left > 80 ? '-250px' : (p.left < 20 ? '-10px' : '50%')) + ';' + (p.left >= 20 && p.left <= 80 ? 'transform:translateX(-50%);' : '') + 'width:300px;text-align:left;background:var(--tip);border:1px solid var(--tipline);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px var(--tipshadow);font-weight:400;color:var(--text);z-index:40">' +
       '<span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px"><b style="color:var(--text);font-weight:600">' + esc(au.name) + '</b> at <span class="mono">' + fmt(p.c.t) + '</span> · #' + song.n + ' ' + esc(song.title) + '</span>' +
-      '<span style="display:block;font-size:14px;line-height:1.45">' + esc(p.c.text) + '</span>' + reps(p.c, true) +
+      '<span style="display:block;font-size:14px;line-height:1.45">' + esc(p.c.text) + '</span>' +
       '<span style="display:block;font-size:12px;color:var(--blue);margin-top:8px">Click to jump here</span></span></button>';
   }).join('');
   const pinEls = Array.from($('pins').children);
@@ -301,7 +296,7 @@ function boot(D) {
         '<button type="button" class="mono ghost" data-seek="' + Math.max(0, c.t - 5) + '" aria-label="Jump to ' + fmt(c.t) + '" style="height:32px;padding:0 10px;border-radius:8px;background:var(--btn);border:0;font-size:13px;color:var(--accent)">' + fmt(c.t) + '</button>' +
         '<span style="font-size:12px;color:var(--muted)">during #' + song.n + ' ' + esc(song.title) + '</span><span style="flex:1"></span>' +
         '<span class="mono" style="font-size:13px;font-weight:700;color:' + (justNow ? 'var(--accent)' : (i === 0 ? 'var(--text)' : 'var(--muted)')) + '">' + (justNow ? 'now' : 'in ' + fmt(d)) + '</span></div>' +
-        '<p style="margin:10px 0 0;font-size:15px;line-height:1.55">' + parts + '</p>' + reps(c, false) + '</article>';
+        '<p style="margin:10px 0 0;font-size:15px;line-height:1.55">' + parts + '</p>' + '</article>';
     }).join('') : '<div style="color:var(--muted);font-size:14px">No more comments in the rest of the mix.</div>';
   }
 
@@ -334,7 +329,7 @@ function boot(D) {
     try { if (token) localStorage.setItem('mr:' + pageId, token); else token = localStorage.getItem('mr:' + pageId) || ''; } catch (e) {}
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     const viewUrl = location.origin + '/p/' + pageId;
-    const editUrl = token ? location.origin + '/?edit=' + pageId + '&token=' + token : '';
+    const editUrl = token ? location.origin + '/#edit=' + pageId + '&token=' + token : '';
     $('viewLink').value = viewUrl; $('editLink').value = editUrl; if (editUrl) $('editOpen').href = editUrl; $('editBlock').hidden = !editUrl;
     const open = () => { $('modal').hidden = false; $('mClose').focus(); };
     const close = () => { $('modal').hidden = true; };

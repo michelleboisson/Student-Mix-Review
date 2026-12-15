@@ -3,7 +3,7 @@
 export function parseTracklist(desc = '') {
   const songs = [];
   for (const raw of String(desc).split(/\r?\n/)) {
-    const m = raw.match(/^\s*(?:[(\[]([1-7])[)\]]\s*)?(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—.)]?\s+(.+?)\s*$/);
+    const m = raw.match(/^\s*(?:[([]([1-7])[)\]]\s*)?(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—.)]?\s+(.+?)\s*$/);
     if (!m) continue;
     const parts = m[2].split(':').map(Number);
     const start = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
