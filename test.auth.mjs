@@ -37,8 +37,13 @@ globalThis.fetch = async (url, opts = {}) => {
     if ((opts.headers || {})['Content-Type'] === 'application/json') return reply({ error: 'bad request' }, 400);
     return reply({ id: 9001, body: 'hi' }, 201);
   }
+  if (url === 'https://api.soundcloud.com/me/tracks?limit=50&linked_partitioning=true') return reply({ collection: [{ id: 1, title: 'Pub mix', sharing: 'public', duration: 3600000, permalink_url: 'https://soundcloud.com/a/pub', user: { full_name: 'Private' } }, { id: 2, title: 'Hidden', sharing: 'private', duration: 1000 }] });
+  if (url === 'https://api.soundcloud.com/tracks/1' && (!opts.method || opts.method === 'GET')) return reply({ id: 1, title: 'Pub mix', description: descNow, permalink_url: 'https://soundcloud.com/a/pub', user: { id: 42 } });
+  if (url === 'https://api.soundcloud.com/tracks/9' && (!opts.method || opts.method === 'GET')) return reply({ id: 9, title: 'Not mine', description: 'x', user: { id: 7 } });
+  if (url === 'https://api.soundcloud.com/tracks/1' && opts.method === 'PUT') { descNow = opts.body.get('track[description]'); return reply({ id: 1 }); }
   throw new Error('unexpected fetch ' + url);
 };
+let descNow = '00:00 Song A - X';
 let refreshReply = () => reply({ access_token: 'tok456', refresh_token: 'r2', expires_in: 3600 });
 const req = (method, path, headers = {}, body) => new Request('https://app.test' + path, { method, headers, body });
 const cookies = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
@@ -116,6 +121,20 @@ res = await post({ cookie: stale({ rt: null }) }, good); assert.equal(res.status
 const keep = refreshReply; refreshReply = () => reply({ error: 'invalid_grant' }, 400);
 res = await post({ cookie: stale() }, good); assert.equal(res.status, 401);
 refreshReply = keep;
+
+// ---- my mixes: list, read description, write it back (never overwriting a change made on SoundCloud)
+const mine = 'mj_session=' + seal({ uid: '42', name: 'Jess Here', avatar: null, at: 'tok', rt: 'r', atExp: Date.now() + 3600000, until: Date.now() + 3600000 }, 3600);
+const get = (path) => handler(req('GET', path, { cookie: mine }));
+const put = (path, body, extra = {}) => handler(req('PUT', path, { cookie: mine, 'content-type': 'application/json', ...extra }, JSON.stringify(body)));
+res = await handler(req('GET', '/api/spike/tracks')); assert.equal(res.status, 401);
+res = await get('/api/spike/tracks'); j = await res.json();
+assert.equal(res.status, 200); assert.equal(j.tracks.length, 1); assert.equal(j.tracks[0].title, 'Pub mix'); assert.ok(!JSON.stringify(j).includes('Private'));
+res = await get('/api/spike/tracks/1'); j = await res.json(); assert.equal(j.track.description, '00:00 Song A - X');
+res = await get('/api/spike/tracks/9'); assert.equal(res.status, 403);
+res = await put('/api/spike/tracks/1/description', { before: 'stale', description: 'new' }); assert.equal(res.status, 409); assert.equal(descNow, '00:00 Song A - X');
+res = await put('/api/spike/tracks/1/description', { before: '00:00 Song A - X', description: '00:00 Song A - X\n03:10 Song B - Y' }); assert.equal(res.status, 200);
+assert.equal(descNow, '00:00 Song A - X\n03:10 Song B - Y');
+res = await put('/api/spike/tracks/1/description', { before: 'x', description: 'y' }, { origin: 'https://evil.test' }); assert.equal(res.status, 403);
 
 // ---- logout clears the cookie, and only for same-site requests
 assert.equal((await handler(req('POST', '/api/auth/logout', { origin: 'https://evil.test' }))).status, 403);

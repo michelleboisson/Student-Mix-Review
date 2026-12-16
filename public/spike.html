@@ -38,6 +38,18 @@ pre{background:#1E1B18;color:#ECEDEF;border-radius:10px;padding:12px 14px;overfl
   <button id="out" class="ghost" type="button">Sign out</button>
 </div>
 
+<div class="card" id="mixes" hidden>
+  <strong>My public mixes</strong>
+  <p>Press a button to load your mixes from SoundCloud (live, not saved).</p>
+  <button id="loadMixes" type="button">Load my mixes</button>
+  <div id="mixList"></div>
+  <div id="editor" hidden>
+    <label for="desc">Description (this is what gets sent back to SoundCloud)</label>
+    <textarea id="desc" rows="10" maxlength="5000"></textarea>
+    <button id="saveDesc" type="button">Save description to SoundCloud</button>
+  </div>
+</div>
+
 <pre id="log" hidden></pre>
 </main>
 <script>
@@ -49,7 +61,7 @@ pre{background:#1E1B18;color:#ECEDEF;border-radius:10px;padding:12px 14px;overfl
   fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
     if (j.user) {
       who.textContent = 'Signed in as ' + j.user.name + ' (SoundCloud id ' + j.user.id + ')';
-      form.hidden = false;
+      form.hidden = false; document.getElementById('mixes').hidden = false;
     } else {
       who.innerHTML = '<p>You are not signed in.</p><a class="btn" href="/api/auth/login?next=/spike.html">Sign in with SoundCloud</a>';
     }
@@ -60,6 +72,29 @@ pre{background:#1E1B18;color:#ECEDEF;border-radius:10px;padding:12px 14px;overfl
       method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ trackUrl: document.getElementById('url').value, seconds: Number(document.getElementById('sec').value), text: document.getElementById('txt').value })
     }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); }).then(show).catch(function (e) { show('Failed: ' + e.message); });
+  });
+  var cur = null, before = '';
+  function jf(url, opts) { return fetch(url, Object.assign({ credentials: 'same-origin' }, opts)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); }); }
+  document.getElementById('loadMixes').addEventListener('click', function () {
+    show('Loading...');
+    jf('/api/spike/tracks').then(function (j) {
+      logEl.hidden = true;
+      var box = document.getElementById('mixList'); box.textContent = '';
+      j.tracks.forEach(function (t) { var b = document.createElement('button'); b.className = 'ghost'; b.style.display = 'block'; b.textContent = t.title + ' (' + Math.round(t.duration / 60) + ' min)'; b.onclick = function () { openTrack(t.id); }; box.appendChild(b); });
+      if (!j.tracks.length) box.textContent = 'No public tracks found.';
+    }).catch(function (e) { show('Failed: ' + e.message); });
+  });
+  function openTrack(id) {
+    show('Reading the description...');
+    jf('/api/spike/tracks/' + encodeURIComponent(id)).then(function (j) {
+      logEl.hidden = true; cur = j.track.id; before = j.track.description;
+      document.getElementById('desc').value = before; document.getElementById('editor').hidden = false;
+    }).catch(function (e) { show('Failed: ' + e.message); });
+  }
+  document.getElementById('saveDesc').addEventListener('click', function () {
+    show('Saving...');
+    jf('/api/spike/tracks/' + encodeURIComponent(cur) + '/description', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ before: before, description: document.getElementById('desc').value }) })
+      .then(function (j) { before = document.getElementById('desc').value; show(j); }).catch(function (e) { show('Failed: ' + e.message); });
   });
   document.getElementById('out').addEventListener('click', function () {
     fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { location.href = '/spike.html'; });

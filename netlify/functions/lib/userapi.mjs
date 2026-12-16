@@ -74,3 +74,37 @@ export async function freshSession(s) {
   if (!j || !j.access_token) throw again();
   return { session: { ...s, at: j.access_token, rt: j.refresh_token || null, atExp: Date.now() + (Number(j.expires_in) || 3600) * 1000 }, renewed: true };
 }
+
+// The signed-in person's own public tracks. Only what the list needs; nothing is kept.
+export async function listMyTracks(token) {
+  const r = await call(API + '/me/tracks?limit=50&linked_partitioning=true', undefined, token);
+  if (!r.ok) throw httpError(502, 'Could not read your tracks from SoundCloud (' + r.status + ').', true);
+  const j = await r.json();
+  const rows = Array.isArray(j) ? j : (j && j.collection) || [];
+  return rows.filter((t) => t && t.sharing === 'public').map((t) => ({
+    id: String(t.id), title: String(t.title || 'Untitled').slice(0, 200), url: t.permalink_url, duration: Math.round((t.duration || 0) / 1000),
+    artwork: typeof t.artwork_url === 'string' ? t.artwork_url : null, created: t.created_at || null,
+  }));
+}
+
+// One track including its description (read live, as the person who owns it).
+export async function getMyTrack(token, id) {
+  const r = await call(API + '/tracks/' + encodeURIComponent(id), undefined, token);
+  if (r.status === 404 || r.status === 403) throw httpError(404, 'SoundCloud could not find that track.');
+  if (!r.ok) throw httpError(502, 'SoundCloud returned an error (' + r.status + ').', true);
+  const t = await r.json();
+  return { id: String(t.id), title: String(t.title || ''), url: t.permalink_url, description: String(t.description == null ? '' : t.description), ownerId: t.user && t.user.id != null ? String(t.user.id) : '' };
+}
+
+// Replaces the track description on SoundCloud. Multipart first (as SoundCloud documents it), JSON as a fallback.
+export async function setDescription(token, id, description) {
+  const url = API + '/tracks/' + encodeURIComponent(id);
+  const fd = new FormData(); fd.append('track[description]', description);
+  let r = await call(url, { method: 'PUT', body: fd }, token);
+  if (r.status === 400 || r.status === 415 || r.status === 422) {
+    r = await call(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track: { description } }) }, token);
+  }
+  if (r.status === 401 || r.status === 403) throw httpError(403, 'SoundCloud did not allow that change. Please sign in again.');
+  if (!r.ok) throw httpError(502, 'SoundCloud did not accept the new description (' + r.status + ').', true);
+  return true;
+}

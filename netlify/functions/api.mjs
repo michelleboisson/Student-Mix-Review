@@ -6,7 +6,7 @@ import { rateLimit } from './lib/ratelimit.mjs';
 import { missingEnv, envStatus } from './lib/config.mjs';
 import { log, errorFields } from './lib/log.mjs';
 import { SESSION_COOKIE, OAUTH_COOKIE, seal, open, readCookie, cookieHeader, getSession, pkcePair, safeNext, sameOrigin } from './lib/session.mjs';
-import { fetchMe, resolveTrack, postComment, freshSession } from './lib/userapi.mjs';
+import { fetchMe, resolveTrack, postComment, freshSession, listMyTracks, getMyTrack, setDescription } from './lib/userapi.mjs';
 
 export const config = { path: '/api/*' };
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -173,6 +173,40 @@ async function handle(req, context, requestId) {
         res.headers.append('set-cookie', cookieHeader(SESSION_COOKIE, seal(session, left), left, (process.env.PUBLIC_ORIGIN || url.origin).startsWith('https:')));
       }
       return res;
+    }
+
+    // ---- the signed-in person's own mixes (spike for now: list, read description, write description back)
+    if (parts[0] === 'spike' && parts[1] === 'tracks') {
+      limit('write', ip);
+      const s0 = getSession(req);
+      if (!s0) throw httpError(401, 'Please sign in with SoundCloud first.');
+      const { session, renewed } = await freshSession(s0);
+      const again = (res) => {
+        if (renewed) {
+          const left = Math.max(60, Math.floor((session.until - Date.now()) / 1000));
+          res.headers.append('set-cookie', cookieHeader(SESSION_COOKIE, seal(session, left), left, (process.env.PUBLIC_ORIGIN || url.origin).startsWith('https:')));
+        }
+        return res;
+      };
+      if (parts.length === 2 && method === 'GET') return again(json(200, { tracks: await listMyTracks(session.at) }));
+      if (parts.length === 3 && method === 'GET') {
+        const t = await getMyTrack(session.at, parts[2].slice(0, 40));
+        if (t.ownerId !== String(session.uid)) throw httpError(403, 'That is not one of your tracks.');
+        return again(json(200, { track: { id: t.id, title: t.title, url: t.url, description: t.description } }));
+      }
+      if (parts.length === 4 && parts[3] === 'description' && method === 'PUT') {
+        if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
+        const body = await readBody(req);
+        const next = cleanText(body.description, 5000);
+        const t = await getMyTrack(session.at, parts[2].slice(0, 40));
+        if (t.ownerId !== String(session.uid)) throw httpError(403, 'That is not one of your tracks.');
+        // the description may have been changed on SoundCloud since this page read it: never overwrite that silently
+        if (typeof body.before !== 'string' || body.before !== t.description) throw httpError(409, 'The description changed on SoundCloud since you opened this page. Reload to see the latest, then try again.');
+        await setDescription(session.at, t.id, next);
+        log('info', 'description updated', { requestId, renewed });
+        return again(json(200, { ok: true }));
+      }
+      return json(404, { error: 'Not found.' });
     }
 
     const pages = await getKV('pages');
