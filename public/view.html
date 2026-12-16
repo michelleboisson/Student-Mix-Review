@@ -128,7 +128,6 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="nSave" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Save note</button><span id="nMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
         </div>
         <div id="pOwner" hidden style="display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px">
-          <div id="tlHelp" style="font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;line-height:1.55"></div>
           <div style="border-top:1px solid var(--line);padding-top:14px"></div>
           <div style="font-size:14px;font-weight:600">Notes from reviewers <span style="font-weight:400;color:var(--faint)">· only you can see these until you choose to show one</span></div>
           <div id="nList" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -159,6 +158,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
         <h2 class="head" style="margin:0;font-size:16px;font-weight:700">Tracklist</h2>
         <span id="segs" style="color:var(--faint);font-size:13px"></span><span id="tlSave" role="status" style="margin-left:auto;color:var(--faint);font-size:13px"></span>
       </div>
+      <div id="tlHelp" hidden style="padding:0 20px 14px;font-size:13px;color:var(--muted);line-height:1.55"></div>
       <div id="rows" style="border-top:1px solid var(--line);max-height:980px;overflow:auto"></div>
     </aside>
   </div>
@@ -474,6 +474,7 @@ function boot(D) {
       const real = SC.songs || [];
       // the tracklist lives in the SoundCloud description and is edited there
       const here = safeHref(SC.permalink);
+      $('tlHelp').hidden = false;
       $('tlHelp').innerHTML = (real.length ? 'The tracklist comes from your SoundCloud description. ' : '<b>No tracklist found yet.</b> ') + 'To add or change it, <a href="' + esc(here) + '" target="_blank" rel="noopener">open this mix on SoundCloud</a>, choose the ⋯ menu, then Edit track, and put one song per line in the description, like <span class="mono">12:30 Title - Artist</span>. Then reload this page.';
       const draw = (notes) => {
         $('nList').innerHTML = notes.length ? notes.map((n) => '<div style="border:1px solid var(--line2);border-radius:12px;padding:12px 14px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">' + esc(n.name) + '</b><label style="font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" data-share="' + esc(n.key) + '"' + (n.shared ? ' checked' : '') + '> Show on the public page</label></div><div style="margin-top:8px;font-size:14px;line-height:1.55;color:var(--bodytxt);white-space:pre-wrap;max-width:70ch">' + esc(n.text) + '</div></div>').join('') : '<div style="font-size:14px;color:var(--muted)">No notes yet.</div>';
