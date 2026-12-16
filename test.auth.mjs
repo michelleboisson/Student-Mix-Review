@@ -122,19 +122,28 @@ const keep = refreshReply; refreshReply = () => reply({ error: 'invalid_grant' }
 res = await post({ cookie: stale() }, good); assert.equal(res.status, 401);
 refreshReply = keep;
 
-// ---- my mixes: list, read description, write it back (never overwriting a change made on SoundCloud)
+// ---- my mixes: list, open an entry, edit the description from the entry page (never overwriting a change made on SoundCloud)
 const mine = 'mj_session=' + seal({ uid: '42', name: 'Jess Here', avatar: null, at: 'tok', rt: 'r', atExp: Date.now() + 3600000, until: Date.now() + 3600000 }, 3600);
-const get = (path) => handler(req('GET', path, { cookie: mine }));
-const put = (path, body, extra = {}) => handler(req('PUT', path, { cookie: mine, 'content-type': 'application/json', ...extra }, JSON.stringify(body)));
-res = await handler(req('GET', '/api/spike/tracks')); assert.equal(res.status, 401);
-res = await get('/api/spike/tracks'); j = await res.json();
+const other = 'mj_session=' + seal({ uid: '7', name: 'Someone', avatar: null, at: 'tok', rt: 'r', atExp: Date.now() + 3600000, until: Date.now() + 3600000 }, 3600);
+const send = (method, path, cookie, body, extra = {}) => handler(req(method, path, { cookie, 'content-type': 'application/json', ...extra }, body ? JSON.stringify(body) : undefined));
+res = await handler(req('GET', '/api/mixes')); assert.equal(res.status, 401);
+res = await send('GET', '/api/mixes', mine); j = await res.json();
 assert.equal(res.status, 200); assert.equal(j.tracks.length, 1); assert.equal(j.tracks[0].title, 'Pub mix'); assert.ok(!JSON.stringify(j).includes('Private'));
-res = await get('/api/spike/tracks/1'); j = await res.json(); assert.equal(j.track.description, '00:00 Song A - X');
-res = await get('/api/spike/tracks/9'); assert.equal(res.status, 403);
-res = await put('/api/spike/tracks/1/description', { before: 'stale', description: 'new' }); assert.equal(res.status, 409); assert.equal(descNow, '00:00 Song A - X');
-res = await put('/api/spike/tracks/1/description', { before: '00:00 Song A - X', description: '00:00 Song A - X\n03:10 Song B - Y' }); assert.equal(res.status, 200);
+res = await send('POST', '/api/mixes/9/open', mine); assert.equal(res.status, 403, 'not your track');
+res = await send('POST', '/api/mixes/1/open', mine, null, { origin: 'https://evil.test' }); assert.equal(res.status, 403);
+res = await send('POST', '/api/mixes/1/open', mine); j = await res.json(); assert.equal(res.status, 200); const entryId = j.id; assert.equal(j.path, '/p/' + entryId);
+res = await send('POST', '/api/mixes/1/open', mine); assert.equal((await res.json()).id, entryId, 'same entry every time');
+res = await send('GET', '/api/mixes', mine); assert.equal((await res.json()).tracks[0].entry, entryId);
+res = await send('GET', `/api/pages/${entryId}/description`, mine); assert.equal((await res.json()).description, '00:00 Song A - X');
+res = await send('GET', `/api/pages/${entryId}/description`, other); assert.equal(res.status, 403);
+res = await send('GET', `/api/pages/${entryId}/description`, undefined); assert.equal(res.status, 403);
+res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: 'stale', description: 'new' }); assert.equal(res.status, 409); assert.equal(descNow, '00:00 Song A - X');
+res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: '00:00 Song A - X', description: '00:00 Song A - X\n03:10 Song B - Y' }); assert.equal(res.status, 200);
 assert.equal(descNow, '00:00 Song A - X\n03:10 Song B - Y');
-res = await put('/api/spike/tracks/1/description', { before: 'x', description: 'y' }, { origin: 'https://evil.test' }); assert.equal(res.status, 403);
+res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: 'x', description: 'y' }, { origin: 'https://evil.test' }); assert.equal(res.status, 403);
+// the owner can save scores from the entry page without losing anything else
+res = await send('PUT', `/api/pages/${entryId}`, mine, { scores: [5, 3], note: '' }); assert.equal(res.status, 200);
+res = await send('PUT', `/api/pages/${entryId}`, other, { scores: [1] }); assert.equal(res.status, 403);
 
 // ---- logout clears the cookie, and only for same-site requests
 assert.equal((await handler(req('POST', '/api/auth/logout', { origin: 'https://evil.test' }))).status, 403);

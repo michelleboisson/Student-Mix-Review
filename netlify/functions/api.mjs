@@ -31,6 +31,13 @@ const okReviewer = (record, token) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 const sharedNotes = (rec) => Object.values(rec.notes || {}).filter((n) => n.shared && n.text).map((n) => ({ name: n.name, text: n.text }));
+function sealRenewed(res, session, renewed, url) {
+  if (renewed) {
+    const left = Math.max(60, Math.floor((session.until - Date.now()) / 1000));
+    res.headers.append('set-cookie', cookieHeader(SESSION_COOKIE, seal(session, left), left, (process.env.PUBLIC_ORIGIN || url.origin).startsWith('https:')));
+  }
+  return res;
+}
 const cleanText = (v, n) => String(v == null ? '' : v).split('\0').join('').slice(0, n);
 
 // Only what the student typed is saved. Nothing from SoundCloud is stored.
@@ -175,41 +182,38 @@ async function handle(req, context, requestId) {
       return res;
     }
 
-    // ---- the signed-in person's own mixes (spike for now: list, read description, write description back)
-    if (parts[0] === 'spike' && parts[1] === 'tracks') {
+    const pages = await getKV('pages');
+
+    // ---- the signed-in person's own mixes: list them, and open (or create) the entry for one
+    if (parts[0] === 'mixes') {
       limit('write', ip);
       const s0 = getSession(req);
       if (!s0) throw httpError(401, 'Please sign in with SoundCloud first.');
       const { session, renewed } = await freshSession(s0);
-      const again = (res) => {
-        if (renewed) {
-          const left = Math.max(60, Math.floor((session.until - Date.now()) / 1000));
-          res.headers.append('set-cookie', cookieHeader(SESSION_COOKIE, seal(session, left), left, (process.env.PUBLIC_ORIGIN || url.origin).startsWith('https:')));
-        }
-        return res;
-      };
-      if (parts.length === 2 && method === 'GET') return again(json(200, { tracks: await listMyTracks(session.at) }));
-      if (parts.length === 3 && method === 'GET') {
-        const t = await getMyTrack(session.at, parts[2].slice(0, 40));
-        if (t.ownerId !== String(session.uid)) throw httpError(403, 'That is not one of your tracks.');
-        return again(json(200, { track: { id: t.id, title: t.title, url: t.url, description: t.description } }));
+      const again = (res) => sealRenewed(res, session, renewed, url);
+      const map = await getKV('mixmap');
+      if (parts.length === 1 && method === 'GET') {
+        const tracks = await listMyTracks(session.at);
+        const out = await Promise.all(tracks.map(async (t) => ({ ...t, entry: (await map.get(session.uid + '_' + t.id)) || null })));
+        return again(json(200, { user: { id: session.uid, name: session.name }, tracks: out.map((t) => ({ ...t, entry: t.entry ? t.entry.id : null })) }));
       }
-      if (parts.length === 4 && parts[3] === 'description' && method === 'PUT') {
+      if (parts.length === 3 && parts[2] === 'open' && method === 'POST') {
         if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
-        const body = await readBody(req);
-        const next = cleanText(body.description, 5000);
-        const t = await getMyTrack(session.at, parts[2].slice(0, 40));
+        const t = await getMyTrack(session.at, parts[1].slice(0, 40));
         if (t.ownerId !== String(session.uid)) throw httpError(403, 'That is not one of your tracks.');
-        // the description may have been changed on SoundCloud since this page read it: never overwrite that silently
-        if (typeof body.before !== 'string' || body.before !== t.description) throw httpError(409, 'The description changed on SoundCloud since you opened this page. Reload to see the latest, then try again.');
-        await setDescription(session.at, t.id, next);
-        log('info', 'description updated', { requestId, renewed });
-        return again(json(200, { ok: true }));
+        const key = session.uid + '_' + t.id;
+        let entry = await map.get(key);
+        if (!entry || !(await pages.get(entry.id))) {
+          const id = rid();
+          await pages.set(id, { id, scUrl: t.url, trackId: t.id, ownerId: String(session.uid), note: '', scores: [], tokenHash: sha(crypto.randomBytes(18).toString('base64url')), createdAt: new Date().toISOString() });
+          entry = { id };
+          await map.set(key, entry);
+        }
+        return again(json(200, { id: entry.id, path: '/p/' + entry.id }));
       }
       return json(404, { error: 'Not found.' });
     }
 
-    const pages = await getKV('pages');
 
     if (parts[0] === 'config' && method === 'GET') {
       return json(200, { codeRequired: !!process.env.INVITE_CODE });
@@ -268,6 +272,23 @@ async function handle(req, context, requestId) {
         const out = { user: session ? { id: session.uid, name: session.name, avatar: session.avatar } : null, role: isOwner ? 'owner' : (isReviewer ? 'reviewer' : null), myNote: mine ? mine.text : '' };
         if (isOwner) out.notes = Object.entries(rec.notes || {}).map(([key, n]) => ({ key, name: n.name, text: n.text, shared: !!n.shared }));
         return json(200, out);
+      }
+      if (parts[2] === 'description' && parts.length === 3 && (method === 'GET' || method === 'PUT')) {
+        limit('write', ip);
+        if (!isOwner) throw httpError(403, 'Only the owner of this entry can do that.');
+        if (!session) throw httpError(401, 'Please sign in with SoundCloud first.');
+        if (method === 'PUT' && !sameOrigin(req)) throw httpError(403, 'Not allowed.');
+        const { session: fresh, renewed } = await freshSession(session);
+        const trackId = rec.trackId || (await resolveTrack(fresh.at, rec.scUrl)).id;
+        const t = await getMyTrack(fresh.at, trackId);
+        if (t.ownerId !== String(session.uid)) throw httpError(403, 'That track is not on your SoundCloud account.');
+        if (method === 'GET') return sealRenewed(json(200, { description: t.description }), fresh, renewed, url);
+        const body = await readBody(req);
+        // the description may have been changed on SoundCloud since this page read it: never overwrite that silently
+        if (typeof body.before !== 'string' || body.before !== t.description) throw httpError(409, 'The description changed on SoundCloud since you opened this page. Reload to see the latest, then try again.');
+        await setDescription(fresh.at, t.id, cleanText(body.description, 5000));
+        log('info', 'description updated', { requestId, renewed });
+        return sealRenewed(json(200, { ok: true }), fresh, renewed, url);
       }
       if (parts[2] === 'comments' && parts.length === 3 && method === 'POST') {
         limit('write', ip);

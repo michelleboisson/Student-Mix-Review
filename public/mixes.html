@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>My mixes · Mix Journal</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+body{margin:0;background:#F6F3EE;color:#1E1B18;font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 24px 64px}
+h1{font:700 30px 'Space Grotesk',Inter,sans-serif;margin:0 0 6px}
+p{color:#6B645C;margin:0 0 16px}
+.row{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #E6E0D6;border-radius:14px;padding:12px 16px;margin:10px 0}
+.row img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#EAE4DA;flex:none}
+.row .t{flex:1;min-width:0}.row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{color:#8A8379}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:0 16px;height:40px;line-height:40px;background:#D9692A;color:#fff;font-weight:600;text-decoration:none;display:inline-block}
+button.ghost{background:#EAE4DA;color:#1E1B18}
+.err{color:#9A2A1F}
+</style>
+</head>
+<body>
+<main>
+<h1>Mix Journal</h1>
+<div id="box">Checking sign-in…</div>
+</main>
+<script>
+(function () {
+  var box = document.getElementById('box');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var flag = new URLSearchParams(location.search).get('signin');
+  function jf(url, opts) { return fetch(url, Object.assign({ credentials: 'same-origin' }, opts)).then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Something went wrong.'); e.status = r.status; throw e; } return j; }); }); }
+  function signedOut(msg) {
+    box.innerHTML = '<p>Sign in with SoundCloud to see your mixes. Mix Journal only reads your public tracks, and posts nothing unless you press a button.</p>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') + '<a class="btn" href="/api/auth/login?next=/mixes.html">Sign in with SoundCloud</a>';
+  }
+  jf('/api/auth/me').then(function (m) {
+    if (!m.user) return signedOut(flag === 'cancelled' ? 'Sign-in was cancelled.' : (flag ? 'Sign-in did not work. Please try again.' : ''));
+    box.textContent = 'Loading your mixes…';
+    return jf('/api/mixes').then(function (j) {
+      var list = j.tracks.map(function (t) {
+        return '<div class="row">' + (t.artwork ? '<img alt="" src="' + esc(t.artwork) + '">' : '<img alt="">') + '<div class="t"><b>' + esc(t.title) + '</b><small>' + Math.round(t.duration / 60) + ' min' + (t.entry ? ' · journal started' : '') + '</small></div><button data-id="' + esc(t.id) + '" class="open">' + (t.entry ? 'Open' : 'Start journal') + '</button></div>';
+      }).join('');
+      box.innerHTML = '<p>Signed in as <b>' + esc(j.user.name) + '</b> · <button class="ghost" id="out" style="height:32px;line-height:32px">Sign out</button></p>' + (list || '<p>No public tracks found on your SoundCloud account.</p>');
+      document.getElementById('out').onclick = function () { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { location.reload(); }); };
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('.open'); if (!b) return; b.disabled = true; b.textContent = 'Opening…';
+        jf('/api/mixes/' + encodeURIComponent(b.dataset.id) + '/open', { method: 'POST' }).then(function (r) { location.href = r.path; }).catch(function (err) { b.disabled = false; b.textContent = 'Open'; alert(err.message); });
+      });
+    });
+  }).catch(function (e) { if (e.status === 401) signedOut('Your SoundCloud sign-in has run out. Please sign in again.'); else box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+})();
+</script>
+</body>
+</html>
