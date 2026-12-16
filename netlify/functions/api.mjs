@@ -138,7 +138,7 @@ async function handle(req, context, requestId) {
         const me = await fetchMe(tok.access_token);
         // Our sign-in lasts up to 12 hours. The SoundCloud token inside it lasts about an hour and is renewed when needed.
         const ttl = SESSION_SECONDS;
-        const data = { uid: me.id, name: me.name, avatar: me.avatar, at: tok.access_token, rt: tok.refresh_token || null, atExp: Date.now() + (Number(tok.expires_in) || 3600) * 1000, until: Date.now() + ttl * 1000 };
+        const data = { uid: me.id, name: me.name, handle: me.handle, avatar: me.avatar, at: tok.access_token, rt: tok.refresh_token || null, atExp: Date.now() + (Number(tok.expires_in) || 3600) * 1000, until: Date.now() + ttl * 1000 };
         log('info', 'signed in', { requestId });
         return go(saved.next, [cookieHeader(SESSION_COOKIE, seal(data, ttl), ttl, secure), clearOauth]);
       }
@@ -269,7 +269,7 @@ async function handle(req, context, requestId) {
 
       if (parts[2] === 'role' && parts.length === 3 && method === 'GET') {
         const mine = session && isReviewer && rec.notes ? rec.notes[String(session.uid)] : null;
-        const out = { user: session ? { id: session.uid, name: session.name, avatar: session.avatar } : null, role: isOwner ? 'owner' : (isReviewer ? 'reviewer' : null), myNote: mine ? mine.text : '' };
+        const out = { user: session ? { id: session.uid, name: session.name, handle: session.handle || '', avatar: session.avatar } : null, role: isOwner ? 'owner' : (isReviewer ? 'reviewer' : null), myNote: mine ? mine.text : '' };
         if (isOwner) out.notes = Object.entries(rec.notes || {}).map(([key, n]) => ({ key, name: n.name, text: n.text, shared: !!n.shared }));
         return json(200, out);
       }
@@ -296,7 +296,9 @@ async function handle(req, context, requestId) {
         const body = await readBody(req);
         let text = cleanText(body.text, 1000).trim();
         if (!text) throw httpError(400, 'Please write a comment.');
+        // SoundCloud links a mention only when it uses the person's profile handle (the part after soundcloud.com/), never the display name
         const reply = cleanText(body.replyTo, 80).trim();
+        if (reply && !/^[A-Za-z0-9_-]{1,60}$/.test(reply)) throw httpError(400, 'That reply could not be linked to the person. Please post it as a normal comment.');
         if (reply) text = '@' + reply + ' ' + text;
         const seconds = Number(body.seconds);
         const ms = Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1000) : 0;

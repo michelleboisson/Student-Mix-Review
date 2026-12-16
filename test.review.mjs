@@ -41,8 +41,9 @@ r = await call('POST', `/api/pages/${ID}/comments`, { cookie: jess, rv: 'rev-tok
 assert.equal(r.status, 201); assert.deepEqual(j, { ok: true }); assert.ok(!JSON.stringify(j).includes('Private Name'));
 assert.ok(posts[0].body.includes('"timestamp":12500') && posts[0].body.includes('Nice blend'));
 // replies are plain comments that start with @name, and the owner may reply without the reviewer link
-r = await call('POST', `/api/pages/${ID}/comments`, { cookie: owner, body: { text: 'thanks!', seconds: 12.5, replyTo: 'Jess Here' } }); assert.equal(r.status, 201);
-assert.ok(posts[1].body.includes('@Jess Here thanks!'));
+r = await call('POST', `/api/pages/${ID}/comments`, { cookie: owner, body: { text: 'thanks!', seconds: 12.5, replyTo: 'jess-here' } }); assert.equal(r.status, 201);
+assert.ok(posts[1].body.includes('@jess-here thanks!'));
+r = await call('POST', `/api/pages/${ID}/comments`, { cookie: owner, body: { text: 'x', seconds: 1, replyTo: 'Jess Here' } }); assert.equal(r.status, 400, 'display names with spaces are not valid handles');
 commentStatus = 403; r = await call('POST', `/api/pages/${ID}/comments`, { cookie: jess, rv: 'rev-tok', body: c }); assert.equal(r.status, 502); commentStatus = 201;
 r = await call('POST', `/api/pages/${ID}/comments`, { cookie: jess, rv: 'rev-tok', body: { text: '  ' } }); assert.equal(r.status, 400);
 // another site cannot post using the cookie

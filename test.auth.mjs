@@ -31,7 +31,7 @@ globalThis.fetch = async (url, opts = {}) => {
     if (String(opts.body).includes('grant_type=refresh_token')) return refreshReply();
     return reply({ access_token: 'tok123', refresh_token: 'r1', expires_in: 3600 });
   }
-  if (url === 'https://api.soundcloud.com/me') return reply({ id: 42, username: 'Jess Here', avatar_url: 'https://i1.sndcdn.com/a.jpg' });
+  if (url === 'https://api.soundcloud.com/me') return reply({ id: 42, username: 'Jess Here', permalink: 'jess-here', avatar_url: 'https://i1.sndcdn.com/a.jpg' });
   if (url.startsWith('https://api.soundcloud.com/resolve')) return reply({ kind: 'track', id: 777, title: 'Test mix', commentable: true });
   if (url === 'https://api.soundcloud.com/tracks/777/comments') {
     if ((opts.headers || {})['Content-Type'] === 'application/json') return reply({ error: 'bad request' }, 400);

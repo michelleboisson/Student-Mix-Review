@@ -19,7 +19,7 @@ export async function fetchMe(token) {
   const r = await call(API + '/me', undefined, token);
   if (!r.ok) throw httpError(502, 'Could not read your SoundCloud profile (' + r.status + ').', true);
   const j = await r.json();
-  return { id: String(j.id), name: String(j.username || 'SoundCloud user').slice(0, 100), avatar: typeof j.avatar_url === 'string' ? j.avatar_url : null };
+  return { id: String(j.id), name: String(j.username || 'SoundCloud user').slice(0, 100), handle: String(j.permalink || '').slice(0, 60), avatar: typeof j.avatar_url === 'string' ? j.avatar_url : null };
 }
 
 export async function resolveTrack(token, url) {

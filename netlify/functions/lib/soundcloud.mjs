@@ -143,7 +143,7 @@ export async function loadLive(rawUrl) {
     songs: parseTracklist(track.description || ''),
     comments: timed.map((c) => ({
       id: String(c.id), t: Math.max(0, Math.round(Number(c.timestamp) / 1000)),
-      userId: c.user && c.user.id, name: String((c.user && c.user.username) || 'Listener').slice(0, 100),
+      userId: c.user && c.user.id, handle: String((c.user && c.user.permalink) || '').slice(0, 60), name: String((c.user && c.user.username) || 'Listener').slice(0, 100),
       text: String(c.body).slice(0, 1500),
     })).sort((a, b) => a.t - b.t),
     untimed: comments.length - timed.length,
