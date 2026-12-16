@@ -87,24 +87,11 @@ export async function listMyTracks(token) {
   }));
 }
 
-// One track including its description (read live, as the person who owns it).
+// One track, read live as the person who owns it (used to check ownership).
 export async function getMyTrack(token, id) {
   const r = await call(API + '/tracks/' + encodeURIComponent(id), undefined, token);
   if (r.status === 404 || r.status === 403) throw httpError(404, 'SoundCloud could not find that track.');
   if (!r.ok) throw httpError(502, 'SoundCloud returned an error (' + r.status + ').', true);
   const t = await r.json();
-  return { id: String(t.id), title: String(t.title || ''), url: t.permalink_url, description: String(t.description == null ? '' : t.description), ownerId: t.user && t.user.id != null ? String(t.user.id) : '' };
-}
-
-// Replaces the track description on SoundCloud. Multipart first (as SoundCloud documents it), JSON as a fallback.
-export async function setDescription(token, id, description) {
-  const url = API + '/tracks/' + encodeURIComponent(id);
-  const fd = new FormData(); fd.append('track[description]', description);
-  let r = await call(url, { method: 'PUT', body: fd }, token);
-  if (r.status === 400 || r.status === 415 || r.status === 422) {
-    r = await call(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track: { description } }) }, token);
-  }
-  if (r.status === 401 || r.status === 403) throw httpError(403, 'SoundCloud did not allow that change. Please sign in again.');
-  if (!r.ok) throw httpError(502, 'SoundCloud did not accept the new description (' + r.status + ').', true);
-  return true;
+  return { id: String(t.id), title: String(t.title || ''), url: t.permalink_url, ownerId: t.user && t.user.id != null ? String(t.user.id) : '' };
 }

@@ -131,13 +131,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
           <div style="font-size:14px;font-weight:600">Your scores <span style="font-weight:400;color:var(--faint)">· 1 to 7, the chakra colours</span></div>
           <div id="scEdit" style="display:flex;flex-direction:column;gap:6px"></div>
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="scSave" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Save scores</button><span id="scMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
-          <div style="font-size:14px;font-weight:600;border-top:1px solid var(--line);padding-top:14px">Tracklist <span style="font-weight:400;color:var(--faint)">· lives in your SoundCloud description. Editing here changes it on SoundCloud.</span></div>
-          <div><button type="button" id="dOpen" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Edit the description</button></div>
-          <div id="dBox" hidden style="display:flex;flex-direction:column;gap:10px">
-            <label for="dText" style="font-size:13px;color:var(--muted)">One song per line, like <span class="mono">12:30 Title - Artist</span>. Saving replaces the whole description on SoundCloud.</label>
-            <textarea id="dText" rows="12" maxlength="5000" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:14px/1.5 'JetBrains Mono',monospace;resize:vertical"></textarea>
-            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="dSave" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Save to SoundCloud</button><span id="dMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
-          </div>
+          <div id="tlHelp" style="font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;line-height:1.55"></div>
           <div style="border-top:1px solid var(--line);padding-top:14px"></div>
           <div style="font-size:14px;font-weight:600">Notes from reviewers <span style="font-weight:400;color:var(--faint)">· only you can see these until you choose to show one</span></div>
           <div id="nList" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -455,26 +449,15 @@ function boot(D) {
       $('pOwner').hidden = false;
       // scores: one 1 to 7 box per song in the SoundCloud tracklist
       const real = SC.songs || [];
-      $('scEdit').innerHTML = real.length ? real.map((sg, i) => '<label style="display:flex;gap:10px;align-items:center;font-size:14px"><select data-sc="' + i + '" style="background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:8px;padding:6px 8px;font:inherit"><option value="0">–</option>' + [1, 2, 3, 4, 5, 6, 7].map((n) => '<option value="' + n + '"' + (((REC.scores && REC.scores[i]) || sg.descScore || 0) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><span class="mono" style="color:var(--faint);width:56px">' + fmt(sg.start) + '</span><span>' + esc(sg.title) + '</span></label>').join('') : '<div style="font-size:14px;color:var(--muted)">No tracklist found in the description yet. Add one below.</div>';
+      $('scEdit').innerHTML = real.length ? real.map((sg, i) => '<label style="display:flex;gap:10px;align-items:center;font-size:14px"><select data-sc="' + i + '" style="background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:8px;padding:6px 8px;font:inherit"><option value="0">–</option>' + [1, 2, 3, 4, 5, 6, 7].map((n) => '<option value="' + n + '"' + (((REC.scores && REC.scores[i]) || sg.descScore || 0) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><span class="mono" style="color:var(--faint);width:56px">' + fmt(sg.start) + '</span><span>' + esc(sg.title) + '</span></label>').join('') : '<div style="font-size:14px;color:var(--muted)">No tracklist found in your SoundCloud description yet. See the note below.</div>';
       $('scSave').onclick = async () => {
         const scores = Array.from($('scEdit').querySelectorAll('select')).map((x) => Number(x.value));
         $('scMsg').textContent = 'Saving…';
         try { await call('PUT', '', { scores, note: REC.note || '' }); $('scMsg').textContent = 'Saved. Reload to see the colours.'; } catch (e) { $('scMsg').textContent = e.message; }
       };
-      // tracklist: the description is read from SoundCloud and written back there; nothing is kept here
-      let descBefore = '';
-      $('dOpen').onclick = async () => {
-        if (!me) { $('dMsg').innerHTML = '<a href="' + signInHref + '">Sign in with SoundCloud</a> to edit the description.'; $('dBox').hidden = false; return; }
-        $('dOpen').disabled = true;
-        try { const j = await call('GET', '/description'); descBefore = j.description; $('dText').value = j.description; $('dBox').hidden = false; $('dMsg').textContent = ''; }
-        catch (e) { $('dBox').hidden = false; failMsg($('dMsg'), e); }
-        $('dOpen').disabled = false;
-      };
-      $('dSave').onclick = async () => {
-        $('dSave').disabled = true; $('dMsg').textContent = 'Saving to SoundCloud…';
-        try { await call('PUT', '/description', { before: descBefore, description: $('dText').value }); $('dMsg').textContent = 'Saved on SoundCloud. Reloading…'; setTimeout(() => location.reload(), 900); }
-        catch (e) { failMsg($('dMsg'), e); $('dSave').disabled = false; }
-      };
+      // the tracklist lives in the SoundCloud description and is edited there
+      const here = safeHref(SC.permalink);
+      $('tlHelp').innerHTML = (real.length ? 'The tracklist comes from your SoundCloud description. ' : '<b>No tracklist found yet.</b> ') + 'To add or change it, <a href="' + esc(here) + '" target="_blank" rel="noopener">open this mix on SoundCloud</a>, choose the ⋯ menu, then Edit track, and put one song per line in the description, like <span class="mono">12:30 Title - Artist</span>. Then reload this page.';
       const draw = (notes) => {
         $('nList').innerHTML = notes.length ? notes.map((n) => '<div style="border:1px solid var(--line2);border-radius:12px;padding:12px 14px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">' + esc(n.name) + '</b><label style="font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" data-share="' + esc(n.key) + '"' + (n.shared ? ' checked' : '') + '> Show on the public page</label></div><div style="margin-top:8px;font-size:14px;line-height:1.55;color:var(--bodytxt);white-space:pre-wrap;max-width:70ch">' + esc(n.text) + '</div></div>').join('') : '<div style="font-size:14px;color:var(--muted)">No notes yet.</div>';
       };

@@ -6,7 +6,7 @@ import { rateLimit } from './lib/ratelimit.mjs';
 import { missingEnv, envStatus } from './lib/config.mjs';
 import { log, errorFields } from './lib/log.mjs';
 import { SESSION_COOKIE, OAUTH_COOKIE, seal, open, readCookie, cookieHeader, getSession, pkcePair, safeNext, sameOrigin } from './lib/session.mjs';
-import { fetchMe, resolveTrack, postComment, freshSession, listMyTracks, getMyTrack, setDescription } from './lib/userapi.mjs';
+import { fetchMe, resolveTrack, postComment, freshSession, listMyTracks, getMyTrack } from './lib/userapi.mjs';
 
 export const config = { path: '/api/*' };
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -297,23 +297,6 @@ async function handle(req, context, requestId) {
         const out = { user: session ? { id: session.uid, name: session.name, handle: session.handle || '', avatar: session.avatar } : null, role: isOwner ? 'owner' : (isReviewer ? 'reviewer' : null), myNote: mine ? mine.text : '' };
         if (isOwner) out.notes = Object.entries(rec.notes || {}).map(([key, n]) => ({ key, name: n.name, text: n.text, shared: !!n.shared }));
         return json(200, out);
-      }
-      if (parts[2] === 'description' && parts.length === 3 && (method === 'GET' || method === 'PUT')) {
-        limit('write', ip);
-        if (!isOwner) throw httpError(403, 'Only the owner of this entry can do that.');
-        if (!session) throw httpError(401, 'Please sign in with SoundCloud first.');
-        if (method === 'PUT' && !sameOrigin(req)) throw httpError(403, 'Not allowed.');
-        const { session: fresh, renewed } = await freshSession(session);
-        const trackId = rec.trackId || (await resolveTrack(fresh.at, rec.scUrl)).id;
-        const t = await getMyTrack(fresh.at, trackId);
-        if (t.ownerId !== String(session.uid)) throw httpError(403, 'That track is not on your SoundCloud account.');
-        if (method === 'GET') return sealRenewed(json(200, { description: t.description }), fresh, renewed, url);
-        const body = await readBody(req);
-        // the description may have been changed on SoundCloud since this page read it: never overwrite that silently
-        if (typeof body.before !== 'string' || body.before !== t.description) throw httpError(409, 'The description changed on SoundCloud since you opened this page. Reload to see the latest, then try again.');
-        await setDescription(fresh.at, t.id, cleanText(body.description, 5000));
-        log('info', 'description updated', { requestId, renewed });
-        return sealRenewed(json(200, { ok: true }), fresh, renewed, url);
       }
       if (parts[2] === 'comments' && parts.length === 3 && method === 'POST') {
         limit('write', ip);

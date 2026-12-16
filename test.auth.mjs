@@ -40,7 +40,6 @@ globalThis.fetch = async (url, opts = {}) => {
   if (url === 'https://api.soundcloud.com/me/tracks?limit=50&linked_partitioning=true') return reply({ collection: [{ id: 1, title: 'Pub mix', sharing: 'public', duration: 3600000, permalink_url: 'https://soundcloud.com/a/pub', user: { full_name: 'Private' } }, { id: 2, title: 'Hidden', sharing: 'private', duration: 1000 }] });
   if (url === 'https://api.soundcloud.com/tracks/1' && (!opts.method || opts.method === 'GET')) return reply({ id: 1, title: 'Pub mix', description: descNow, permalink_url: 'https://soundcloud.com/a/pub', user: { id: 42 } });
   if (url === 'https://api.soundcloud.com/tracks/9' && (!opts.method || opts.method === 'GET')) return reply({ id: 9, title: 'Not mine', description: 'x', user: { id: 7 } });
-  if (url === 'https://api.soundcloud.com/tracks/1' && opts.method === 'PUT') { descNow = opts.body.get('track[description]'); return reply({ id: 1 }); }
   throw new Error('unexpected fetch ' + url);
 };
 let descNow = '00:00 Song A - X';
@@ -122,7 +121,7 @@ const keep = refreshReply; refreshReply = () => reply({ error: 'invalid_grant' }
 res = await post({ cookie: stale() }, good); assert.equal(res.status, 401);
 refreshReply = keep;
 
-// ---- my mixes: list, open an entry, edit the description from the entry page (never overwriting a change made on SoundCloud)
+// ---- my mixes: list, open an entry
 const mine = 'mj_session=' + seal({ uid: '42', name: 'Jess Here', avatar: null, at: 'tok', rt: 'r', atExp: Date.now() + 3600000, until: Date.now() + 3600000 }, 3600);
 const other = 'mj_session=' + seal({ uid: '7', name: 'Someone', avatar: null, at: 'tok', rt: 'r', atExp: Date.now() + 3600000, until: Date.now() + 3600000 }, 3600);
 const send = (method, path, cookie, body, extra = {}) => handler(req(method, path, { cookie, 'content-type': 'application/json', ...extra }, body ? JSON.stringify(body) : undefined));
@@ -134,13 +133,8 @@ res = await send('POST', '/api/mixes/1/open', mine, null, { origin: 'https://evi
 res = await send('POST', '/api/mixes/1/open', mine); j = await res.json(); assert.equal(res.status, 200); const entryId = j.id; assert.equal(j.path, '/p/' + entryId);
 res = await send('POST', '/api/mixes/1/open', mine); assert.equal((await res.json()).id, entryId, 'same entry every time');
 res = await send('GET', '/api/mixes', mine); assert.equal((await res.json()).tracks[0].entry, entryId);
-res = await send('GET', `/api/pages/${entryId}/description`, mine); assert.equal((await res.json()).description, '00:00 Song A - X');
-res = await send('GET', `/api/pages/${entryId}/description`, other); assert.equal(res.status, 403);
-res = await send('GET', `/api/pages/${entryId}/description`, undefined); assert.equal(res.status, 403);
-res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: 'stale', description: 'new' }); assert.equal(res.status, 409); assert.equal(descNow, '00:00 Song A - X');
-res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: '00:00 Song A - X', description: '00:00 Song A - X\n03:10 Song B - Y' }); assert.equal(res.status, 200);
-assert.equal(descNow, '00:00 Song A - X\n03:10 Song B - Y');
-res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: 'x', description: 'y' }, { origin: 'https://evil.test' }); assert.equal(res.status, 403);
+res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: 'x', description: 'y' }); assert.notEqual(res.status, 200, 'the description is no longer editable here');
+assert.equal(descNow, '00:00 Song A - X');
 // the owner can save scores from the entry page without losing anything else
 res = await send('PUT', `/api/pages/${entryId}`, mine, { scores: [5, 3], note: '' }); assert.equal(res.status, 200);
 res = await send('PUT', `/api/pages/${entryId}`, other, { scores: [1] }); assert.equal(res.status, 403);
