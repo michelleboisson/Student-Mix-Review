@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "SC_MOCK=1 node dev.mjs",
-    "test": "LOG_LEVEL=silent SC_MOCK=1 node test.mjs && LOG_LEVEL=silent node test.sc.mjs && LOG_LEVEL=silent node test.auth.mjs",
+    "test": "LOG_LEVEL=silent SC_MOCK=1 node test.mjs && LOG_LEVEL=silent node test.sc.mjs && LOG_LEVEL=silent node test.auth.mjs && LOG_LEVEL=silent node test.review.mjs",
     "lint": "eslint .",
     "check-html": "node scripts/check-html.mjs",
     "check": "npm run lint && npm run check-html && npm test"

@@ -144,7 +144,7 @@ $('save').onclick = async () => {
     } else {
       const j = await api('/api/pages', { method: 'POST', body: JSON.stringify({ ...data, scUrl: SC.url, code: $('code').value }) });
       // the edit token rides in the #hash (never sent to the server) so the page can show the save-links box
-      location.href = j.viewPath + '#new&edit=' + encodeURIComponent(j.editToken);
+      location.href = j.viewPath + '#new&edit=' + encodeURIComponent(j.editToken) + '&review=' + encodeURIComponent(j.reviewerToken || '');
     }
     return;
   } catch (e) { showErr(e.message); }

@@ -25,6 +25,14 @@ const okToken = (record, token) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
+const okReviewer = (record, token) => {
+  if (!token || !record || !record.reviewerHash) return false;
+  const a = Buffer.from(sha(token)), b = Buffer.from(record.reviewerHash);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
+const sharedNotes = (rec) => Object.values(rec.notes || {}).filter((n) => n.shared && n.text).map((n) => ({ name: n.name, text: n.text }));
+const cleanText = (v, n) => String(v == null ? '' : v).split('\0').join('').slice(0, n);
+
 // Only what the student typed is saved. Nothing from SoundCloud is stored.
 function cleanInput(body) {
   const str = (v, n) => String(v == null ? '' : v).split('\0').join('').slice(0, n);
@@ -187,11 +195,13 @@ async function handle(req, context, requestId) {
       const scUrl = cleanUrl(body.scUrl);
       if (!scUrl) throw httpError(400, 'Please paste a SoundCloud track link.');
       await loadLive(scUrl); // makes sure the track can be read before saving
-      const id = rid(), token = crypto.randomBytes(18).toString('base64url');
-      const rec = { id, scUrl, ...cleanInput(body), tokenHash: sha(token), createdAt: new Date().toISOString() };
+      const id = rid(), token = crypto.randomBytes(18).toString('base64url'), reviewerToken = crypto.randomBytes(18).toString('base64url');
+      const me = getSession(req);
+      const rec = { id, scUrl, ...cleanInput(body), tokenHash: sha(token), reviewerHash: sha(reviewerToken), createdAt: new Date().toISOString() };
+      if (me) rec.ownerId = String(me.uid);
       await pages.set(id, rec);
       // editPath is kept for compatibility; editHashPath keeps the secret in the #hash, which browsers never send to servers
-      return json(201, { id, editToken: token, viewPath: '/p/' + id, editPath: '/?edit=' + id + '&token=' + token, editHashPath: '/#edit=' + id + '&token=' + token });
+      return json(201, { id, reviewerToken, reviewerPath: '/p/' + id + '#review=' + reviewerToken, editToken: token, viewPath: '/p/' + id, editPath: '/?edit=' + id + '&token=' + token, editHashPath: '/#edit=' + id + '&token=' + token });
     }
 
     if (parts[0] === 'pages' && parts[1]) {
@@ -200,19 +210,91 @@ async function handle(req, context, requestId) {
       const rec = await pages.get(id);
       if (!rec) throw httpError(404, 'Page not found.');
       const token = req.headers.get('x-edit-token');
-      const publicRec = { note: rec.note, scores: rec.scores };
+      const publicRec = { note: rec.note, scores: rec.scores, notes: sharedNotes(rec) };
+      const session = getSession(req);
+      const isOwner = okToken(rec, token) || !!(session && rec.ownerId && String(session.uid) === rec.ownerId);
+      const isReviewer = okReviewer(rec, req.headers.get('x-reviewer-token'));
+      // Posts SoundCloud comments as the signed-in person. Only the owner (replying) or someone with the reviewer link.
+      const needPoster = () => {
+        if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
+        if (!isOwner && !isReviewer) throw httpError(403, 'That reviewer link is not valid any more.');
+        if (!session) throw httpError(401, 'Please sign in with SoundCloud first.');
+        return session;
+      };
+      const sealAgain = (res, fresh, renewed) => {
+        if (renewed) {
+          const left = Math.max(60, Math.floor((fresh.until - Date.now()) / 1000));
+          res.headers.append('set-cookie', cookieHeader(SESSION_COOKIE, seal(fresh, left), left, (process.env.PUBLIC_ORIGIN || url.origin).startsWith('https:')));
+        }
+        return res;
+      };
+
+      if (parts[2] === 'role' && parts.length === 3 && method === 'GET') {
+        const mine = session && isReviewer && rec.notes ? rec.notes[String(session.uid)] : null;
+        const out = { user: session ? { id: session.uid, name: session.name, avatar: session.avatar } : null, role: isOwner ? 'owner' : (isReviewer ? 'reviewer' : null), myNote: mine ? mine.text : '' };
+        if (isOwner) out.notes = Object.entries(rec.notes || {}).map(([key, n]) => ({ key, name: n.name, text: n.text, shared: !!n.shared }));
+        return json(200, out);
+      }
+      if (parts[2] === 'comments' && parts.length === 3 && method === 'POST') {
+        limit('write', ip);
+        const me = needPoster();
+        const body = await readBody(req);
+        let text = cleanText(body.text, 1000).trim();
+        if (!text) throw httpError(400, 'Please write a comment.');
+        const reply = cleanText(body.replyTo, 80).trim();
+        if (reply) text = '@' + reply + ' ' + text;
+        const seconds = Number(body.seconds);
+        const ms = Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1000) : 0;
+        const { session: fresh, renewed } = await freshSession(me);
+        const track = await resolveTrack(fresh.at, rec.scUrl);
+        const result = await postComment(fresh.at, track.id, text, ms);
+        log('info', 'comment posted', { requestId, status: result.status, renewed });
+        if (!result.ok) throw httpError(502, 'SoundCloud did not accept that comment. Comments may be turned off for this track.');
+        return sealAgain(json(201, { ok: true }), fresh, renewed); // nothing from the SoundCloud reply is passed on
+      }
+      if (parts[2] === 'note' && parts.length === 3 && method === 'PUT') {
+        limit('write', ip);
+        if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
+        if (!isReviewer) throw httpError(403, 'That reviewer link is not valid any more.');
+        if (!session) throw httpError(401, 'Please sign in with SoundCloud first.');
+        const body = await readBody(req);
+        const text = cleanText(body.text, 12000);
+        const notes = { ...(rec.notes || {}) };
+        const key = String(session.uid);
+        notes[key] = { name: cleanText(session.name, 80), text, shared: !!(notes[key] && notes[key].shared), updatedAt: new Date().toISOString() };
+        await pages.set(id, { ...rec, notes });
+        return json(200, { ok: true });
+      }
+      if (parts[2] === 'notes' && parts[3] && parts[4] === 'share' && method === 'PUT') {
+        limit('write', ip);
+        if (!isOwner) throw httpError(403, 'Only the owner of this entry can do that.');
+        if (session && !okToken(rec, token) && !sameOrigin(req)) throw httpError(403, 'Not allowed.');
+        const body = await readBody(req);
+        const key = parts[3].slice(0, 40);
+        if (!rec.notes || !rec.notes[key]) throw httpError(404, 'Note not found.');
+        await pages.set(id, { ...rec, notes: { ...rec.notes, [key]: { ...rec.notes[key], shared: !!body.shared } } });
+        return json(200, { ok: true });
+      }
+      if (parts[2] === 'reviewer-link' && parts.length === 3 && method === 'POST') {
+        limit('write', ip);
+        if (!isOwner) throw httpError(403, 'Only the owner of this entry can do that.');
+        if (session && !okToken(rec, token) && !sameOrigin(req)) throw httpError(403, 'Not allowed.');
+        const reviewerToken = crypto.randomBytes(18).toString('base64url');
+        await pages.set(id, { ...rec, reviewerHash: sha(reviewerToken) });
+        return json(200, { reviewerToken, reviewerPath: '/p/' + id + '#review=' + reviewerToken });
+      }
 
       if (parts.length === 2 && method === 'GET') {
         const live = await loadLive(rec.scUrl);
         return json(200, { record: publicRec, sc: live });
       }
       if (parts[2] === 'edit' && method === 'GET') {
-        if (!okToken(rec, token)) throw httpError(403, 'That edit link is not valid.');
+        if (!isOwner) throw httpError(403, 'That edit link is not valid.');
         const live = await loadLive(rec.scUrl);
         return json(200, { record: { ...publicRec, scUrl: rec.scUrl }, sc: live });
       }
       if (parts.length === 2 && method === 'PUT') {
-        if (!okToken(rec, token)) throw httpError(403, 'That edit link is not valid.');
+        if (!isOwner) throw httpError(403, 'That edit link is not valid.');
         const body = await readBody(req);
         const next = { ...rec, ...cleanInput(body), updatedAt: new Date().toISOString() };
         if (body.scUrl && cleanUrl(body.scUrl) !== rec.scUrl) {
@@ -224,7 +306,7 @@ async function handle(req, context, requestId) {
         return json(200, { ok: true, viewPath: '/p/' + id });
       }
       if (parts.length === 2 && method === 'DELETE') {
-        if (!okToken(rec, token)) throw httpError(403, 'That edit link is not valid.');
+        if (!isOwner) throw httpError(403, 'That edit link is not valid.');
         await pages.del(id);
         return json(200, { ok: true });
       }

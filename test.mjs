@@ -22,11 +22,12 @@ assert.equal((await call('GET', '/api/sc?url=' + encodeURIComponent('https://evi
 assert.equal((await call('GET', '/api/sc?url=' + encodeURIComponent('http://soundcloud.com/a/b'))).status, 400);
 assert.equal((await call('GET', '/api/sc?url=' + encodeURIComponent('https://soundcloud.com.evil.com/a'))).status, 400);
 r = await call('POST', '/api/pages', { scUrl: 'https://soundcloud.com/a/b', note: 'Hello\n\nMore', scores: [3, 9, 'x', 4], reviewer: 'ignored', replies: { 103: ['x'] } });
-assert.equal(r.status, 201); const { id, editToken } = r.json;
+assert.equal(r.status, 201); const { id, editToken } = r.json; const REV = r.json.reviewerToken, REVPATH = r.json.reviewerPath;
+assert.ok(REV && REVPATH.endsWith("#review=" + REV));
 assert.equal(r.json.editHashPath, `/#edit=${id}&token=${editToken}`); assert.ok(r.json.editPath.startsWith('/?edit='));
 r = await call('GET', '/api/pages/' + id); assert.equal(r.status, 200);
 assert.deepEqual(r.json.record.scores, [3, 0, 0, 4]); assert.ok(!('replies' in r.json.record) && !('reviewer' in r.json.record));
-assert.ok(!('tokenHash' in r.json.record)); assert.ok(!JSON.stringify(r.json).includes(editToken));
+assert.ok(!('tokenHash' in r.json.record)); assert.ok(!JSON.stringify(r.json).includes(editToken)); assert.ok(!JSON.stringify(r.json).includes(REV));
 assert.equal((await call('GET', `/api/pages/${id}/edit`)).status, 403);
 assert.equal((await call('GET', `/api/pages/${id}/edit`, null, { 'x-edit-token': 'wrong' })).status, 403);
 assert.equal((await call('GET', `/api/pages/${id}/edit`, null, { 'x-edit-token': editToken })).status, 200);

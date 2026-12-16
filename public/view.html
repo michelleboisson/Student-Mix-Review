@@ -108,6 +108,34 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
         </div>
       </section>
 
+
+      <section id="panel" hidden style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:18px">
+        <div id="pHead" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600">Review this mix</div>
+        <div id="pSign" hidden>
+          <p style="margin:0 0 12px;color:var(--bodytxt);font-size:14px;line-height:1.55">Sign in with SoundCloud to leave comments under your own name. They appear on the track on SoundCloud too. Nothing is posted until you press the button.</p>
+          <a id="pSignLink" href="#" style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600;text-decoration:none">Sign in with SoundCloud</a>
+        </div>
+        <div id="pForm" hidden style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:14px;color:var(--muted)">Signed in as <b id="pWho" style="color:var(--text);font-weight:600"></b> · <button type="button" id="pOut" class="ghost" style="border:0;background:none;color:var(--blue);padding:0;font-size:14px;text-decoration:underline">sign out</button></div>
+          <div id="cReply" hidden style="font-size:13px;color:var(--bluetext);background:var(--blue14);border-radius:8px;padding:6px 10px"></div>
+          <label for="cText" style="font-size:14px;font-weight:600">Comment <span class="mono" style="font-weight:400;color:var(--accent)">at <span id="cAt">00:00</span></span> <span style="font-weight:400;color:var(--faint)">· uses the playhead time</span></label>
+          <textarea id="cText" rows="3" maxlength="1000" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical"></textarea>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="cPost" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Post to SoundCloud</button><span id="cMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
+        </div>
+        <div id="pNote" hidden style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px">
+          <label for="nText" style="font-size:14px;font-weight:600">Your overall note <span style="font-weight:400;color:var(--faint)">· private to the owner of this mix, who can choose to show it. Use **bold** for labels.</span></label>
+          <textarea id="nText" rows="8" maxlength="12000" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical"></textarea>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="nSave" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Save note</button><span id="nMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
+        </div>
+        <div id="pOwner" hidden style="display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px">
+          <div style="font-size:14px;font-weight:600">Notes from reviewers <span style="font-weight:400;color:var(--faint)">· only you can see these until you choose to show one</span></div>
+          <div id="nList" style="display:flex;flex-direction:column;gap:12px"></div>
+          <div style="font-size:14px;font-weight:600">Reviewer link <span style="font-weight:400;color:var(--faint)">· paste this into the homework form. Anyone with it can comment and write a note.</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rvLink" readonly style="flex:1 1 260px;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" id="rvCopy" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Copy</button><button type="button" id="rvNew" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Make a new link</button></div>
+          <div id="rvMsg" style="font-size:13px;color:var(--muted)"></div>
+        </div>
+      </section>
+      <section id="shared" hidden style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:14px"></section>
       <section id="noteSection" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <b style="font-weight:600;font-size:14px">Overall feedback</b>
@@ -139,6 +167,10 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
       <p style="margin:0 0 16px;color:var(--muted);font-size:14px">Copy both somewhere safe, like a note or password manager.</p>
       <div style="font-weight:600;font-size:14px">Share link <span style="font-weight:400;color:var(--faint)">· anyone with this can view your page</span></div>
       <div style="display:flex;gap:8px;margin:6px 0 16px"><input id="viewLink" readonly style="flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="viewLink" style="height:42px;padding:0 14px;border-radius:10px;background:var(--btn);border:0">Copy</button></div>
+      <div id="rvBlock">
+        <div style="font-weight:600;font-size:14px">Reviewer link <span style="font-weight:400;color:var(--faint)">· paste this into the homework form</span></div>
+        <div style="display:flex;gap:8px;margin:6px 0 16px"><input id="rvLinkM" readonly style="flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="rvLinkM" style="height:42px;padding:0 14px;border-radius:10px;background:var(--btn);border:0">Copy</button></div>
+      </div>
       <div id="editBlock">
         <div style="font-weight:600;font-size:14px">Private edit link <span style="font-weight:400;color:var(--accent)">· keep this to yourself</span></div>
         <div style="display:flex;gap:8px;margin:6px 0 8px"><input id="editLink" readonly style="flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="editLink" style="height:42px;padding:0 14px;border-radius:10px;background:var(--btn);border:0">Copy</button></div>
@@ -201,7 +233,7 @@ function boot(D) {
   const auOf = (c) => c.owner ? { name: OWNER, initial: ownerInitial, bg: 'var(--accent)', fg: 'var(--onaccent)' } : { name: c.name, initial: (c.name[0] || '?').toUpperCase(), bg: 'var(--blue)', fg: 'var(--onblue)' };
   const songAt = (t) => { let r = L[0]; for (const s of L) { if (s.start <= t) r = s; } return r; };
   const tagStyle = (n) => 'display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--text);border-radius:999px;padding:3px 10px;background:rgba(' + rgb(n) + ',.35);border:1px solid rgb(' + rgb(n) + ')';
-  let T = 0, playing = false, pendingSeek = null, lastSeekAt = 0, widget = null, noteOpen = false;
+  let T = 0, playing = false, pendingSeek = null, lastSeekAt = 0, widget = null, noteOpen = false, CAN = false;
 
   // ----- overall note
   const parseInline = (line) => line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).filter((x) => x !== '').map((x) => {
@@ -294,7 +326,8 @@ function boot(D) {
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;background:' + au.bg + ';color:' + au.fg + ';font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">' + esc(au.initial) + '</span>' +
         '<b style="font-weight:600;font-size:14px">' + esc(au.name) + '</b>' +
         '<button type="button" class="mono ghost" data-seek="' + Math.max(0, c.t - 5) + '" aria-label="Jump to ' + fmt(c.t) + '" style="height:32px;padding:0 10px;border-radius:8px;background:var(--btn);border:0;font-size:13px;color:var(--accent)">' + fmt(c.t) + '</button>' +
-        '<span style="font-size:12px;color:var(--muted)">during #' + song.n + ' ' + esc(song.title) + '</span><span style="flex:1"></span>' +
+        '<span style="font-size:12px;color:var(--muted)">during #' + song.n + ' ' + esc(song.title) + '</span>' +
+        (CAN ? '<button type="button" class="ghost" data-reply="' + all.indexOf(c) + '" style="height:32px;padding:0 10px;border-radius:8px;background:var(--btn);border:0;font-size:13px">Reply</button>' : '') + '<span style="flex:1"></span>' +
         '<span class="mono" style="font-size:13px;font-weight:700;color:' + (justNow ? 'var(--accent)' : (i === 0 ? 'var(--text)' : 'var(--muted)')) + '">' + (justNow ? 'now' : 'in ' + fmt(d)) + '</span></div>' +
         '<p style="margin:10px 0 0;font-size:15px;line-height:1.55">' + parts + '</p>' + '</article>';
     }).join('') : '<div style="color:var(--muted);font-size:14px">No more comments in the rest of the mix.</div>';
@@ -321,6 +354,107 @@ function boot(D) {
   $('msg').hidden = true; $('app').hidden = false;
   update();
 
+  // ----- reviewer notes the owner chose to show
+  (function () {
+    const list = REC.notes || [];
+    if (!list.length) return;
+    $('shared').hidden = false;
+    $('shared').innerHTML = list.map((n) => '<div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:600">Note from ' + esc(n.name) + '</div><div style="margin-top:8px;max-width:70ch;font-size:15px;line-height:1.65;color:var(--bodytxt)">' +
+      n.text.split('\n').map((l) => l.trim() === '' ? '<p style="margin:0;height:12px"></p>' : '<p style="margin:0 0 2px">' + parseInline(l) + '</p>').join('') + '</div></div>').join('');
+  })();
+
+  // ----- review panel: comments and the private note (shown only with a reviewer link, or to the owner)
+  (function () {
+    const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+    const lsSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const rvIn = hash.get('review') || ''; if (rvIn) lsSet('mr:rv:' + pageId, rvIn);
+    const edIn = hash.get('edit') || ''; if (edIn) lsSet('mr:' + pageId, edIn);
+    const headers = () => { const h = { 'content-type': 'application/json' }, rv = lsGet('mr:rv:' + pageId), ed = lsGet('mr:' + pageId); if (rv) h['x-reviewer-token'] = rv; if (ed) h['x-edit-token'] = ed; return h; };
+    const call = async (method, path, body) => {
+      const r = await fetch('/api/pages/' + encodeURIComponent(pageId) + path, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok) { const e = new Error(j.error || 'Something went wrong. Please try again.'); e.status = r.status; throw e; }
+      return j;
+    };
+    const signInHref = '/api/auth/login?next=' + encodeURIComponent('/p/' + pageId);
+    let me = null, reply = null;
+    const cKey = 'mr:draft:c:' + pageId, nKey = 'mr:draft:n:' + pageId;
+
+    call('GET', '/role').then((role) => {
+      if (!role.role) return;
+      me = role.user;
+      $('panel').hidden = false;
+      if (!me) { $('pSign').hidden = false; $('pSignLink').href = signInHref; }
+      else {
+        $('pForm').hidden = false; $('pWho').textContent = me.name;
+        $('cText').value = lsGet(cKey);
+        CAN = true; update();
+        if (role.role === 'reviewer') { $('pNote').hidden = false; $('nText').value = lsGet(nKey) || role.myNote || ''; }
+      }
+      if (role.role === 'owner') ownerBlock(role);
+    }).catch(() => {});
+
+    const showAt = () => { $('cAt').textContent = fmt(reply ? reply.t : T); };
+    setInterval(showAt, 500);
+    $('cText').addEventListener('input', () => lsSet(cKey, $('cText').value));
+    $('nText').addEventListener('input', () => lsSet(nKey, $('nText').value));
+    $('pOut').onclick = async () => { try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {} location.reload(); };
+
+    const failMsg = (el, e) => {
+      if (e.status === 401) { el.innerHTML = 'Your SoundCloud sign-in has run out. Your text is kept here. <a href="' + signInHref + '">Sign in again</a>, then press the button again.'; }
+      else el.textContent = e.message;
+    };
+    const setReply = (c) => {
+      reply = c ? { name: c.name, t: c.t } : null;
+      $('cReply').hidden = !c;
+      if (c) { $('cReply').innerHTML = 'Replying to <b>' + esc(c.name) + '</b> at <span class="mono">' + fmt(c.t) + '</span> · <button type="button" id="cReplyX" style="border:0;background:none;color:var(--blue);padding:0;font-size:13px;text-decoration:underline">cancel</button>'; $('cReplyX').onclick = () => { setReply(null); showAt(); }; }
+      showAt();
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-reply]'); if (!b || !CAN) return;
+      setReply(all[Number(b.dataset.reply)]); $('cText').focus(); $('cText').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+    $('cPost').onclick = async () => {
+      const text = $('cText').value.trim(); if (!text) { $('cMsg').textContent = 'Please write a comment first.'; return; }
+      const at = reply ? reply.t : T;
+      $('cPost').disabled = true; $('cMsg').textContent = 'Posting…';
+      try {
+        await call('POST', '/comments', { text, seconds: at, replyTo: reply ? reply.name : '' });
+        $('cMsg').textContent = 'Posted to SoundCloud at ' + fmt(at) + '. Reload this page to see it here.';
+        $('cText').value = ''; lsSet(cKey, ''); setReply(null);
+      } catch (e) { failMsg($('cMsg'), e); }
+      $('cPost').disabled = false;
+    };
+    $('nSave').onclick = async () => {
+      $('nSave').disabled = true; $('nMsg').textContent = 'Saving…';
+      try { await call('PUT', '/note', { text: $('nText').value }); lsSet(nKey, ''); $('nMsg').textContent = 'Saved. Only the owner of this mix can see it.'; }
+      catch (e) { failMsg($('nMsg'), e); }
+      $('nSave').disabled = false;
+    };
+
+    function ownerBlock(role) {
+      $('pOwner').hidden = false;
+      const draw = (notes) => {
+        $('nList').innerHTML = notes.length ? notes.map((n) => '<div style="border:1px solid var(--line2);border-radius:12px;padding:12px 14px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">' + esc(n.name) + '</b><label style="font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" data-share="' + esc(n.key) + '"' + (n.shared ? ' checked' : '') + '> Show on the public page</label></div><div style="margin-top:8px;font-size:14px;line-height:1.55;color:var(--bodytxt);white-space:pre-wrap;max-width:70ch">' + esc(n.text) + '</div></div>').join('') : '<div style="font-size:14px;color:var(--muted)">No notes yet.</div>';
+      };
+      draw(role.notes || []);
+      $('nList').addEventListener('change', async (e) => {
+        const k = e.target.dataset && e.target.dataset.share; if (!k) return;
+        try { await call('PUT', '/notes/' + encodeURIComponent(k) + '/share', { shared: e.target.checked }); $('rvMsg').textContent = e.target.checked ? 'That note is now on the public page.' : 'That note is private again.'; }
+        catch (err) { e.target.checked = !e.target.checked; $('rvMsg').textContent = err.message; }
+      });
+      const showLink = () => { const rv = lsGet('mr:rv:' + pageId); $('rvLink').value = rv ? location.origin + '/p/' + pageId + '#review=' + rv : ''; $('rvLink').placeholder = rv ? '' : 'Press “Make a new link” to get one'; };
+      showLink();
+      $('rvCopy').onclick = async () => { const v = $('rvLink').value; if (!v) return; try { await navigator.clipboard.writeText(v); $('rvMsg').textContent = 'Copied.'; } catch (e) { $('rvLink').select(); } };
+      $('rvNew').onclick = async () => {
+        if (!confirm('Make a new reviewer link? The old one will stop working, so anyone who has it will need the new one.')) return;
+        try { const j = await call('POST', '/reviewer-link'); lsSet('mr:rv:' + pageId, j.reviewerToken); showLink(); $('rvMsg').textContent = 'New link made. The old one no longer works.'; }
+        catch (err) { $('rvMsg').textContent = err.message; }
+      };
+    }
+  })();
+
   // ----- save-links box (edit token comes from the #hash after saving, or from this browser's memory)
   (function () {
     const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -328,6 +462,11 @@ function boot(D) {
     let token = hash.get('edit') || '';
     try { if (token) localStorage.setItem('mr:' + pageId, token); else token = localStorage.getItem('mr:' + pageId) || ''; } catch (e) {}
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    const rvIn = hash.get('review') || '';
+    try { if (rvIn) localStorage.setItem('mr:rv:' + pageId, rvIn); } catch (e) {}
+    let rvTok = rvIn; try { rvTok = rvTok || localStorage.getItem('mr:rv:' + pageId) || ''; } catch (e) {}
+    const rvUrl = rvTok && token ? location.origin + '/p/' + pageId + '#review=' + rvTok : '';
+    $('rvLinkM').value = rvUrl; $('rvBlock').hidden = !rvUrl;
     const viewUrl = location.origin + '/p/' + pageId;
     const editUrl = token ? location.origin + '/#edit=' + pageId + '&token=' + token : '';
     $('viewLink').value = viewUrl; $('editLink').value = editUrl; if (editUrl) $('editOpen').href = editUrl; $('editBlock').hidden = !editUrl;
