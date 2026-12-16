@@ -10,7 +10,7 @@ import { resetLimits } from './netlify/functions/lib/ratelimit.mjs';
 const sealed = seal({ uid: '1', at: 'secret-token' }, 60);
 assert.ok(!sealed.includes('secret-token'));
 assert.deepEqual(open(sealed), { uid: '1', at: 'secret-token' });
-assert.equal(open(sealed.slice(0, -2) + 'AA'), null);
+{ const m = Math.floor(sealed.length / 2); assert.equal(open(sealed.slice(0, m) + (sealed[m] === 'A' ? 'B' : 'A') + sealed.slice(m + 1)), null); }
 assert.equal(open('garbage'), null);
 assert.equal(open(seal({ a: 1 }, -5)), null);
 // ---- PKCE (test vector from RFC 7636)

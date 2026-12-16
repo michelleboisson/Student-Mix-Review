@@ -277,6 +277,8 @@ function boot(D) {
   const laneEls = Array.from($('lane').children);
   const laneStyle = (s, isCur) => 'position:absolute;top:0;bottom:0;left:' + (s.start / TOTAL * 100) + '%;width:calc(' + ((s.end - s.start) / TOTAL * 100) + '% - 1px);border:0;padding:0;border-radius:4px;background:rgba(' + rgb(s.score) + ',' + (isCur ? '.6' : '.32') + ');border-top:2px solid ' + (s.ret ? 'var(--blue)' : 'rgb(' + rgb(s.score) + ')');
 
+  let pinEls = [];
+  function renderPins() {
   const rowEnd = [-99, -99, -99]; let maxRow = 0;
   const pinInfo = all.map((c) => { const left = c.t / TOTAL * 100; let r = 0; while (r < 2 && left - rowEnd[r] < 3.2) r++; rowEnd[r] = left; if (r > maxRow) maxRow = r; return { c, left, r }; });
   $('pins').style.height = (44 + maxRow * 30) + 'px';
@@ -289,7 +291,9 @@ function boot(D) {
       '<span style="display:block;font-size:14px;line-height:1.45">' + esc(p.c.text) + '</span>' +
       '</span></button>';
   }).join('');
-  const pinEls = Array.from($('pins').children);
+  pinEls = Array.from($('pins').children);
+  }
+  renderPins();
 
   $('rows').innerHTML = L.map((s) => {
     const count = all.filter((c) => c.t >= s.start && c.t < s.end).length;
@@ -428,11 +432,14 @@ function boot(D) {
     });
     $('cPost').onclick = async () => {
       const text = $('cText').value.trim(); if (!text) { $('cMsg').textContent = 'Please write a comment first.'; return; }
-      const at = reply ? reply.t : T;
+      const at = reply ? reply.t : T, replied = reply ? reply.name : '';
       $('cPost').disabled = true; $('cMsg').textContent = 'Posting…';
       try {
         await call('POST', '/comments', { text, seconds: at, replyTo: reply ? reply.name : '' });
-        $('cMsg').textContent = 'Posted to SoundCloud at ' + fmt(at) + '. Reload this page to see it here.';
+        // SoundCloud's comment list can lag behind, so show the new comment now. A reload takes over with SoundCloud's own list.
+        all.push({ id: 'new' + Date.now(), t: Math.max(0, Math.round(at)), userId: me.id, name: me.name, text: (replied ? '@' + replied + ' ' : '') + text, owner: String(me.id) === String(SC.owner.id) });
+        all.sort((a, b) => a.t - b.t); $('count').textContent = all.length; renderPins(); update();
+        $('cMsg').textContent = 'Posted to SoundCloud at ' + fmt(at) + ' and added here.';
         $('cText').value = ''; lsSet(cKey, ''); setReply(null);
       } catch (e) { failMsg($('cMsg'), e); }
       $('cPost').disabled = false;
