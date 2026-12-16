@@ -31,17 +31,27 @@ Domain: mymixjournal.com. Stack: Netlify Functions + Blobs, static pages, SoundC
 6. Port the scrapbook design into view.html, then the start page and save-links modal, then a dark theme.
 7. Deploy plan: batch changes, test on branch deploy previews, merge to main rarely (each production deploy = 15 credits; Free plan = 300/month).
 
-## Needed from Michelle
-- [ ] Buy mymixjournal.com; add as custom domain in Netlify (HTTPS is included).
-- [ ] Add SoundCloud redirect URIs: https://mymixjournal.com/api/auth/callback and the current Netlify address (same path).
-- [ ] Netlify env var SESSION_SECRET (run: openssl rand -hex 32).
-- [ ] A second SoundCloud account or Jess for reviewer testing, plus one public test track.
-- [ ] git push the three Mix Journal copy commits (512c9e7, 2a1a5aa, e285d80).
-- [ ] Read the SoundCloud API Terms and Rate Limits before launch; consider asking API support about the "do not replicate SoundCloud" clause.
-- [ ] Decide: Assignment as fixed list of names (recommended) or free text.
-- [ ] Check Netlify Usage and billing: credit-based or legacy plan.
+## Status (Dec 15)
+Built and committed on branch `auth`:
+- Sign in with SoundCloud, 12-hour sessions with quiet token renewal. The old paste-a-link page and edit links are gone.
+- My mixes list, one entry per mix, owner scores in the tracklist rows (owner only), reviewer link (hashed, regenerable).
+- Reviewer mode: timestamped comments and @handle replies posted to SoundCloud, private overall note with owner share switch.
+- Privacy page, delete my data, "My Journals" button, test page removed.
 
-## Still on the list from earlier
-- Copy pass 2 (footers, credit line, edit-link warning, error messages); source is the copy Sheet, column E.
-- Design: scrapbook corkboard chosen. Decide whether a sticky click should move the playhead. Dark theme. Return-of-#n marker arrow when porting.
-- Clean npm install on her Mac; delete pleasure_mix_helper/; mix-review-page skill proposal awaiting her review.
+## Left to do
+- Port the scrapbook design into view.html, then the start page, then a dark theme. Open question: should a sticky click move the playhead? (Default if not decided: no, pins on the waveform do.) Add the Return-of-#n marker arrow.
+- Official SoundCloud logo and "Connect with SoundCloud" button, used unmodified (Terms). Download from SoundCloud's brand assets; needs Michelle or a file in the project.
+- Owner can set an optional Assignment (fixed list of names). Not started; answer pending.
+- Comment drafts are kept in the browser when sign-in expires. Done in the comment box and note box.
+- Copy pass 2 (footers, credit line, error messages); source is the copy Sheet, column E.
+- Test that the SoundCloud refresh token keeps renewing after an hour (post a comment as a reviewer an hour after signing in).
+
+## Launch (Michelle)
+- [ ] Buy mymixjournal.com; add as custom domain in Netlify (HTTPS is included).
+- [ ] Switch the SoundCloud Redirect URI to https://mymixjournal.com/api/auth/callback (the box takes one address).
+- [ ] Merge `auth` into `main` once everything is tested on the branch deploy (each production deploy = 15 credits; Free plan = 300/month).
+- [ ] Read the SoundCloud API Terms and Rate Limits before launch; consider asking API support about the "do not replicate SoundCloud" clause.
+- [ ] Add a contact line to the privacy page.
+- [ ] Netlify env vars SC_CLIENT_ID, SC_CLIENT_SECRET, SESSION_SECRET are set. PUBLIC_ORIGIN is optional.
+- [ ] A second SoundCloud account or Jess for reviewer testing.
+- [ ] Clean npm install on her Mac; delete pleasure_mix_helper/; review the mix-review-page skill proposal.

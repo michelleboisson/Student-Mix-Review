@@ -41,7 +41,6 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
       <span class="head" style="font-weight:700;font-size:17px;letter-spacing:.01em">Mix Journal</span>
       <a id="newPage" href="/mixes.html" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">My Journals</a>
       <span style="flex:1"></span>
-      <a id="editBtn" href="#" hidden class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">Edit</a>
       <button id="shareBtn" type="button" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">Share</button>
       <button id="themeBtn" type="button" class="ghost" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:10px;background:var(--btn);color:var(--text);border:0"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
       <span style="display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px">
@@ -161,26 +160,6 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
       <div id="tlHelp" hidden style="padding:0 20px 14px;font-size:13px;color:var(--muted);line-height:1.55"></div>
       <div id="rows" style="border-top:1px solid var(--line);max-height:980px;overflow:auto"></div>
     </aside>
-  </div>
-
-  <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle" style="position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100">
-    <div style="background:var(--card);border:1px solid var(--line3);border-radius:16px;max-width:560px;width:100%;padding:24px;max-height:90vh;overflow:auto">
-      <h2 id="mTitle" class="head" style="margin:0 0 6px;font-size:22px">Save your links</h2>
-      <p style="margin:0 0 16px;color:var(--muted);font-size:14px">Copy both somewhere safe, like a note or password manager.</p>
-      <div style="font-weight:600;font-size:14px">Share link <span style="font-weight:400;color:var(--faint)">· anyone with this can view your page</span></div>
-      <div style="display:flex;gap:8px;margin:6px 0 16px"><input id="viewLink" readonly style="flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="viewLink" style="height:42px;padding:0 14px;border-radius:10px;background:var(--btn);border:0">Copy</button></div>
-      <div id="rvBlock">
-        <div style="font-weight:600;font-size:14px">Reviewer link <span style="font-weight:400;color:var(--faint)">· paste this into the homework form</span></div>
-        <div style="display:flex;gap:8px;margin:6px 0 16px"><input id="rvLinkM" readonly style="flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="rvLinkM" style="height:42px;padding:0 14px;border-radius:10px;background:var(--btn);border:0">Copy</button></div>
-      </div>
-      <div id="editBlock">
-        <div style="font-weight:600;font-size:14px">Private edit link <span style="font-weight:400;color:var(--accent)">· keep this to yourself</span></div>
-        <div style="display:flex;gap:8px;margin:6px 0 8px"><input id="editLink" readonly style="flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" class="ghost cp" data-for="editLink" style="height:42px;padding:0 14px;border-radius:10px;background:var(--btn);border:0">Copy</button></div>
-        <a id="editOpen" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;height:40px;padding:0 14px;margin:0 0 10px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px">Open edit page in a new tab ↗</a>
-        <p style="margin:0 0 8px;color:var(--muted);font-size:13px">This is the only way to edit or delete your page. It can’t be recovered if lost, and anyone who has it can change or delete your page.</p>
-      </div>
-      <div style="text-align:right;margin-top:12px"><button id="mClose" type="button" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Close</button></div>
-    </div>
   </div>
 
   <footer style="max-width:1440px;margin:0 auto;padding:0 32px 32px;color:var(--faint);font-size:12px;line-height:1.6">
@@ -387,8 +366,7 @@ function boot(D) {
     const lsSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
     const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
     const rvIn = hash.get('review') || ''; if (rvIn) lsSet('mr:rv:' + pageId, rvIn);
-    const edIn = hash.get('edit') || ''; if (edIn) lsSet('mr:' + pageId, edIn);
-    const headers = () => { const h = { 'content-type': 'application/json' }, rv = lsGet('mr:rv:' + pageId), ed = lsGet('mr:' + pageId); if (rv) h['x-reviewer-token'] = rv; if (ed) h['x-edit-token'] = ed; return h; };
+    const headers = () => { const h = { 'content-type': 'application/json' }, rv = lsGet('mr:rv:' + pageId); if (rv) h['x-reviewer-token'] = rv; return h; };
     const call = async (method, path, body) => {
       const r = await fetch('/api/pages/' + encodeURIComponent(pageId) + path, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined });
       let j = {}; try { j = await r.json(); } catch (e) {}
@@ -496,38 +474,15 @@ function boot(D) {
     }
   })();
 
-  // ----- save-links box (edit token comes from the #hash after saving, or from this browser's memory)
+  // ----- share button; the reviewer-link part of the address is kept in this browser and removed from the address bar
   (function () {
-    const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
-    const fresh = hash.has('new');
-    let token = hash.get('edit') || '';
-    try { if (token) localStorage.setItem('mr:' + pageId, token); else token = localStorage.getItem('mr:' + pageId) || ''; } catch (e) {}
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-    const rvIn = hash.get('review') || '';
-    try { if (rvIn) localStorage.setItem('mr:rv:' + pageId, rvIn); } catch (e) {}
-    let rvTok = rvIn; try { rvTok = rvTok || localStorage.getItem('mr:rv:' + pageId) || ''; } catch (e) {}
-    const rvUrl = rvTok && token ? location.origin + '/p/' + pageId + '#review=' + rvTok : '';
-    $('rvLinkM').value = rvUrl; $('rvBlock').hidden = !rvUrl;
     const viewUrl = location.origin + '/p/' + pageId;
-    const editUrl = token ? location.origin + '/#edit=' + pageId + '&token=' + token : '';
-    $('viewLink').value = viewUrl; $('editLink').value = editUrl; if (editUrl) $('editOpen').href = editUrl; $('editBlock').hidden = !editUrl;
-    const open = () => { $('modal').hidden = false; $('mClose').focus(); };
-    const close = () => { $('modal').hidden = true; };
-    $('mClose').onclick = close;
-    if (editUrl) { $('editBtn').href = editUrl; $('editBtn').hidden = false; }
     $('shareBtn').onclick = async () => {
       const b = $('shareBtn');
-      try { await navigator.clipboard.writeText(viewUrl); } catch (e) { $('viewLink').select(); try { document.execCommand('copy'); } catch (e2) {} }
+      try { await navigator.clipboard.writeText(viewUrl); } catch (e) { /* the browser refused; nothing to fall back to */ }
       b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Share'; }, 1800);
     };
-    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) close(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) close(); });
-    document.querySelectorAll('.cp').forEach((b) => b.onclick = async () => {
-      const inp = $(b.dataset.for); inp.select();
-      try { await navigator.clipboard.writeText(inp.value); b.textContent = 'Copied'; } catch (e) { document.execCommand('copy'); b.textContent = 'Copied'; }
-      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
-    });
-    if (fresh) open();
   })();
 }
 

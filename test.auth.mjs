@@ -1,4 +1,4 @@
-// Sign-in tests: session cookie, PKCE, login/callback/me/logout, and the temporary spike comment route.
+// Sign-in tests: session cookie, PKCE, login/callback/me/logout, commenting as the signed-in reviewer, token renewal, my mixes.
 // SoundCloud is replaced by a fake fetch, so nothing real is called.
 import assert from 'node:assert';
 process.env.SC_CLIENT_ID = 'cid'; process.env.SC_CLIENT_SECRET = 'csecret'; process.env.SESSION_SECRET = 'test-secret-test-secret-1234';
@@ -38,17 +38,16 @@ globalThis.fetch = async (url, opts = {}) => {
     return reply({ id: 9001, body: 'hi' }, 201);
   }
   if (url === 'https://api.soundcloud.com/me/tracks?limit=50&linked_partitioning=true') return reply({ collection: [{ id: 1, title: 'Pub mix', sharing: 'public', duration: 3600000, permalink_url: 'https://soundcloud.com/a/pub', user: { full_name: 'Private' } }, { id: 2, title: 'Hidden', sharing: 'private', duration: 1000 }] });
-  if (url === 'https://api.soundcloud.com/tracks/1' && (!opts.method || opts.method === 'GET')) return reply({ id: 1, title: 'Pub mix', description: descNow, permalink_url: 'https://soundcloud.com/a/pub', user: { id: 42 } });
+  if (url === 'https://api.soundcloud.com/tracks/1' && (!opts.method || opts.method === 'GET')) return reply({ id: 1, title: 'Pub mix', description: 'x', permalink_url: 'https://soundcloud.com/a/pub', user: { id: 42 } });
   if (url === 'https://api.soundcloud.com/tracks/9' && (!opts.method || opts.method === 'GET')) return reply({ id: 9, title: 'Not mine', description: 'x', user: { id: 7 } });
   throw new Error('unexpected fetch ' + url);
 };
-let descNow = '00:00 Song A - X';
 let refreshReply = () => reply({ access_token: 'tok456', refresh_token: 'r2', expires_in: 3600 });
 const req = (method, path, headers = {}, body) => new Request('https://app.test' + path, { method, headers, body });
 const cookies = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 
 // ---- login starts the SoundCloud flow
-let res = await handler(req('GET', '/api/auth/login?next=/spike.html'));
+let res = await handler(req('GET', '/api/auth/login?next=/mixes.html'));
 assert.equal(res.status, 302);
 const loc = new URL(res.headers.get('location'));
 assert.equal(loc.origin + loc.pathname, 'https://secure.soundcloud.com/authorize');
@@ -71,7 +70,7 @@ assert.ok(res.headers.get('location').endsWith('signin=cancelled'));
 
 // ---- callback: good
 res = await handler(req('GET', '/api/auth/callback?code=abc&state=' + state, { cookie: oauthCookie }));
-assert.equal(res.status, 302); assert.equal(res.headers.get('location'), '/spike.html');
+assert.equal(res.status, 302); assert.equal(res.headers.get('location'), '/mixes.html');
 const exchange = calls.find((c) => c.url.includes('/oauth/token'));
 assert.ok(exchange.opts.body.includes('code_verifier=') && exchange.opts.body.includes('grant_type=authorization_code') && exchange.opts.body.includes('client_secret=csecret'));
 const sessionCookie = cookies(res).split('; ').find((c) => c.startsWith('mj_session='));
@@ -85,16 +84,16 @@ assert.ok(!JSON.stringify(j).includes('tok123'));
 assert.equal((await (await handler(req('GET', '/api/auth/me'))).json()).user, null);
 assert.equal((await (await handler(req('GET', '/api/auth/me', { cookie: 'mj_session=nonsense' }))).json()).user, null);
 
-// ---- spike comment
-const post = (headers, body) => handler(req('POST', '/api/spike/comment', { 'content-type': 'application/json', ...headers }, JSON.stringify(body)));
-const good = { trackUrl: 'https://soundcloud.com/a/b', seconds: 12.5, text: 'Nice transition' };
+// ---- posting a comment as the signed-in reviewer (uses the reviewer link)
+const store = await import('./netlify/functions/lib/store.mjs'), { sha } = await import('./netlify/functions/lib/security.mjs');
+await (await store.getKV('pages')).set('authpage', { id: 'authpage', scUrl: 'https://soundcloud.com/a/b', ownerId: '1', scores: [], reviewerHash: sha('rv') });
+const post = (headers, body) => handler(req('POST', '/api/pages/authpage/comments', { 'content-type': 'application/json', 'x-reviewer-token': 'rv', ...headers }, JSON.stringify(body)));
+const good = { seconds: 12.5, text: 'Nice transition' };
 assert.equal((await post({}, good)).status, 401);
 assert.equal((await post({ cookie: sessionCookie, origin: 'https://evil.test' }, good)).status, 403);
-assert.equal((await post({ cookie: sessionCookie }, { ...good, trackUrl: 'https://evil.com/x' })).status, 400);
 assert.equal((await post({ cookie: sessionCookie }, { ...good, text: '   ' })).status, 400);
 res = await post({ cookie: sessionCookie }, good);
-assert.equal(res.status, 200); j = await res.json();
-assert.equal(j.as, 'Jess Here'); assert.equal(j.result.attempt, 'form'); assert.equal(j.result.status, 201); assert.equal(j.result.ok, true);
+assert.equal(res.status, 201); j = await res.json(); assert.deepEqual(j, { ok: true });
 const formCall = calls.filter((c) => c.url.endsWith('/tracks/777/comments')).pop();
 assert.ok(formCall.opts.body.includes('comment%5Btimestamp%5D=12500'));
 assert.equal(formCall.opts.headers.Authorization, 'OAuth tok123');
@@ -103,7 +102,7 @@ assert.equal(formCall.opts.headers.Authorization, 'OAuth tok123');
 const stale = (extra = {}) => 'mj_session=' + seal({ uid: '42', name: 'Jess Here', avatar: null, at: 'old', rt: 'r1', atExp: Date.now() - 1000, until: Date.now() + 3600000, ...extra }, 3600);
 const before = calls.length;
 res = await post({ cookie: stale() }, good);
-assert.equal(res.status, 200); j = await res.json(); assert.equal(j.renewed, true); assert.equal(j.result.status, 201);
+assert.equal(res.status, 201);
 const refreshCall = calls.slice(before).find((c) => String(c.opts.body).includes('grant_type=refresh_token'));
 assert.ok(refreshCall.opts.body.includes('refresh_token=r1') && refreshCall.opts.body.includes('client_secret=csecret'));
 assert.equal(calls.filter((c) => c.url.endsWith('/tracks/777/comments')).pop().opts.headers.Authorization, 'OAuth tok456');
@@ -113,8 +112,8 @@ assert.equal(renewed.at, 'tok456'); assert.equal(renewed.rt, 'r2'); assert.ok(re
 assert.ok(!renewedCookie.includes('tok456') && !renewedCookie.includes('r2;'));
 // a token that is still good is not renewed
 const n = calls.length;
-res = await post({ cookie: renewedCookie }, good); j = await res.json();
-assert.equal(j.renewed, false); assert.ok(!calls.slice(n).some((c) => String(c.opts.body).includes('grant_type=refresh_token')));
+res = await post({ cookie: renewedCookie }, good);
+assert.equal(res.status, 201); assert.equal(res.headers.getSetCookie().length, 0); assert.ok(!calls.slice(n).some((c) => String(c.opts.body).includes('grant_type=refresh_token')));
 // cannot renew: no refresh token, or SoundCloud refuses
 res = await post({ cookie: stale({ rt: null }) }, good); assert.equal(res.status, 401); assert.ok((await res.json()).error.includes('sign in again'));
 const keep = refreshReply; refreshReply = () => reply({ error: 'invalid_grant' }, 400);
@@ -133,8 +132,7 @@ res = await send('POST', '/api/mixes/1/open', mine, null, { origin: 'https://evi
 res = await send('POST', '/api/mixes/1/open', mine); j = await res.json(); assert.equal(res.status, 200); const entryId = j.id; assert.equal(j.path, '/p/' + entryId);
 res = await send('POST', '/api/mixes/1/open', mine); assert.equal((await res.json()).id, entryId, 'same entry every time');
 res = await send('GET', '/api/mixes', mine); assert.equal((await res.json()).tracks[0].entry, entryId);
-res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: 'x', description: 'y' }); assert.notEqual(res.status, 200, 'the description is no longer editable here');
-assert.equal(descNow, '00:00 Song A - X');
+res = await send('PUT', `/api/pages/${entryId}/description`, mine, { before: 'x', description: 'y' }); assert.equal(res.status, 404, 'the description cannot be changed from here');
 // the owner can save scores from the entry page without losing anything else
 res = await send('PUT', `/api/pages/${entryId}`, mine, { scores: [5, 3], note: '' }); assert.equal(res.status, 200);
 res = await send('PUT', `/api/pages/${entryId}`, other, { scores: [1] }); assert.equal(res.status, 403);
@@ -148,4 +146,5 @@ assert.equal(res.status, 200); assert.ok(/Max-Age=0/.test(res.headers.getSetCook
 resetLimits();
 let last; for (let i = 0; i < 61; i++) last = await handler(req('GET', '/api/auth/login', { 'x-nf-client-connection-ip': '7.7.7.7' }));
 assert.equal(last.status, 429);
+await (await store.getKV('pages')).del('authpage');
 console.log('sign-in tests passed');

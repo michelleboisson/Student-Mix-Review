@@ -29,7 +29,7 @@ let r = await call('GET', `/api/pages/${ID}/role`, { rv: 'rev-tok' }); let j = a
 assert.equal(j.role, 'reviewer'); assert.equal(j.user, null);
 r = await call('GET', `/api/pages/${ID}/role`, { rv: 'wrong' }); assert.equal((await r.json()).role, null);
 r = await call('GET', `/api/pages/${ID}/role`, { cookie: owner }); j = await r.json(); assert.equal(j.role, 'owner');
-r = await call('GET', `/api/pages/${ID}/role`, { edit: 'edit-tok' }); assert.equal((await r.json()).role, 'owner');
+r = await call('GET', `/api/pages/${ID}/role`, { edit: 'edit-tok' }); assert.equal((await r.json()).role, null, 'old edit links no longer work');
 r = await call('GET', `/api/pages/${ID}/role`, { cookie: jess }); assert.equal((await r.json()).role, null);
 
 // commenting needs the link and a sign-in
@@ -63,7 +63,7 @@ assert.ok((await pub()).includes('Great mix'));
 // editing again keeps the owner's choice
 await call('PUT', `/api/pages/${ID}/note`, { cookie: jess, rv: 'rev-tok', body: { text: 'Updated' } });
 assert.ok((await pub()).includes('Updated'));
-r = await call('PUT', `/api/pages/${ID}/notes/42/share`, { edit: 'edit-tok', body: { shared: false } }); assert.equal(r.status, 200);
+r = await call('PUT', `/api/pages/${ID}/notes/42/share`, { cookie: owner, body: { shared: false } }); assert.equal(r.status, 200);
 assert.ok(!(await pub()).includes('Updated'));
 
 // the owner can regenerate the reviewer link; the old one stops working
@@ -75,7 +75,7 @@ r = await call('GET', `/api/pages/${ID}/role`, { rv: j.reviewerToken }); assert.
 assert.ok(!(await pub()).includes(j.reviewerToken));
 
 // owner by sign-in can edit-read and delete; others cannot
-r = await call('GET', `/api/pages/${ID}/edit`, { cookie: jess }); assert.equal(r.status, 403);
+r = await call('GET', `/api/pages/${ID}/edit`, { cookie: jess }); assert.equal(r.status, 404);
 // delete my data: removes the owner's entries and a reviewer's notes elsewhere
 await pages.set('rvtest2', { id: 'rvtest2', scUrl: 'https://soundcloud.com/a/c', note: '', scores: [], tokenHash: sha('x'), ownerId: '100', notes: {} });
 await pages.set('rvtest3', { id: 'rvtest3', scUrl: 'https://soundcloud.com/a/d', note: '', scores: [], tokenHash: sha('y'), ownerId: '555', reviewerHash: sha('r3'), notes: { 42: { name: 'Jess Here', text: 'mine', shared: true }, 77: { name: 'Other', text: 'theirs', shared: true } } });

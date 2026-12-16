@@ -32,7 +32,7 @@ export async function resolveTrack(token, url) {
 }
 
 // Posts one timestamped comment as the signed-in person. Tries the JSON form first, then the form-encoded one.
-// Returns what SoundCloud said so the spike can show it; the real feature will show friendlier messages.
+// The caller turns the result into a friendly message and never passes SoundCloud's reply on.
 export async function postComment(token, trackId, body, timestampMs) {
   const url = API + '/tracks/' + encodeURIComponent(trackId) + '/comments';
   const attempts = [
