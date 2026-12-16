@@ -49,7 +49,7 @@ export function cookieHeader(name, value, maxAgeSeconds, secure) {
 export function getSession(req) {
   const raw = readCookie(req, SESSION_COOKIE);
   const s = raw && open(raw);
-  return s && s.uid && s.token ? s : null;
+  return s && s.uid && s.at ? s : null;
 }
 
 // PKCE (RFC 7636): a random verifier and its S256 challenge.

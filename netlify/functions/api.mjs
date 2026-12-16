@@ -6,9 +6,10 @@ import { rateLimit } from './lib/ratelimit.mjs';
 import { missingEnv, envStatus } from './lib/config.mjs';
 import { log, errorFields } from './lib/log.mjs';
 import { SESSION_COOKIE, OAUTH_COOKIE, seal, open, readCookie, cookieHeader, getSession, pkcePair, safeNext, sameOrigin } from './lib/session.mjs';
-import { fetchMe, resolveTrack, postComment } from './lib/userapi.mjs';
+import { fetchMe, resolveTrack, postComment, freshSession } from './lib/userapi.mjs';
 
 export const config = { path: '/api/*' };
+const SESSION_SECONDS = 12 * 60 * 60;
 
 // Checked once per cold start so a missing setting shows up in the function logs straight away.
 {
@@ -120,10 +121,11 @@ async function handle(req, context, requestId) {
         const tok = await r.json();
         if (!tok || !tok.access_token) return back('failed');
         const me = await fetchMe(tok.access_token);
-        const ttl = Math.max(300, Math.min(Number(tok.expires_in) || 3600, 3600) - 30);
-        const session = seal({ uid: me.id, name: me.name, avatar: me.avatar, token: tok.access_token }, ttl);
+        // Our sign-in lasts up to 12 hours. The SoundCloud token inside it lasts about an hour and is renewed when needed.
+        const ttl = SESSION_SECONDS;
+        const data = { uid: me.id, name: me.name, avatar: me.avatar, at: tok.access_token, rt: tok.refresh_token || null, atExp: Date.now() + (Number(tok.expires_in) || 3600) * 1000, until: Date.now() + ttl * 1000 };
         log('info', 'signed in', { requestId });
-        return go(saved.next, [cookieHeader(SESSION_COOKIE, session, ttl, secure), clearOauth]);
+        return go(saved.next, [cookieHeader(SESSION_COOKIE, seal(data, ttl), ttl, secure), clearOauth]);
       }
 
       if (parts[1] === 'me' && method === 'GET') {
@@ -153,10 +155,16 @@ async function handle(req, context, requestId) {
       if (!text) throw httpError(400, 'Please write a comment.');
       const seconds = Number(body.seconds);
       const ms = Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1000) : 0;
-      const track = await resolveTrack(s.token, trackUrl);
-      const result = await postComment(s.token, track.id, text, ms);
-      log('info', 'spike comment', { requestId, status: result.status, attempt: result.attempt });
-      return json(200, { as: s.name, track: { id: track.id, title: track.title, comments_enabled: track.commentable }, result });
+      const { session, renewed } = await freshSession(s);
+      const track = await resolveTrack(session.at, trackUrl);
+      const result = await postComment(session.at, track.id, text, ms);
+      log('info', 'spike comment', { requestId, status: result.status, attempt: result.attempt, renewed });
+      const res = json(200, { as: s.name, renewed, track: { id: track.id, title: track.title, comments_enabled: track.commentable }, result });
+      if (renewed) {
+        const left = Math.max(60, Math.floor((session.until - Date.now()) / 1000));
+        res.headers.append('set-cookie', cookieHeader(SESSION_COOKIE, seal(session, left), left, (process.env.PUBLIC_ORIGIN || url.origin).startsWith('https:')));
+      }
+      return res;
     }
 
     const pages = await getKV('pages');

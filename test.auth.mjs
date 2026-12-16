@@ -7,9 +7,9 @@ import { seal, open, challengeFor, safeNext, sameOrigin } from './netlify/functi
 import { resetLimits } from './netlify/functions/lib/ratelimit.mjs';
 
 // ---- sealed cookie
-const sealed = seal({ uid: '1', token: 'secret-token' }, 60);
+const sealed = seal({ uid: '1', at: 'secret-token' }, 60);
 assert.ok(!sealed.includes('secret-token'));
-assert.deepEqual(open(sealed), { uid: '1', token: 'secret-token' });
+assert.deepEqual(open(sealed), { uid: '1', at: 'secret-token' });
 assert.equal(open(sealed.slice(0, -2) + 'AA'), null);
 assert.equal(open('garbage'), null);
 assert.equal(open(seal({ a: 1 }, -5)), null);
@@ -27,7 +27,10 @@ const calls = [];
 const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
 globalThis.fetch = async (url, opts = {}) => {
   url = String(url); calls.push({ url, opts });
-  if (url.startsWith('https://secure.soundcloud.com/oauth/token')) return reply({ access_token: 'tok123', expires_in: 3600 });
+  if (url.startsWith('https://secure.soundcloud.com/oauth/token')) {
+    if (String(opts.body).includes('grant_type=refresh_token')) return refreshReply();
+    return reply({ access_token: 'tok123', refresh_token: 'r1', expires_in: 3600 });
+  }
   if (url === 'https://api.soundcloud.com/me') return reply({ id: 42, username: 'Jess Here', avatar_url: 'https://i1.sndcdn.com/a.jpg' });
   if (url.startsWith('https://api.soundcloud.com/resolve')) return reply({ kind: 'track', id: 777, title: 'Test mix', commentable: true });
   if (url === 'https://api.soundcloud.com/tracks/777/comments') {
@@ -36,6 +39,7 @@ globalThis.fetch = async (url, opts = {}) => {
   }
   throw new Error('unexpected fetch ' + url);
 };
+let refreshReply = () => reply({ access_token: 'tok456', refresh_token: 'r2', expires_in: 3600 });
 const req = (method, path, headers = {}, body) => new Request('https://app.test' + path, { method, headers, body });
 const cookies = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 
@@ -90,6 +94,28 @@ assert.equal(j.as, 'Jess Here'); assert.equal(j.result.attempt, 'form'); assert.
 const formCall = calls.filter((c) => c.url.endsWith('/tracks/777/comments')).pop();
 assert.ok(formCall.opts.body.includes('comment%5Btimestamp%5D=12500'));
 assert.equal(formCall.opts.headers.Authorization, 'OAuth tok123');
+
+// ---- long reviews: the SoundCloud token is renewed quietly, and the new one goes back into the cookie
+const stale = (extra = {}) => 'mj_session=' + seal({ uid: '42', name: 'Jess Here', avatar: null, at: 'old', rt: 'r1', atExp: Date.now() - 1000, until: Date.now() + 3600000, ...extra }, 3600);
+const before = calls.length;
+res = await post({ cookie: stale() }, good);
+assert.equal(res.status, 200); j = await res.json(); assert.equal(j.renewed, true); assert.equal(j.result.status, 201);
+const refreshCall = calls.slice(before).find((c) => String(c.opts.body).includes('grant_type=refresh_token'));
+assert.ok(refreshCall.opts.body.includes('refresh_token=r1') && refreshCall.opts.body.includes('client_secret=csecret'));
+assert.equal(calls.filter((c) => c.url.endsWith('/tracks/777/comments')).pop().opts.headers.Authorization, 'OAuth tok456');
+const renewedCookie = res.headers.getSetCookie()[0].split(';')[0];
+const renewed = open(renewedCookie.slice('mj_session='.length));
+assert.equal(renewed.at, 'tok456'); assert.equal(renewed.rt, 'r2'); assert.ok(renewed.atExp > Date.now() + 3000000); assert.equal(renewed.name, 'Jess Here');
+assert.ok(!renewedCookie.includes('tok456') && !renewedCookie.includes('r2;'));
+// a token that is still good is not renewed
+const n = calls.length;
+res = await post({ cookie: renewedCookie }, good); j = await res.json();
+assert.equal(j.renewed, false); assert.ok(!calls.slice(n).some((c) => String(c.opts.body).includes('grant_type=refresh_token')));
+// cannot renew: no refresh token, or SoundCloud refuses
+res = await post({ cookie: stale({ rt: null }) }, good); assert.equal(res.status, 401); assert.ok((await res.json()).error.includes('sign in again'));
+const keep = refreshReply; refreshReply = () => reply({ error: 'invalid_grant' }, 400);
+res = await post({ cookie: stale() }, good); assert.equal(res.status, 401);
+refreshReply = keep;
 
 // ---- logout clears the cookie, and only for same-site requests
 assert.equal((await handler(req('POST', '/api/auth/logout', { origin: 'https://evil.test' }))).status, 403);

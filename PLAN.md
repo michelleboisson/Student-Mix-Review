@@ -23,6 +23,8 @@ Domain: mymixjournal.com. Stack: Netlify Functions + Blobs, static pages, SoundC
 ## Build order
 1. Spike: sign in with SoundCloud, then post a test timestamped comment and a reply. Confirms comments, replies and attribution work.
 2. Auth: login, callback, logout, sealed session cookie, owner check (replaces edit-link hash).
+   - Done in spike: sign-in lasts up to 12 hours; the ~1 hour SoundCloud token renews quietly from the refresh token (single-use, written back to the cookie). Reviews can run past an hour.
+   - To do: keep typed comment drafts in the browser if sign-in has to be redone; confirm how long SoundCloud keeps refresh tokens valid (test with a real session after an hour).
 3. Two links: public link plus reviewer link (store hash only), regenerate.
 4. Reviewer mode: comment box at the playhead, replies, then the private overall note with owner publish toggle.
 5. Privacy page, "delete my data" (calls /disconnect, deletes our records within 7 days), footer line updated for stored reviewer notes.

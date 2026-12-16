@@ -50,3 +50,27 @@ export async function postComment(token, trackId, body, timestampMs) {
   }
   return last;
 }
+
+// Gives back a session whose SoundCloud token is still good, renewing it first if it has (nearly) run out.
+// A renewed session must be written back to the cookie by the caller: SoundCloud refresh tokens work only once.
+export async function freshSession(s) {
+  if (s.atExp && s.atExp - Date.now() > 60000) return { session: s, renewed: false };
+  const again = () => httpError(401, 'Your SoundCloud sign-in has expired. Please sign in again.');
+  if (!s.rt) throw again();
+  let r;
+  try {
+    r = await fetch('https://secure.soundcloud.com/oauth/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json; charset=utf-8' },
+      body: new URLSearchParams({ grant_type: 'refresh_token', client_id: process.env.SC_CLIENT_ID || '', client_secret: process.env.SC_CLIENT_SECRET || '', refresh_token: s.rt }).toString(),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    throw httpError(504, 'SoundCloud took too long to answer. Please try again.', true);
+  }
+  if (!r.ok) throw again();
+  let j;
+  try { j = await r.json(); } catch { throw again(); }
+  if (!j || !j.access_token) throw again();
+  return { session: { ...s, at: j.access_token, rt: j.refresh_token || null, atExp: Date.now() + (Number(j.expires_in) || 3600) * 1000 }, renewed: true };
+}
