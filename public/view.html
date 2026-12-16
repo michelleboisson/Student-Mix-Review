@@ -128,9 +128,6 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="nSave" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Save note</button><span id="nMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
         </div>
         <div id="pOwner" hidden style="display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px">
-          <div style="font-size:14px;font-weight:600">Your scores <span style="font-weight:400;color:var(--faint)">· 1 to 7, the chakra colours</span></div>
-          <div id="scEdit" style="display:flex;flex-direction:column;gap:6px"></div>
-          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="scSave" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Save scores</button><span id="scMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
           <div id="tlHelp" style="font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;line-height:1.55"></div>
           <div style="border-top:1px solid var(--line);padding-top:14px"></div>
           <div style="font-size:14px;font-weight:600">Notes from reviewers <span style="font-weight:400;color:var(--faint)">· only you can see these until you choose to show one</span></div>
@@ -160,7 +157,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
     <aside style="flex:1 1 360px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 0 8px;display:flex;flex-direction:column">
       <div style="padding:0 20px 12px;display:flex;align-items:baseline;gap:10px">
         <h2 class="head" style="margin:0;font-size:16px;font-weight:700">Tracklist</h2>
-        <span id="segs" style="color:var(--faint);font-size:13px"></span>
+        <span id="segs" style="color:var(--faint);font-size:13px"></span><span id="tlSave" role="status" style="margin-left:auto;color:var(--faint);font-size:13px"></span>
       </div>
       <div id="rows" style="border-top:1px solid var(--line);max-height:980px;overflow:auto"></div>
     </aside>
@@ -223,10 +220,10 @@ function boot(D) {
   let songsIn = SC.songs.length ? SC.songs : [{ start: 0, title: SC.title, artist: OWNER, key: 'k0', descScore: 0 }];
   if (songsIn[0].start > 0) songsIn = [{ start: 0, title: 'Intro', artist: '', key: 'intro', descScore: 0 }].concat(songsIn);
   const hasIntroShift = songsIn.length !== SC.songs.length && SC.songs.length > 0;
-  const SONGS = songsIn.map((s, i) => { const si = i - (hasIntroShift ? 1 : 0); return { ...s, score: (REC.scores && REC.scores[si]) || s.descScore || 0 }; });
+  const SONGS = songsIn.map((s, i) => { const si = i - (hasIntroShift ? 1 : 0); return { ...s, si, score: (REC.scores && REC.scores[si]) || s.descScore || 0 }; });
 
   const sorted = SONGS.slice().sort((a, b) => a.start - b.start), seen = {};
-  const L = sorted.map((s, i) => { const first = seen[s.key] === undefined; if (first) seen[s.key] = i + 1; return { n: i + 1, start: s.start, end: i + 1 < sorted.length ? sorted[i + 1].start : TOTAL, title: s.title, artist: s.artist, score: s.score, ret: first ? 0 : seen[s.key], ts: fmt(s.start) }; });
+  const L = sorted.map((s, i) => { const first = seen[s.key] === undefined; if (first) seen[s.key] = i + 1; return { n: i + 1, si: s.si, start: s.start, end: i + 1 < sorted.length ? sorted[i + 1].start : TOTAL, title: s.title, artist: s.artist, score: s.score, ret: first ? 0 : seen[s.key], ts: fmt(s.start) }; });
   const COMMENTS = SC.comments.map((c) => ({ ...c, owner: c.userId === SC.owner.id }));
   const all = COMMENTS.slice().sort((a, b) => a.t - b.t);
   (function () {
@@ -289,17 +286,29 @@ function boot(D) {
   }
   renderPins();
 
-  $('rows').innerHTML = L.map((s) => {
-    const count = all.filter((c) => c.t >= s.start && c.t < s.end).length;
-    return '<button type="button" class="row" data-seek="' + s.start + '" aria-label="' + esc('Song ' + s.n + ', ' + s.title + ', starts at ' + s.ts) + '">' +
-      '<span class="mono" style="width:26px;flex:none;font-size:12px;color:var(--faint);text-align:right">' + s.n + '</span>' +
-      '<span class="mono" style="width:64px;flex:none;font-size:13px;color:var(--muted);text-align:left">' + s.ts + '</span>' +
-      '<span style="flex:1;min-width:0;text-align:left"><span style="display:block;font-size:14px;line-height:1.3;color:var(--text)">' + esc(s.title) + '</span><span style="display:block;font-size:12px;line-height:1.3;color:var(--muted)">' + esc(s.artist) + '</span>' +
-      (s.score ? '<span style="display:inline-block;margin-top:4px;margin-right:6px;font-size:11px;color:var(--scoretxt);background:var(--orange14);border-radius:999px;padding:1px 8px">Score ' + s.score + '</span>' : '') +
-      (s.ret ? '<span style="display:inline-block;margin-top:4px;font-size:11px;color:var(--bluetext);background:var(--blue14);border-radius:999px;padding:1px 8px">Return of #' + s.ret + '</span>' : '') + '</span>' +
-      (count ? '<span style="flex:none;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--bluetext);background:var(--blue14);border-radius:999px;padding:2px 9px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' + count + '</span>' : '') + '</button>';
-  }).join('');
-  const rowEls = Array.from($('rows').children);
+  let SCORE_EDIT = false;
+  const CHN = { 1: 'Root', 2: 'Sacral', 3: 'Solar', 4: 'Heart', 5: 'Throat', 6: 'Third eye', 7: 'Crown' };
+  let rowEls = [];
+  function renderRows() {
+    $('rows').innerHTML = L.map((s, i) => {
+      const count = all.filter((c) => c.t >= s.start && c.t < s.end).length;
+      const bt = 'border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:flex-start';
+      const chakra = SCORE_EDIT && s.si >= 0
+        ? '<select data-score="' + i + '" aria-label="' + esc('Chakra score for song ' + s.n) + '" style="flex:none;width:96px;height:30px;font:inherit;font-size:13px;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-left:4px solid rgb(' + rgb(s.score) + ');border-radius:8px;padding:0 4px"><option value="0">–</option>' + [1, 2, 3, 4, 5, 6, 7].map((k) => '<option value="' + k + '"' + (s.score === k ? ' selected' : '') + '>' + k + ' ' + CHN[k] + '</option>').join('') + '</select>'
+        : (s.score ? '<span class="mono" style="flex:none;align-self:center;font-size:12px;font-weight:700;color:var(--text);border-radius:999px;padding:2px 10px;background:rgba(' + rgb(s.score) + ',.35);border:1px solid rgb(' + rgb(s.score) + ')">' + s.score + '</span>' : '<span style="flex:none;width:' + (SCORE_EDIT ? 96 : 0) + 'px"></span>');
+      return '<div class="row" style="">' +
+        '<button type="button" data-seek="' + s.start + '" aria-label="' + esc('Song ' + s.n + ', ' + s.title + ', starts at ' + s.ts) + '" style="' + bt + ';flex:none">' +
+        '<span class="mono" style="width:22px;flex:none;font-size:12px;color:var(--faint);text-align:right;padding-top:2px">' + s.n + '</span>' +
+        '<span class="mono" style="width:58px;flex:none;font-size:13px;color:var(--muted);padding-top:1px">' + s.ts + '</span></button>' +
+        chakra +
+        '<button type="button" data-seek="' + s.start + '" aria-label="' + esc('Play from ' + s.title) + '" style="' + bt + ';flex:1;min-width:0">' +
+        '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;line-height:1.3;color:var(--text)">' + esc(s.title) + '</span><span style="display:block;font-size:12px;line-height:1.3;color:var(--muted)">' + esc(s.artist) + '</span>' +
+        (s.ret ? '<span style="display:inline-block;margin-top:4px;font-size:11px;color:var(--bluetext);background:var(--blue14);border-radius:999px;padding:1px 8px">Return of #' + s.ret + '</span>' : '') + '</span>' +
+        (count ? '<span style="flex:none;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--bluetext);background:var(--blue14);border-radius:999px;padding:2px 9px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' + count + '</span>' : '') + '</button></div>';
+    }).join('');
+    rowEls = Array.from($('rows').children);
+  }
+  renderRows();
   const rowStyle = (s, isCur) => 'display:flex;align-items:flex-start;gap:10px;width:100%;min-height:52px;padding:10px 20px;border:0;background:rgba(' + rgb(s.score) + ',' + (isCur ? '.26' : '.1') + ');box-shadow:inset 4px 0 0 rgb(' + rgb(s.score) + ')';
 
   $('scframe').title = SC.title + ' on SoundCloud';
@@ -401,9 +410,24 @@ function boot(D) {
         CAN = true; update();
         if (role.role === 'reviewer') { $('pNote').hidden = false; $('nText').value = lsGet(nKey) || role.myNote || ''; }
       }
-      if (role.role === 'owner') ownerBlock(role);
+      if (role.role === 'owner') { ownerBlock(role); SCORE_EDIT = true; renderRows(); update(); }
     }).catch(() => {});
 
+    // chakra scores save as the owner picks them
+    let saveTimer = null;
+    const saveScores = async () => {
+      const scores = Array.from({ length: (SC.songs || []).length }, (_, i) => 0);
+      L.forEach((r) => { if (r.si >= 0) scores[r.si] = r.score || 0; });
+      $('tlSave').textContent = 'Saving…';
+      try { await call('PUT', '', { scores, note: REC.note || '' }); $('tlSave').textContent = 'Saved'; }
+      catch (e) { $('tlSave').textContent = e.status === 401 || e.status === 403 ? 'Not saved. Please sign in again.' : 'Not saved: ' + e.message; }
+    };
+    $('rows').addEventListener('change', (e) => {
+      const el = e.target.closest('select[data-score]'); if (!el) return;
+      const r = L[Number(el.dataset.score)]; r.score = Number(el.value);
+      const idx = Number(el.dataset.score); renderRows(); update(); const again = $('rows').querySelector('select[data-score="' + idx + '"]'); if (again) again.focus();
+      clearTimeout(saveTimer); $('tlSave').textContent = 'Saving…'; saveTimer = setTimeout(saveScores, 500);
+    });
     const showAt = () => { $('cAt').textContent = fmt(reply ? reply.t : T); };
     setInterval(showAt, 500);
     $('cText').addEventListener('input', () => lsSet(cKey, $('cText').value));
@@ -447,14 +471,7 @@ function boot(D) {
 
     function ownerBlock(role) {
       $('pOwner').hidden = false;
-      // scores: one 1 to 7 box per song in the SoundCloud tracklist
       const real = SC.songs || [];
-      $('scEdit').innerHTML = real.length ? real.map((sg, i) => '<label style="display:flex;gap:10px;align-items:center;font-size:14px"><select data-sc="' + i + '" style="background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:8px;padding:6px 8px;font:inherit"><option value="0">–</option>' + [1, 2, 3, 4, 5, 6, 7].map((n) => '<option value="' + n + '"' + (((REC.scores && REC.scores[i]) || sg.descScore || 0) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><span class="mono" style="color:var(--faint);width:56px">' + fmt(sg.start) + '</span><span>' + esc(sg.title) + '</span></label>').join('') : '<div style="font-size:14px;color:var(--muted)">No tracklist found in your SoundCloud description yet. See the note below.</div>';
-      $('scSave').onclick = async () => {
-        const scores = Array.from($('scEdit').querySelectorAll('select')).map((x) => Number(x.value));
-        $('scMsg').textContent = 'Saving…';
-        try { await call('PUT', '', { scores, note: REC.note || '' }); $('scMsg').textContent = 'Saved. Reload to see the colours.'; } catch (e) { $('scMsg').textContent = e.message; }
-      };
       // the tracklist lives in the SoundCloud description and is edited there
       const here = safeHref(SC.permalink);
       $('tlHelp').innerHTML = (real.length ? 'The tracklist comes from your SoundCloud description. ' : '<b>No tracklist found yet.</b> ') + 'To add or change it, <a href="' + esc(here) + '" target="_blank" rel="noopener">open this mix on SoundCloud</a>, choose the ⋯ menu, then Edit track, and put one song per line in the description, like <span class="mono">12:30 Title - Artist</span>. Then reload this page.';
