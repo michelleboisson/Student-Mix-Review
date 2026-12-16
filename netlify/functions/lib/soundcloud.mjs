@@ -74,8 +74,8 @@ async function scGet(urlOrPath, deadline) {
   const url = urlOrPath.startsWith('http') ? urlOrPath : API + urlOrPath;
   if (!url.startsWith(API + '/')) throw httpError(502, 'Unexpected SoundCloud address.');
   const token = await getToken(deadline);
-  let r = await sfetch(url, { headers: { Authorization: 'OAuth ' + token, Accept: 'application/json; charset=utf-8' } }, deadline);
-  if (r.status === 401) r = await sfetch(url, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json; charset=utf-8' } }, deadline);
+  let r = await sfetch(url, { headers: { Authorization: 'OAuth ' + token, Accept: 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' } }, deadline);
+  if (r.status === 401) r = await sfetch(url, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' } }, deadline);
   if (r.status === 404) throw httpError(404, 'SoundCloud could not find that track. Is it public?');
   if (r.status === 429) throw httpError(503, 'SoundCloud is busy. Try again in a minute.', true);
   if (!r.ok) throw httpError(502, 'SoundCloud returned an error (' + r.status + ').', false);
