@@ -8,11 +8,12 @@ export function envStatus() {
     scClientId: !!process.env.SC_CLIENT_ID,
     scClientSecret: !!process.env.SC_CLIENT_SECRET,
     inviteCode: !!process.env.INVITE_CODE,
+    sessionSecret: !!process.env.SESSION_SECRET,
   };
 }
 
 export function missingEnv() {
   const e = envStatus();
   if (e.mock) return [];
-  return [!e.scClientId && 'SC_CLIENT_ID', !e.scClientSecret && 'SC_CLIENT_SECRET'].filter(Boolean);
+  return [!e.scClientId && 'SC_CLIENT_ID', !e.scClientSecret && 'SC_CLIENT_SECRET', !e.sessionSecret && 'SESSION_SECRET'].filter(Boolean);
 }

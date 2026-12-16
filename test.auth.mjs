@@ -1,0 +1,103 @@
+// Sign-in tests: session cookie, PKCE, login/callback/me/logout, and the temporary spike comment route.
+// SoundCloud is replaced by a fake fetch, so nothing real is called.
+import assert from 'node:assert';
+process.env.SC_CLIENT_ID = 'cid'; process.env.SC_CLIENT_SECRET = 'csecret'; process.env.SESSION_SECRET = 'test-secret-test-secret-1234';
+import handler from './netlify/functions/api.mjs';
+import { seal, open, challengeFor, safeNext, sameOrigin } from './netlify/functions/lib/session.mjs';
+import { resetLimits } from './netlify/functions/lib/ratelimit.mjs';
+
+// ---- sealed cookie
+const sealed = seal({ uid: '1', token: 'secret-token' }, 60);
+assert.ok(!sealed.includes('secret-token'));
+assert.deepEqual(open(sealed), { uid: '1', token: 'secret-token' });
+assert.equal(open(sealed.slice(0, -2) + 'AA'), null);
+assert.equal(open('garbage'), null);
+assert.equal(open(seal({ a: 1 }, -5)), null);
+// ---- PKCE (test vector from RFC 7636)
+assert.equal(challengeFor('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'), 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
+// ---- no open redirects
+assert.equal(safeNext('/p/abc?x=1'), '/p/abc?x=1');
+for (const bad of ['//evil.com', 'https://evil.com', '/\\evil.com', '', null, 'javascript:alert(1)', '/a\r\nSet-Cookie: x=1']) assert.equal(safeNext(bad), '/');
+assert.ok(sameOrigin(new Request('https://a.test/x', { method: 'POST' })));
+assert.ok(sameOrigin(new Request('https://a.test/x', { method: 'POST', headers: { origin: 'https://a.test' } })));
+assert.ok(!sameOrigin(new Request('https://a.test/x', { method: 'POST', headers: { origin: 'https://evil.test' } })));
+
+// ---- fake SoundCloud
+const calls = [];
+const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
+globalThis.fetch = async (url, opts = {}) => {
+  url = String(url); calls.push({ url, opts });
+  if (url.startsWith('https://secure.soundcloud.com/oauth/token')) return reply({ access_token: 'tok123', expires_in: 3600 });
+  if (url === 'https://api.soundcloud.com/me') return reply({ id: 42, username: 'Jess Here', avatar_url: 'https://i1.sndcdn.com/a.jpg' });
+  if (url.startsWith('https://api.soundcloud.com/resolve')) return reply({ kind: 'track', id: 777, title: 'Test mix', commentable: true });
+  if (url === 'https://api.soundcloud.com/tracks/777/comments') {
+    if ((opts.headers || {})['Content-Type'] === 'application/json') return reply({ error: 'bad request' }, 400);
+    return reply({ id: 9001, body: 'hi' }, 201);
+  }
+  throw new Error('unexpected fetch ' + url);
+};
+const req = (method, path, headers = {}, body) => new Request('https://app.test' + path, { method, headers, body });
+const cookies = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+
+// ---- login starts the SoundCloud flow
+let res = await handler(req('GET', '/api/auth/login?next=/spike.html'));
+assert.equal(res.status, 302);
+const loc = new URL(res.headers.get('location'));
+assert.equal(loc.origin + loc.pathname, 'https://secure.soundcloud.com/authorize');
+assert.equal(loc.searchParams.get('client_id'), 'cid');
+assert.equal(loc.searchParams.get('redirect_uri'), 'https://app.test/api/auth/callback');
+assert.equal(loc.searchParams.get('response_type'), 'code');
+assert.equal(loc.searchParams.get('code_challenge_method'), 'S256');
+assert.ok(loc.searchParams.get('code_challenge') && loc.searchParams.get('state'));
+const setCookie = res.headers.getSetCookie()[0];
+assert.ok(/HttpOnly/.test(setCookie) && /SameSite=Lax/.test(setCookie) && /Secure/.test(setCookie));
+const oauthCookie = cookies(res), state = loc.searchParams.get('state');
+
+// ---- callback: wrong state, no cookie, user cancels
+res = await handler(req('GET', '/api/auth/callback?code=abc&state=WRONG', { cookie: oauthCookie }));
+assert.equal(res.status, 302); assert.ok(res.headers.get('location').endsWith('signin=failed')); assert.ok(!cookies(res).includes('mj_session=tok'));
+res = await handler(req('GET', '/api/auth/callback?code=abc&state=' + state));
+assert.ok(res.headers.get('location').includes('signin=expired'));
+res = await handler(req('GET', '/api/auth/callback?error=access_denied&state=' + state, { cookie: oauthCookie }));
+assert.ok(res.headers.get('location').endsWith('signin=cancelled'));
+
+// ---- callback: good
+res = await handler(req('GET', '/api/auth/callback?code=abc&state=' + state, { cookie: oauthCookie }));
+assert.equal(res.status, 302); assert.equal(res.headers.get('location'), '/spike.html');
+const exchange = calls.find((c) => c.url.includes('/oauth/token'));
+assert.ok(exchange.opts.body.includes('code_verifier=') && exchange.opts.body.includes('grant_type=authorization_code') && exchange.opts.body.includes('client_secret=csecret'));
+const sessionCookie = cookies(res).split('; ').find((c) => c.startsWith('mj_session='));
+assert.ok(sessionCookie && !sessionCookie.includes('tok123'));
+
+// ---- who am I
+res = await handler(req('GET', '/api/auth/me', { cookie: sessionCookie }));
+let j = await res.json();
+assert.deepEqual(j.user, { id: '42', name: 'Jess Here', avatar: 'https://i1.sndcdn.com/a.jpg' });
+assert.ok(!JSON.stringify(j).includes('tok123'));
+assert.equal((await (await handler(req('GET', '/api/auth/me'))).json()).user, null);
+assert.equal((await (await handler(req('GET', '/api/auth/me', { cookie: 'mj_session=nonsense' }))).json()).user, null);
+
+// ---- spike comment
+const post = (headers, body) => handler(req('POST', '/api/spike/comment', { 'content-type': 'application/json', ...headers }, JSON.stringify(body)));
+const good = { trackUrl: 'https://soundcloud.com/a/b', seconds: 12.5, text: 'Nice transition' };
+assert.equal((await post({}, good)).status, 401);
+assert.equal((await post({ cookie: sessionCookie, origin: 'https://evil.test' }, good)).status, 403);
+assert.equal((await post({ cookie: sessionCookie }, { ...good, trackUrl: 'https://evil.com/x' })).status, 400);
+assert.equal((await post({ cookie: sessionCookie }, { ...good, text: '   ' })).status, 400);
+res = await post({ cookie: sessionCookie }, good);
+assert.equal(res.status, 200); j = await res.json();
+assert.equal(j.as, 'Jess Here'); assert.equal(j.result.attempt, 'form'); assert.equal(j.result.status, 201); assert.equal(j.result.ok, true);
+const formCall = calls.filter((c) => c.url.endsWith('/tracks/777/comments')).pop();
+assert.ok(formCall.opts.body.includes('comment%5Btimestamp%5D=12500'));
+assert.equal(formCall.opts.headers.Authorization, 'OAuth tok123');
+
+// ---- logout clears the cookie, and only for same-site requests
+assert.equal((await handler(req('POST', '/api/auth/logout', { origin: 'https://evil.test' }))).status, 403);
+res = await handler(req('POST', '/api/auth/logout', { cookie: sessionCookie }));
+assert.equal(res.status, 200); assert.ok(/Max-Age=0/.test(res.headers.getSetCookie()[0]));
+
+// ---- login is rate limited
+resetLimits();
+let last; for (let i = 0; i < 61; i++) last = await handler(req('GET', '/api/auth/login', { 'x-nf-client-connection-ip': '7.7.7.7' }));
+assert.equal(last.status, 429);
+console.log('sign-in tests passed');

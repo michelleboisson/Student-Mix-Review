@@ -7,6 +7,7 @@ export const LIMITS = {
   view:   { max: 120, windowMs: 60 * 1000 },        // page loads (each reads SoundCloud live)
   create: { max: 30,  windowMs: 60 * 60 * 1000 },   // new pages
   write:  { max: 60,  windowMs: 10 * 60 * 1000 },   // edits, deletes, edit-link checks
+  auth:   { max: 60,  windowMs: 10 * 60 * 1000 },   // sign-in start and callback
 };
 
 // Returns 0 if allowed, otherwise the number of seconds to wait.

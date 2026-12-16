@@ -88,9 +88,12 @@ process.env.SC_MOCK = '1'; resetLimits();
 }
 // health reports missing credentials (503) without ever echoing values
 {
-  delete process.env.SC_MOCK; process.env.SC_CLIENT_ID = 'abc-visible-id'; delete process.env.SC_CLIENT_SECRET;
-  const r = await call('GET', '/api/health');
+  delete process.env.SC_MOCK; process.env.SC_CLIENT_ID = 'abc-visible-id'; delete process.env.SC_CLIENT_SECRET; process.env.SESSION_SECRET = 'visible-session-value-1234';
+  let r = await call('GET', '/api/health');
   assert.equal(r.status, 503); assert.deepEqual(r.json.missing, ['SC_CLIENT_SECRET']); assert.ok(!JSON.stringify(r.json).includes('abc-visible-id'));
+  delete process.env.SESSION_SECRET;
+  r = await call('GET', '/api/health');
+  assert.deepEqual(r.json.missing, ['SC_CLIENT_SECRET', 'SESSION_SECRET']); assert.ok(!JSON.stringify(r.json).includes('visible-session-value'));
   delete process.env.SC_CLIENT_ID; process.env.SC_MOCK = '1';
 }
 

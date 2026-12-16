@@ -5,6 +5,8 @@ import { sha, safeEqual, clientIp } from './lib/security.mjs';
 import { rateLimit } from './lib/ratelimit.mjs';
 import { missingEnv, envStatus } from './lib/config.mjs';
 import { log, errorFields } from './lib/log.mjs';
+import { SESSION_COOKIE, OAUTH_COOKIE, seal, open, readCookie, cookieHeader, getSession, pkcePair, safeNext, sameOrigin } from './lib/session.mjs';
+import { fetchMe, resolveTrack, postComment } from './lib/userapi.mjs';
 
 export const config = { path: '/api/*' };
 
@@ -75,6 +77,86 @@ async function handle(req, context, requestId) {
       const missing = missingEnv();
       const ok = store && missing.length === 0;
       return json(ok ? 200 : 503, { ok, store, missing, env: envStatus(), node: process.version });
+    }
+
+    // ---- sign in with SoundCloud (the signed-in person's token lives only in a sealed cookie)
+    if (parts[0] === 'auth') {
+      const origin = process.env.PUBLIC_ORIGIN || url.origin;
+      const secure = origin.startsWith('https:');
+      const redirectUri = origin + '/api/auth/callback';
+      const go = (to, cookies) => {
+        const h = new Headers({ location: to, 'cache-control': 'no-store' });
+        for (const c of cookies || []) h.append('set-cookie', c);
+        return new Response(null, { status: 302, headers: h });
+      };
+
+      if (parts[1] === 'login' && method === 'GET') {
+        limit('auth', ip);
+        if (!process.env.SC_CLIENT_ID) throw httpError(500, 'SoundCloud sign-in is not set up on the server.', false);
+        const { verifier, challenge } = pkcePair();
+        const state = crypto.randomBytes(16).toString('base64url');
+        const next = safeNext(url.searchParams.get('next'));
+        const auth = new URL('https://secure.soundcloud.com/authorize');
+        auth.search = new URLSearchParams({ client_id: process.env.SC_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code', code_challenge: challenge, code_challenge_method: 'S256', state }).toString();
+        return go(auth.toString(), [cookieHeader(OAUTH_COOKIE, seal({ state, verifier, next }, 600), 600, secure)]);
+      }
+
+      if (parts[1] === 'callback' && method === 'GET') {
+        limit('auth', ip);
+        const saved = open(readCookie(req, OAUTH_COOKIE) || '');
+        const clearOauth = cookieHeader(OAUTH_COOKIE, '', 0, secure);
+        if (!saved) return go('/?signin=expired', [clearOauth]);
+        const back = (flag) => go(saved.next + (saved.next.includes('?') ? '&' : '?') + 'signin=' + flag, [clearOauth]);
+        if (url.searchParams.get('error')) return back('cancelled');
+        const code = url.searchParams.get('code') || '';
+        if (!code || !safeEqual(url.searchParams.get('state') || '', saved.state)) return back('failed');
+        const r = await fetch('https://secure.soundcloud.com/oauth/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json; charset=utf-8' },
+          body: new URLSearchParams({ grant_type: 'authorization_code', client_id: process.env.SC_CLIENT_ID || '', client_secret: process.env.SC_CLIENT_SECRET || '', redirect_uri: redirectUri, code_verifier: saved.verifier, code }).toString(),
+          signal: AbortSignal.timeout(6000),
+        });
+        if (!r.ok) { log('warn', 'sign-in: token exchange failed', { requestId, status: r.status }); return back('failed'); }
+        const tok = await r.json();
+        if (!tok || !tok.access_token) return back('failed');
+        const me = await fetchMe(tok.access_token);
+        const ttl = Math.max(300, Math.min(Number(tok.expires_in) || 3600, 3600) - 30);
+        const session = seal({ uid: me.id, name: me.name, avatar: me.avatar, token: tok.access_token }, ttl);
+        log('info', 'signed in', { requestId });
+        return go(saved.next, [cookieHeader(SESSION_COOKIE, session, ttl, secure), clearOauth]);
+      }
+
+      if (parts[1] === 'me' && method === 'GET') {
+        const s = getSession(req);
+        return json(200, { user: s ? { id: s.uid, name: s.name, avatar: s.avatar } : null });
+      }
+
+      if (parts[1] === 'logout' && method === 'POST') {
+        if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
+        const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+        h.append('set-cookie', cookieHeader(SESSION_COOKIE, '', 0, secure));
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h });
+      }
+      return json(404, { error: 'Not found.' });
+    }
+
+    // ---- spike: post one test comment as the signed-in person. Temporary; removed before launch.
+    if (parts[0] === 'spike' && parts[1] === 'comment' && method === 'POST') {
+      limit('write', ip);
+      if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
+      const s = getSession(req);
+      if (!s) throw httpError(401, 'Please sign in with SoundCloud first.');
+      const body = await readBody(req);
+      const trackUrl = cleanUrl(body.trackUrl);
+      if (!trackUrl) throw httpError(400, 'Please paste a SoundCloud track link.');
+      const text = String(body.text == null ? '' : body.text).split('\0').join('').trim().slice(0, 300);
+      if (!text) throw httpError(400, 'Please write a comment.');
+      const seconds = Number(body.seconds);
+      const ms = Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1000) : 0;
+      const track = await resolveTrack(s.token, trackUrl);
+      const result = await postComment(s.token, track.id, text, ms);
+      log('info', 'spike comment', { requestId, status: result.status, attempt: result.attempt });
+      return json(200, { as: s.name, track: { id: track.id, title: track.title, comments_enabled: track.commentable }, result });
     }
 
     const pages = await getKV('pages');
