@@ -76,5 +76,15 @@ assert.ok(!(await pub()).includes(j.reviewerToken));
 
 // owner by sign-in can edit-read and delete; others cannot
 r = await call('GET', `/api/pages/${ID}/edit`, { cookie: jess }); assert.equal(r.status, 403);
-await pages.del(ID);
+// delete my data: removes the owner's entries and a reviewer's notes elsewhere
+await pages.set('rvtest2', { id: 'rvtest2', scUrl: 'https://soundcloud.com/a/c', note: '', scores: [], tokenHash: sha('x'), ownerId: '100', notes: {} });
+await pages.set('rvtest3', { id: 'rvtest3', scUrl: 'https://soundcloud.com/a/d', note: '', scores: [], tokenHash: sha('y'), ownerId: '555', reviewerHash: sha('r3'), notes: { 42: { name: 'Jess Here', text: 'mine', shared: true }, 77: { name: 'Other', text: 'theirs', shared: true } } });
+r = await call('DELETE', '/api/me/data', {}); assert.equal(r.status, 401);
+r = await handler(new Request('https://app.test/api/me/data', { method: 'DELETE', headers: { cookie: jess, origin: 'https://evil.test' } })); assert.equal(r.status, 403);
+r = await call('DELETE', '/api/me/data', { cookie: jess }); j = await r.json(); assert.equal(j.ok, true); assert.equal(j.notes, 2);
+const left = await pages.get('rvtest3'); assert.ok(!left.notes[42] && left.notes[77], 'only my note is removed');
+assert.ok(await pages.get('rvtest2'), 'other people entries stay');
+r = await call('DELETE', '/api/me/data', { cookie: owner }); j = await r.json(); assert.ok(j.entries >= 2); assert.equal(await pages.get('rvtest2'), null); assert.equal(await pages.get(ID), null);
+assert.ok(r.headers.getSetCookie().some((c) => c.startsWith('mj_session=;') || c.includes('Max-Age=0')));
+await pages.del('rvtest3');
 console.log('reviewer tests passed');

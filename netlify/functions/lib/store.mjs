@@ -11,6 +11,7 @@ export async function getKV(name) {
       get: async (k) => (await s.get(k, { type: 'json' })) || null,
       set: async (k, v) => { await s.setJSON(k, v); },
       del: async (k) => { await s.delete(k); },
+      keys: async (prefix = '') => { const out = []; const r = await s.list({ prefix }); for (const b of r.blobs || []) out.push(b.key); return out; },
     };
   }
   const dir = path.join(process.cwd(), '.data', name);
@@ -25,5 +26,6 @@ export async function getKV(name) {
     del: async (k) => {
       try { await fs.unlink(file(k)); } catch (e) { if (!missing(e)) throw e; }
     },
+    keys: async (prefix = '') => (await fs.readdir(dir)).filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -5)).filter((k) => k.startsWith(prefix)),
   };
 }

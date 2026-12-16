@@ -41,8 +41,12 @@ button.ghost{background:#EAE4DA;color:#1E1B18}
       var list = j.tracks.map(function (t) {
         return '<div class="row">' + (t.artwork ? '<img alt="" src="' + esc(t.artwork) + '">' : '<img alt="">') + '<div class="t"><b>' + esc(t.title) + '</b><small>' + Math.round(t.duration / 60) + ' min' + (t.entry ? ' · journal started' : '') + '</small></div><button data-id="' + esc(t.id) + '" class="open">' + (t.entry ? 'Open' : 'Start journal') + '</button></div>';
       }).join('');
-      box.innerHTML = '<p>Signed in as <b>' + esc(j.user.name) + '</b> · <button class="ghost" id="out" style="height:32px;line-height:32px">Sign out</button></p>' + (list || '<p>No public tracks found on your SoundCloud account.</p>');
+      box.innerHTML = '<p>Signed in as <b>' + esc(j.user.name) + '</b> · <button class="ghost" id="out" style="height:32px;line-height:32px">Sign out</button></p>' + (list || '<p>No public tracks found on your SoundCloud account.</p>') + '<p style="margin-top:32px;font-size:13px"><a href="/privacy.html">Privacy</a> · <button class="ghost" id="wipe" style="height:32px;line-height:32px">Delete my data</button></p>';
       document.getElementById('out').onclick = function () { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { location.reload(); }); };
+      document.getElementById('wipe').onclick = function () {
+        if (!confirm('Delete everything Mix Journal holds about you? This removes your journals (scores) and any reviewer notes you wrote, and signs you out. Your SoundCloud tracks and comments are not touched. This cannot be undone.')) return;
+        jf('/api/me/data', { method: 'DELETE' }).then(function (r) { box.innerHTML = '<p>Done. Removed ' + r.entries + ' journal(s) and ' + r.notes + ' note(s). You are signed out. To also disconnect Mix Journal from SoundCloud, remove it under Settings, then Connections, on SoundCloud.</p>'; }).catch(function (err) { alert(err.message); });
+      };
       box.addEventListener('click', function (e) {
         var b = e.target.closest('.open'); if (!b) return; b.disabled = true; b.textContent = 'Opening…';
         jf('/api/mixes/' + encodeURIComponent(b.dataset.id) + '/open', { method: 'POST' }).then(function (r) { location.href = r.path; }).catch(function (err) { b.disabled = false; b.textContent = 'Open'; alert(err.message); });

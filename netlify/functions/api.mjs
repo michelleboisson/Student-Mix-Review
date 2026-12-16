@@ -215,6 +215,31 @@ async function handle(req, context, requestId) {
     }
 
 
+    // ---- delete everything this site holds about the signed-in person
+    if (parts[0] === 'me' && parts[1] === 'data' && method === 'DELETE') {
+      limit('write', ip);
+      if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
+      const me = getSession(req);
+      if (!me) throw httpError(401, 'Please sign in with SoundCloud first.');
+      const uid = String(me.uid), map = await getKV('mixmap');
+      let entries = 0, notes = 0;
+      for (const k of await map.keys(uid + '_')) {
+        const e = await map.get(k);
+        if (e && e.id) { await pages.del(e.id); entries++; }
+        await map.del(k);
+      }
+      for (const id of await pages.keys('')) {
+        const rec = await pages.get(id);
+        if (!rec) continue;
+        if (rec.ownerId === uid) { await pages.del(id); entries++; }
+        else if (rec.notes && rec.notes[uid]) { const rest = { ...rec.notes }; delete rest[uid]; await pages.set(id, { ...rec, notes: rest }); notes++; }
+      }
+      log('info', 'user data deleted', { requestId, entries, notes });
+      const res = json(200, { ok: true, entries, notes });
+      res.headers.append('set-cookie', cookieHeader(SESSION_COOKIE, '', 0, (process.env.PUBLIC_ORIGIN || url.origin).startsWith('https:')));
+      return res;
+    }
+
     if (parts[0] === 'config' && method === 'GET') {
       return json(200, { codeRequired: !!process.env.INVITE_CODE });
     }
