@@ -53,6 +53,11 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   <div style="max-width:1440px;margin:0 auto;padding:24px 32px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
     <main style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">
 
+      <section id="tryBanner" hidden style="background:var(--orange14);border:1px solid var(--accent);border-radius:16px;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+        <div style="flex:1 1 360px;min-width:0;font-size:14px;line-height:1.55;color:var(--bodytxt)"><b style="color:var(--text)">Preview.</b> This is <span id="tryWho"></span>'s mix laid out as a journal, read live from SoundCloud. Nothing is saved and nothing can be posted from this preview. Is it your mix? Sign in to score each song and send a reviewer link.</div>
+        <a href="/api/auth/login?next=/mixes.html" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:var(--accent);color:var(--onaccent);font-weight:600;font-size:14px;text-decoration:none">Sign in with SoundCloud</a>
+      </section>
+
       <section style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:16px">
         <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
           <button id="play" aria-label="Play" style="width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--onaccent);border:0;display:flex;align-items:center;justify-content:center;flex:none">
@@ -130,6 +135,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
           <div style="border-top:1px solid var(--line);padding-top:14px"></div>
           <div style="font-size:14px;font-weight:600">Notes from reviewers <span style="font-weight:400;color:var(--faint)">· only you can see these until you choose to show one</span></div>
           <div id="nList" style="display:flex;flex-direction:column;gap:12px"></div>
+          <label style="font-size:14px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ftOn" style="margin-top:4px"> <span><b style="font-weight:600">Show this journal on the home page as an example.</b> <span style="color:var(--faint)">Visitors see what this page shows anyone: the tracklist, your scores, the SoundCloud comments and any reviewer note you chose to show.</span></span></label>
           <div style="font-size:14px;font-weight:600">Reviewer link <span style="font-weight:400;color:var(--faint)">· paste this into the homework form. Anyone with it can comment and write a note.</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rvLink" readonly style="flex:1 1 260px;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" id="rvCopy" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Copy</button><button type="button" id="rvNew" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Make a new link</button></div>
           <div id="rvMsg" style="font-size:13px;color:var(--muted)"></div>
@@ -175,11 +181,17 @@ const fmt = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 36
 const parseTs = (str) => { const a = str.split(':').map(Number); return a.length === 3 ? a[0] * 3600 + a[1] * 60 + a[2] : a[0] * 60 + a[1]; };
 const safeHref = (u) => (/^https:\/\/(www\.)?soundcloud\.com\//.test(u) ? u : 'https://soundcloud.com');
 
-const pageId = location.pathname.split('/').filter(Boolean).pop();
-fetch('/api/pages/' + encodeURIComponent(pageId))
+// /try?url=... shows any public mix in the journal layout without signing in. Nothing is saved for it.
+const PREVIEW = location.pathname === '/try';
+const tryUrl = PREVIEW ? (new URLSearchParams(location.search).get('url') || '') : '';
+const pageId = PREVIEW ? '' : location.pathname.split('/').filter(Boolean).pop();
+fetch(PREVIEW ? '/api/preview?url=' + encodeURIComponent(tryUrl) : '/api/pages/' + encodeURIComponent(pageId))
   .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || 'Could not load this entry.'); return j; }))
   .then(boot)
-  .catch((e) => { $('msg').textContent = e.message || 'Could not load this entry.'; });
+  .catch((e) => {
+    $('msg').textContent = e.message || 'Could not load this entry.';
+    if (PREVIEW) { const a = document.createElement('a'); a.href = '/#try'; a.textContent = 'Try another link'; a.style.marginLeft = '8px'; $('msg').appendChild(a); }
+  });
 
 function boot(D) {
   const SC = D.sc, REC = D.record;
@@ -190,6 +202,10 @@ function boot(D) {
   const rgb = (n) => CHK[n] || '120,125,140';
 
   document.title = SC.title + ' · Mix Journal';
+  if (PREVIEW) {
+    $('tryBanner').hidden = false; $('tryWho').textContent = OWNER;
+    $('newPage').textContent = 'Try another mix'; $('newPage').href = '/#try';
+  }
   $('title').textContent = SC.title;
   $('sub').textContent = OWNER + ' · ' + fmt(TOTAL);
   $('ownerAv').textContent = ownerInitial; $('ownerName').textContent = OWNER; $('legendOwner').textContent = OWNER;
@@ -361,7 +377,7 @@ function boot(D) {
   })();
 
   // ----- review panel: comments and the private note (shown only with a reviewer link, or to the owner)
-  (function () {
+  if (!PREVIEW) (function () {
     const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
     const lsSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
     const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -458,6 +474,12 @@ function boot(D) {
         $('nList').innerHTML = notes.length ? notes.map((n) => '<div style="border:1px solid var(--line2);border-radius:12px;padding:12px 14px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">' + esc(n.name) + '</b><label style="font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" data-share="' + esc(n.key) + '"' + (n.shared ? ' checked' : '') + '> Show on the public page</label></div><div style="margin-top:8px;font-size:14px;line-height:1.55;color:var(--bodytxt);white-space:pre-wrap;max-width:70ch">' + esc(n.text) + '</div></div>').join('') : '<div style="font-size:14px;color:var(--muted)">No notes yet.</div>';
       };
       draw(role.notes || []);
+      $('ftOn').checked = !!role.featured;
+      $('ftOn').onchange = async () => {
+        const on = $('ftOn').checked;
+        try { await call('PUT', '/featured', { featured: on }); $('rvMsg').textContent = on ? 'This journal now shows on the home page as an example.' : 'This journal is no longer on the home page.'; }
+        catch (err) { $('ftOn').checked = !on; $('rvMsg').textContent = err.message; }
+      };
       $('nList').addEventListener('change', async (e) => {
         const k = e.target.dataset && e.target.dataset.share; if (!k) return;
         try { await call('PUT', '/notes/' + encodeURIComponent(k) + '/share', { shared: e.target.checked }); $('rvMsg').textContent = e.target.checked ? 'That note is now on the public page.' : 'That note is private again.'; }
@@ -477,7 +499,7 @@ function boot(D) {
   // ----- share button; the reviewer-link part of the address is kept in this browser and removed from the address bar
   (function () {
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-    const viewUrl = location.origin + '/p/' + pageId;
+    const viewUrl = PREVIEW ? location.href : location.origin + '/p/' + pageId;
     $('shareBtn').onclick = async () => {
       const b = $('shareBtn');
       try { await navigator.clipboard.writeText(viewUrl); } catch (e) { /* the browser refused; nothing to fall back to */ }

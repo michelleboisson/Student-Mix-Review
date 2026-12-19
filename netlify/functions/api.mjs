@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { getKV } from './lib/store.mjs';
-import { loadLive, httpError } from './lib/soundcloud.mjs';
+import { loadLive, loadSummary, httpError } from './lib/soundcloud.mjs';
 import { sha, safeEqual, clientIp } from './lib/security.mjs';
 import { rateLimit } from './lib/ratelimit.mjs';
 import { missingEnv, envStatus } from './lib/config.mjs';
@@ -31,6 +31,13 @@ function sealRenewed(res, session, renewed, url) {
     res.headers.append('set-cookie', cookieHeader(SESSION_COOKIE, seal(session, left), left, (process.env.PUBLIC_ORIGIN || url.origin).startsWith('https:')));
   }
   return res;
+}
+// Example journals for the home page: only entries whose owner switched this on.
+async function setFeatured(id, on) {
+  const kv = await getKV('featured');
+  const list = ((await kv.get('list')) || []).filter((x) => x !== id);
+  if (on) list.unshift(id);
+  await kv.set('list', list.slice(0, 50));
 }
 const cleanText = (v, n) => String(v == null ? '' : v).split('\0').join('').slice(0, n);
 
@@ -149,6 +156,26 @@ async function handle(req, context, requestId) {
 
     const pages = await getKV('pages');
 
+    // ---- try it without signing in: any public mix, read live and laid out as a journal. Nothing is saved.
+    if (parts[0] === 'preview' && parts.length === 1 && method === 'GET') {
+      limit('sc', ip);
+      const live = await loadLive(url.searchParams.get('url') || '');
+      return json(200, { record: { note: '', scores: [], notes: [] }, sc: live, preview: true });
+    }
+
+    // ---- example journals on the home page (the owner chose to show each one)
+    if (parts[0] === 'featured' && parts.length === 1 && method === 'GET') {
+      limit('view', ip);
+      const ids = ((await (await getKV('featured')).get('list')) || []).slice(0, 20);
+      const recs = [];
+      for (const fid of ids) { const rec = await pages.get(fid); if (rec && rec.featured) recs.push(rec); if (recs.length >= 6) break; }
+      const cards = await Promise.all(recs.map(async (rec) => {
+        try { return { path: '/p/' + rec.id, scored: (rec.scores || []).filter(Boolean).length, ...(await loadSummary(rec.scUrl)) }; }
+        catch (e) { log('warn', 'example journal not available', { requestId, status: e.status }); return null; }
+      }));
+      return json(200, { journals: cards.filter(Boolean) });
+    }
+
     // ---- the signed-in person's own mixes: list them, and open (or create) the entry for one
     if (parts[0] === 'mixes') {
       limit('write', ip);
@@ -190,13 +217,13 @@ async function handle(req, context, requestId) {
       let entries = 0, notes = 0;
       for (const k of await map.keys(uid + '_')) {
         const e = await map.get(k);
-        if (e && e.id) { await pages.del(e.id); entries++; }
+        if (e && e.id) { await pages.del(e.id); await setFeatured(e.id, false); entries++; }
         await map.del(k);
       }
       for (const id of await pages.keys('')) {
         const rec = await pages.get(id);
         if (!rec) continue;
-        if (rec.ownerId === uid) { await pages.del(id); entries++; }
+        if (rec.ownerId === uid) { await pages.del(id); await setFeatured(id, false); entries++; }
         else if (rec.notes && rec.notes[uid]) { const rest = { ...rec.notes }; delete rest[uid]; await pages.set(id, { ...rec, notes: rest }); notes++; }
       }
       log('info', 'user data deleted', { requestId, entries, notes });
@@ -232,6 +259,7 @@ async function handle(req, context, requestId) {
       if (parts[2] === 'role' && parts.length === 3 && method === 'GET') {
         const mine = session && isReviewer && rec.notes ? rec.notes[String(session.uid)] : null;
         const out = { user: session ? { id: session.uid, name: session.name, handle: session.handle || '', avatar: session.avatar } : null, role: isOwner ? 'owner' : (isReviewer ? 'reviewer' : null), myNote: mine ? mine.text : '' };
+        if (isOwner) out.featured = !!rec.featured;
         if (isOwner) out.notes = Object.entries(rec.notes || {}).map(([key, n]) => ({ key, name: n.name, text: n.text, shared: !!n.shared }));
         return json(200, out);
       }
@@ -277,6 +305,15 @@ async function handle(req, context, requestId) {
         await pages.set(id, { ...rec, notes: { ...rec.notes, [key]: { ...rec.notes[key], shared: !!body.shared } } });
         return json(200, { ok: true });
       }
+      if (parts[2] === 'featured' && parts.length === 3 && method === 'PUT') {
+        limit('write', ip);
+        if (!isOwner) throw httpError(403, 'Only the owner of this entry can do that.');
+        if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
+        const body = await readBody(req);
+        await pages.set(id, { ...rec, featured: !!body.featured });
+        await setFeatured(id, !!body.featured);
+        return json(200, { ok: true, featured: !!body.featured });
+      }
       if (parts[2] === 'reviewer-link' && parts.length === 3 && method === 'POST') {
         limit('write', ip);
         if (!isOwner) throw httpError(403, 'Only the owner of this entry can do that.');
@@ -303,6 +340,7 @@ async function handle(req, context, requestId) {
         if (!isOwner) throw httpError(403, 'Only the owner of this entry can do that.');
         if (!sameOrigin(req)) throw httpError(403, 'Not allowed.');
         await pages.del(id);
+        await setFeatured(id, false);
         return json(200, { ok: true });
       }
     }

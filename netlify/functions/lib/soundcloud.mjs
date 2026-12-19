@@ -150,3 +150,27 @@ export async function loadLive(rawUrl) {
     bars: bars || null,
   };
 }
+
+// A short card for the home page's example journals: one resolve call, no comments or waveform. Nothing is stored.
+export async function loadSummary(rawUrl) {
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
+  const url = cleanUrl(rawUrl);
+  if (!url) throw httpError(400, 'Please paste a SoundCloud track link (soundcloud.com/...).');
+  let t;
+  if (useMock()) t = JSON.parse(await fs.readFile(path.join(process.cwd(), 'fixtures', 'mock.json'), 'utf8')).track;
+  else {
+    t = await scGet('/resolve?url=' + encodeURIComponent(url), deadline);
+    if (!t || t.kind !== 'track') throw httpError(400, 'That link is not a single track.');
+  }
+  let artwork = null;
+  try { const a = new URL(String(t.artwork_url || '')); if (a.protocol === 'https:' && isSndcdnHost(a.hostname)) artwork = a.toString(); } catch { /* no artwork */ }
+  return {
+    title: String(t.title || 'Untitled mix').slice(0, 200),
+    uploader: String((t.user && t.user.username) || 'Uploader').slice(0, 100),
+    permalink: t.permalink_url || url,
+    duration: Math.round((Number(t.duration) || 0) / 1000),
+    songs: parseTracklist(t.description || '').length,
+    comments: Number(t.comment_count) || 0,
+    artwork,
+  };
+}

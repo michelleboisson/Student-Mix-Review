@@ -38,6 +38,10 @@ Built and committed on branch `auth`:
 - Reviewer mode: timestamped comments and @handle replies posted to SoundCloud, private overall note with owner share switch.
 - Privacy page, delete my data, "My Journals" button, test page removed.
 
+## Status (Dec 19)
+- Home page lets visitors in without an account: "Try it with any mix" opens /try?url=... (any public SoundCloud track in the journal layout, read live, nothing saved, nothing can be posted), and "See some journals" lists entries whose owners ticked "Show this journal on the home page" on their own page (max 6, cards read live, owner-only switch, removed on delete).
+- To do (Michelle): tick the switch on one or two of her own journals so the home page has examples.
+
 ## Left to do
 - Port the scrapbook design into view.html, then the start page, then a dark theme. Open question: should a sticky click move the playhead? (Default if not decided: no, pins on the waveform do.) Add the Return-of-#n marker arrow.
 - Official SoundCloud logo and "Connect with SoundCloud" button, used unmodified (Terms). Download from SoundCloud's brand assets; needs Michelle or a file in the project.

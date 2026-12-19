@@ -9,6 +9,11 @@
   node_bundler = "esbuild"
 
 [[redirects]]
+  from = "/try"
+  to = "/view.html"
+  status = 200
+
+[[redirects]]
   from = "/p/*"
   to = "/view.html"
   status = 200

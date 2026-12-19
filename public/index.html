@@ -13,6 +13,19 @@ p{color:#4A443D;margin:0 0 16px}
 ol{color:#4A443D;padding-left:22px;margin:0 0 28px}
 li{margin:0 0 6px}
 .btn{display:inline-block;font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:0 20px;height:46px;line-height:46px;background:#D9692A;color:#fff;text-decoration:none}
+h2{font:700 22px/1.2 'Space Grotesk',Inter,sans-serif;margin:48px 0 8px}
+form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+input[type=url]{flex:1 1 280px;min-width:0;height:46px;border:1px solid #CFC7BA;border-radius:10px;padding:0 14px;font:inherit;font-size:15px;background:#fff;color:#1E1B18}
+input[type=url]:focus-visible,.btn:focus-visible,.card a:focus-visible{outline:2px solid #4361D8;outline-offset:2px}
+.ghostbtn{background:#1E1B18}
+.cards{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.card{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #E6E0D6;border-radius:14px;padding:12px 16px}
+.card img,.card .ph{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#EAE4DA;flex:none}
+.card .t{flex:1;min-width:0}
+.card .t a.open{display:block;font-weight:600;color:#1E1B18;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .t a.open:hover{text-decoration:underline}
+.card .meta{font-size:13px;color:#8A8379}
+.card .meta a{color:#3350C0}
 small{display:block;margin-top:32px;color:#8A8379;font-size:13px;line-height:1.6}
 small a{color:#3350C0}
 .err{color:#9A2A1F}
@@ -28,6 +41,22 @@ small a{color:#3350C0}
 <li>Score the songs and copy your reviewer link into the homework form.</li>
 </ol>
 <div id="go"><a class="btn" href="/api/auth/login?next=/mixes.html">Sign in with SoundCloud</a></div>
+
+<section id="examples" hidden>
+<h2>See some journals</h2>
+<p>Mixes from students who chose to share their journal. Open one to see the tracklist, scores and timestamped comments together.</p>
+<div class="cards" id="cards"></div>
+</section>
+
+<section id="try">
+<h2>Try it with any mix</h2>
+<p>No account needed. Paste a link to any public mix on SoundCloud and see it laid out as a journal. Nothing is saved.</p>
+<form id="tryForm">
+<input type="url" id="tryUrl" name="url" required placeholder="https://soundcloud.com/artist/mix-name" aria-label="Link to a public SoundCloud mix">
+<button class="btn ghostbtn" type="submit">Open as a journal</button>
+</form>
+<p id="tryErr" class="err" role="status" hidden></p>
+</section>
 <small>Mix Journal reads your public tracks and comments live from SoundCloud and posts nothing unless you press a button. It is not made by or endorsed by SoundCloud. <a href="/privacy.html">Privacy</a></small>
 </main>
 <script>
@@ -39,6 +68,38 @@ small a{color:#3350C0}
     p.textContent = flag === 'cancelled' ? 'Sign-in was cancelled.' : 'Sign-in did not work. Please try again.';
     go.parentNode.insertBefore(p, go);
   }
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var safeSc = function (u) { return /^https:\/\/(www\.)?soundcloud\.com\//.test(u) ? u : 'https://soundcloud.com'; };
+  var safeImg = function (u) { return /^https:\/\/([a-z0-9-]+\.)*sndcdn\.com\//.test(u || '') ? u : ''; };
+
+  // paste any public mix: opens the preview page, which reads it live and saves nothing
+  document.getElementById('tryForm').onsubmit = function (e) {
+    e.preventDefault();
+    var v = document.getElementById('tryUrl').value.trim(), err = document.getElementById('tryErr');
+    var ok = false;
+    try { var u = new URL(v); ok = u.protocol === 'https:' && /^(www\.|m\.|on\.)?soundcloud\.com$/i.test(u.hostname) && u.pathname.length > 1; } catch (x) { ok = false; }
+    if (!ok) { err.hidden = false; err.textContent = 'Please paste a link to a single track on SoundCloud, like https://soundcloud.com/artist/mix-name.'; return; }
+    err.hidden = true;
+    location.href = '/try?url=' + encodeURIComponent(v);
+  };
+
+  // example journals, chosen by their owners
+  fetch('/api/featured').then(function (r) { return r.ok ? r.json() : { journals: [] }; }).then(function (j) {
+    var list = (j.journals || []);
+    if (!list.length) return;
+    document.getElementById('cards').innerHTML = list.map(function (c) {
+      var img = safeImg(c.artwork);
+      var bits = [Math.round((c.duration || 0) / 60) + ' min'];
+      if (c.songs) bits.push(c.songs + ' songs');
+      if (c.comments) bits.push(c.comments + ' comments');
+      return '<div class="card">' + (img ? '<img alt="" src="' + esc(img) + '">' : '<span class="ph"></span>') +
+        '<div class="t"><a class="open" href="' + esc(c.path) + '">' + esc(c.title) + '</a>' +
+        '<div class="meta">by ' + esc(c.uploader) + ' · ' + esc(bits.join(' · ')) + ' · <a href="' + esc(safeSc(c.permalink)) + '" target="_blank" rel="noopener">on SoundCloud</a></div></div>' +
+        '<a class="btn" style="height:38px;line-height:38px;font-size:14px" href="' + esc(c.path) + '">Open</a></div>';
+    }).join('');
+    document.getElementById('examples').hidden = false;
+  }).catch(function () { /* no examples to show */ });
+
   fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
     if (j.user) go.innerHTML = '<a class="btn" href="/mixes.html">My journals</a>';
   }).catch(function () { /* stay on the sign-in button */ });

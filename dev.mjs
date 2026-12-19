@@ -15,7 +15,7 @@ http.createServer(async (req, res) => {
       const r = await handler(new Request(u, { method: req.method, headers: req.headers, body }));
       res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); return;
     }
-    let p = u.pathname.startsWith('/p/') ? '/view.html' : (u.pathname === '/' ? '/index.html' : u.pathname);
+    let p = (u.pathname.startsWith('/p/') || u.pathname === '/try') ? '/view.html' : (u.pathname === '/' ? '/index.html' : u.pathname);
     const file = path.join(process.cwd(), 'public', path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
     const data = await fs.readFile(file);
     res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }); res.end(data);
