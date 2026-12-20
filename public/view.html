@@ -115,6 +115,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
       <section id="panel" hidden style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:18px">
         <div id="pHead" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600">Review this mix</div>
+        <div id="pListen" hidden style="font-size:14px;color:var(--muted)">Reviewing? <a href="#">Open the listening view</a>: just the audio, where you are in the mix, and a box that keeps the moment you started writing.</div>
         <div id="pSign" hidden>
           <p style="margin:0 0 12px;color:var(--bodytxt);font-size:14px;line-height:1.55">Sign in with SoundCloud to leave comments under your own name. They appear on the track on SoundCloud too. Nothing is posted until you press the button.</p>
           <a id="pSignLink" href="#" style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600;text-decoration:none">Sign in with SoundCloud</a>
@@ -136,7 +137,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
           <div style="font-size:14px;font-weight:600">Notes from reviewers <span style="font-weight:400;color:var(--faint)">· only you can see these until you choose to show one</span></div>
           <div id="nList" style="display:flex;flex-direction:column;gap:12px"></div>
           <label style="font-size:14px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ftOn" style="margin-top:4px"> <span><b style="font-weight:600">Show this journal on the home page as an example.</b> <span style="color:var(--faint)">Visitors see what this page shows anyone: the tracklist, your scores, the SoundCloud comments and any reviewer note you chose to show.</span></span></label>
-          <div style="font-size:14px;font-weight:600">Reviewer link <span style="font-weight:400;color:var(--faint)">· paste this into the homework form. Anyone with it can comment and write a note.</span></div>
+          <div style="font-size:14px;font-weight:600">Reviewer link <span style="font-weight:400;color:var(--faint)">· paste this into the homework form. It opens a focused listening view. Anyone with it can comment and write a note.</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rvLink" readonly style="flex:1 1 260px;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" id="rvCopy" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Copy</button><button type="button" id="rvNew" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Make a new link</button></div>
           <div id="rvMsg" style="font-size:13px;color:var(--muted)"></div>
         </div>
@@ -402,7 +403,7 @@ function boot(D) {
         $('pForm').hidden = false; $('pWho').textContent = me.name;
         $('cText').value = lsGet(cKey);
         CAN = true; update();
-        if (role.role === 'reviewer') { $('pNote').hidden = false; $('nText').value = lsGet(nKey) || role.myNote || ''; }
+        if (role.role === 'reviewer') { $('pListen').hidden = false; $('pListen').querySelector('a').href = '/r/' + pageId; $('pNote').hidden = false; $('nText').value = lsGet(nKey) || role.myNote || ''; }
       }
       if (role.role === 'owner') { ownerBlock(role); SCORE_EDIT = true; renderRows(); update(); }
     }).catch(() => {});
@@ -485,7 +486,7 @@ function boot(D) {
         try { await call('PUT', '/notes/' + encodeURIComponent(k) + '/share', { shared: e.target.checked }); $('rvMsg').textContent = e.target.checked ? 'That note is now on the public page.' : 'That note is private again.'; }
         catch (err) { e.target.checked = !e.target.checked; $('rvMsg').textContent = err.message; }
       });
-      const showLink = () => { const rv = lsGet('mr:rv:' + pageId); $('rvLink').value = rv ? location.origin + '/p/' + pageId + '#review=' + rv : ''; $('rvLink').placeholder = rv ? '' : 'Press “Make a new link” to get one'; };
+      const showLink = () => { const rv = lsGet('mr:rv:' + pageId); $('rvLink').value = rv ? location.origin + '/r/' + pageId + '#review=' + rv : ''; $('rvLink').placeholder = rv ? '' : 'Press “Make a new link” to get one'; };
       showLink();
       $('rvCopy').onclick = async () => { const v = $('rvLink').value; if (!v) return; try { await navigator.clipboard.writeText(v); $('rvMsg').textContent = 'Copied.'; } catch (e) { $('rvLink').select(); } };
       $('rvNew').onclick = async () => {

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Listening · Mix Journal</title>
+<script>try{var t=localStorage.getItem("mr-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{--bg:#0D0E11;--card:#15171C;--line:#23262E;--raised:#1D2027;--btn:#262A33;--line3:#3A3F4B;--text:#ECEDEF;--muted:#A3A9B5;--faint:#7E8591;--bar:#3A3F4B;--accent:#E8864A;--onaccent:#1A1109;--blue:#8FA9FF;--bluetext:#B7C7FF;--blue14:rgba(143,169,255,.14);--wline:rgba(255,255,255,.14);color-scheme:dark}
+:root[data-theme=light]{--bg:#F6F3EE;--card:#FFFFFF;--line:#E6E0D6;--raised:#F1ECE4;--btn:#EAE4DA;--line3:#CFC7BA;--text:#1E1B18;--muted:#6B645C;--faint:#8A8379;--bar:#D8D1C6;--accent:#D9692A;--onaccent:#FFFFFF;--blue:#4361D8;--bluetext:#3350C0;--blue14:rgba(67,97,216,.10);--wline:rgba(60,40,20,.12);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+.head{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 24px 40px}
+.quiet{border:0;background:none;color:var(--muted);padding:0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.quiet:hover{color:var(--text)}
+.key{height:40px;min-width:40px;padding:0 12px;border-radius:10px;background:var(--raised);border:0;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.key:hover{background:var(--btn);color:var(--text)}
+.primary{height:42px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600}
+.second{height:42px;padding:0 16px;border-radius:10px;background:var(--btn);border:0;font-size:14px}
+.primary:disabled,.second:disabled{opacity:.5;cursor:default}
+textarea{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line3);border-radius:12px;padding:12px 14px;font:16px/1.55 Inter,system-ui,sans-serif;resize:vertical}
+textarea::placeholder{color:var(--faint)}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.seek{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;opacity:0;cursor:pointer}
+.wave:focus-within{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
+.eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--faint)}
+.fade{transition:opacity .4s}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="msg" style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:24px;text-align:center">Loading the mix…</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)">
+      <span class="head" style="font-weight:700;font-size:15px">Mix Journal</span>
+      <span style="color:var(--faint);font-size:13px">Listening</span>
+      <span style="flex:1"></span>
+      <a id="fullLink" class="quiet" href="#">Open the full journal</a>
+    </header>
+
+    <div style="margin-top:18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+      <h1 id="title" class="head" style="margin:0;font-size:18px;font-weight:600;line-height:1.3"></h1>
+      <span id="by" style="color:var(--muted);font-size:14px"></span>
+    </div>
+
+    <!-- where we are in the mix -->
+    <section aria-live="off" style="margin-top:28px;display:flex;gap:20px 32px;align-items:flex-end;flex-wrap:wrap">
+      <div style="flex:none">
+        <div class="mono" style="font-size:56px;line-height:1;font-weight:600;letter-spacing:-.02em"><span id="clock">00:00</span></div>
+        <div class="mono" style="margin-top:6px;font-size:13px;color:var(--faint)"><span id="total"></span></div>
+      </div>
+      <div style="flex:1 1 260px;min-width:0">
+        <div class="mono" id="songPos" style="font-size:13px;color:var(--muted)"></div>
+        <div id="songTitle" class="head" style="margin-top:2px;font-size:24px;line-height:1.2;font-weight:700;overflow-wrap:anywhere"></div>
+        <div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="songArtist" style="color:var(--muted);font-size:15px"></span><span id="songTags" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+      </div>
+    </section>
+
+    <div id="marker" class="mono fade" style="margin-top:16px;min-height:22px;font-size:13px;color:var(--muted)"></div>
+
+    <!-- waveform: song blocks above, comment ticks below -->
+    <section style="margin-top:10px">
+      <div id="lane" style="position:relative;height:8px"></div>
+      <div class="wave" style="position:relative;height:64px;margin-top:6px">
+        <div id="bars" style="position:absolute;inset:0;display:flex;align-items:center;gap:1px"></div>
+        <div id="head" aria-hidden="true" style="position:absolute;left:0;top:-14px;bottom:-4px;width:2px;background:var(--text);pointer-events:none"></div>
+        <input id="seek" class="seek" type="range" min="0" step="1" value="0" aria-label="Position in the mix">
+      </div>
+      <div id="ticks" aria-hidden="true" style="position:relative;height:12px;margin-top:4px"></div>
+    </section>
+
+    <!-- transport -->
+    <section style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button id="play" type="button" aria-label="Play" style="width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--onaccent);border:0;display:flex;align-items:center;justify-content:center">
+        <svg id="iPlay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iPause" hidden width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button id="back10" type="button" class="key mono" aria-label="Back 10 seconds">−10s</button>
+      <button id="fwd10" type="button" class="key mono" aria-label="Forward 10 seconds">+10s</button>
+      <button id="prevSong" type="button" class="key" aria-label="Start of this song, or the song before">Song start</button>
+      <button id="nextSong" type="button" class="key" aria-label="Next song">Next song</button>
+      <span style="flex:1"></span>
+      <span class="mono" style="font-size:12px;color:var(--faint)">Space play · ← → 10s · N write</span>
+    </section>
+
+    <!-- sign in, or not a reviewer -->
+    <section id="gate" hidden style="margin-top:32px;border-top:1px solid var(--line);padding-top:24px;color:var(--muted);font-size:15px;line-height:1.6"></section>
+
+    <!-- writing -->
+    <section id="write" hidden style="margin-top:32px;border-top:1px solid var(--line);padding-top:22px">
+      <div id="nearby" class="fade" style="min-height:0"></div>
+      <div id="replying" hidden style="margin-bottom:8px;font-size:13px;color:var(--bluetext);background:var(--blue14);border-radius:8px;padding:6px 10px"></div>
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <label for="cText" style="font-size:14px;font-weight:600">At <span id="cAt" class="mono" style="color:var(--accent)">00:00</span></label>
+        <span id="cDuring" style="font-size:13px;color:var(--muted)"></span>
+        <button id="cNow" type="button" class="quiet" hidden>use the time now</button>
+        <span style="flex:1"></span>
+        <label style="font-size:12px;color:var(--faint);display:flex;gap:6px;align-items:center"><input id="pauseType" type="checkbox"> Pause while I write</label>
+      </div>
+      <textarea id="cText" rows="3" maxlength="1000" placeholder="What do you hear right now?"></textarea>
+      <div id="hint" class="fade" style="margin-top:6px;font-size:13px;color:var(--faint);min-height:20px"></div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button id="cPost" type="button" class="primary">Post to SoundCloud</button>
+        <button id="cKeep" type="button" class="second" hidden>Add to my private note</button>
+        <span id="cMsg" role="status" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+      <div id="whoLine" style="margin-top:10px;font-size:12px;color:var(--faint)"></div>
+
+      <div id="logWrap" hidden style="margin-top:28px">
+        <div class="eyebrow">This session</div>
+        <ol id="log" style="list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px"></ol>
+      </div>
+
+      <details id="noteBox" hidden style="margin-top:28px;border-top:1px solid var(--line);padding-top:18px">
+        <summary style="cursor:pointer;font-size:14px;font-weight:600">Overall note <span id="noteFor" style="font-weight:400;color:var(--faint)"></span></summary>
+        <p style="margin:10px 0;font-size:13px;color:var(--faint);line-height:1.55">Write this once you have heard the whole mix. A few headings help the student: what worked, technical targets, style targets and the PhDJ score. Use **bold** for headings.</p>
+        <textarea id="nText" rows="10" maxlength="12000" placeholder="**What worked**&#10;&#10;**Technical targets**&#10;&#10;**Style targets**&#10;&#10;**Overall**"></textarea>
+        <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button id="nSave" type="button" class="primary">Save note</button>
+          <span id="nMsg" role="status" style="font-size:13px;color:var(--muted)"></span>
+        </div>
+      </details>
+    </section>
+
+    <footer style="margin-top:40px;border-top:1px solid var(--line);padding-top:16px">
+      <iframe id="scframe" width="100%" height="120" scrolling="no" frameborder="no" allow="autoplay" style="border:0;border-radius:10px"></iframe>
+      <div style="margin-top:6px;font-size:12px;color:var(--faint);line-height:1.6"><span id="credit"></span> · <a href="/privacy.html" style="color:var(--faint)">Privacy</a></div>
+    </footer>
+  </div>
+</div>
+
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60, p = (n) => String(n).padStart(2, '0'); return h > 0 ? h + ':' + p(m) + ':' + p(x) : p(m) + ':' + p(x); };
+const safeHref = (u) => (/^https:\/\/(www\.)?soundcloud\.com\//.test(u) ? u : 'https://soundcloud.com');
+const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
+
+const pageId = location.pathname.split('/').filter(Boolean).pop();
+// the reviewer link's secret lives after the #; keep it in this browser (same place the full journal page looks) and take it out of the address bar
+(function () {
+  const rv = new URLSearchParams(location.hash.replace(/^#/, '')).get('review') || '';
+  if (rv) lsSet('mr:rv:' + pageId, rv);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+})();
+const headers = () => { const h = { 'content-type': 'application/json' }, rv = lsGet('mr:rv:' + pageId); if (rv) h['x-reviewer-token'] = rv; return h; };
+const call = async (method, path, body) => {
+  const r = await fetch('/api/pages/' + encodeURIComponent(pageId) + path, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error(j.error || 'Something went wrong. Please try again.'); e.status = r.status; throw e; }
+  return j;
+};
+
+Promise.all([call('GET', ''), call('GET', '/role').catch(() => ({ role: null, user: null }))])
+  .then(([D, role]) => boot(D, role))
+  .catch((e) => { $('msg').textContent = e.message || 'Could not load this mix.'; });
+
+function boot(D, ROLE) {
+  const SC = D.sc, REC = D.record;
+  const TOTAL = Math.max(60, SC.duration || 60);
+  const BARS = (SC.bars && SC.bars.length === 170) ? SC.bars : Array.from({ length: 170 }, (_, i) => 40 + Math.round(18 * Math.sin(i / 7)));
+  const OWNER = SC.owner.name;
+  const CHK = { 1: '232,80,80', 2: '240,140,50', 3: '235,200,60', 4: '80,190,110', 5: '70,170,230', 6: '110,100,230', 7: '180,100,220' };
+  const CHN = { 1: 'Root', 2: 'Sacral', 3: 'Solar', 4: 'Heart', 5: 'Throat', 6: 'Third eye', 7: 'Crown' };
+  const rgb = (n) => CHK[n] || '120,125,140';
+  const fullPath = '/p/' + pageId;
+
+  document.title = 'Listening: ' + SC.title + ' · Mix Journal';
+  $('title').textContent = SC.title;
+  $('by').textContent = 'by ' + OWNER;
+  $('fullLink').href = fullPath;
+  $('total').textContent = 'of ' + fmt(TOTAL);
+  $('credit').innerHTML = 'Uploaded by ' + esc(OWNER) + ' · audio plays from <a href="' + esc(safeHref(SC.permalink)) + '" target="_blank" rel="noopener" style="color:var(--faint)">' + esc(SC.title) + ' on SoundCloud</a>';
+
+  // songs, same reading of the SoundCloud tracklist as the full journal page
+  let songsIn = SC.songs.length ? SC.songs : [{ start: 0, title: SC.title, artist: OWNER, key: 'k0', descScore: 0 }];
+  if (songsIn[0].start > 0) songsIn = [{ start: 0, title: 'Intro', artist: '', key: 'intro', descScore: 0 }].concat(songsIn);
+  const shift = songsIn.length !== SC.songs.length && SC.songs.length > 0;
+  const sorted = songsIn.map((s, i) => ({ ...s, score: (REC.scores && REC.scores[i - (shift ? 1 : 0)]) || s.descScore || 0 })).sort((a, b) => a.start - b.start);
+  const seen = {};
+  const L = sorted.map((s, i) => { const first = seen[s.key] === undefined; if (first) seen[s.key] = i + 1; return { n: i + 1, start: s.start, end: i + 1 < sorted.length ? sorted[i + 1].start : TOTAL, title: s.title, artist: s.artist, score: s.score, ret: first ? 0 : seen[s.key] }; });
+  const songAt = (t) => { let r = L[0]; for (const s of L) { if (s.start <= t) r = s; } return r; };
+  const all = SC.comments.map((c) => ({ ...c, mine: false })).sort((a, b) => a.t - b.t);
+
+  // ----- static drawing
+  $('seek').max = TOTAL;
+  $('bars').innerHTML = BARS.map((h) => '<div style="flex:1 1 0;min-width:0;border-radius:1px;height:' + h + '%;background:var(--bar)"></div>').join('');
+  const barEls = $('bars').children;
+  $('lane').innerHTML = L.map((s) => '<div title="' + esc(s.n + '. ' + s.title) + '" style="position:absolute;top:0;bottom:0;left:' + (s.start / TOTAL * 100) + '%;width:calc(' + ((s.end - s.start) / TOTAL * 100) + '% - 2px);border-radius:3px;background:rgba(' + rgb(s.score) + ',.45)"></div>').join('');
+  const laneEls = Array.from($('lane').children);
+  const drawTicks = () => {
+    $('ticks').innerHTML = all.map((c) => '<span style="position:absolute;top:0;left:' + (c.t / TOTAL * 100) + '%;width:2px;height:' + (c.mine ? 12 : 8) + 'px;border-radius:1px;background:' + (c.mine ? 'var(--accent)' : 'var(--faint)') + '"></span>').join('');
+  };
+  drawTicks();
+
+  // ----- playback
+  let T = 0, playing = false, widget = null, pendingSeek = null, lastSeekAt = 0;
+  $('scframe').title = SC.title + ' on SoundCloud';
+  $('scframe').src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(SC.url) + '&color=%23e8864a&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+  function initSC() {
+    if (widget || !window.SC || !window.SC.Widget) return;
+    widget = window.SC.Widget($('scframe')); const E = window.SC.Widget.Events;
+    widget.bind(E.PLAY, () => { playing = true; if (pendingSeek !== null) { widget.seekTo(pendingSeek * 1000); pendingSeek = null; } update(); });
+    widget.bind(E.PAUSE, () => { playing = false; update(); });
+    widget.bind(E.FINISH, () => { playing = false; T = TOTAL; update(); });
+    widget.bind(E.PLAY_PROGRESS, (e) => { if (Date.now() - lastSeekAt < 900) return; const t = Math.min(TOTAL, Math.floor(e.currentPosition / 1000)); if (t !== T) { T = t; update(); } });
+  }
+  window.addEventListener('load', initSC); initSC();
+  const seek = (t) => { T = Math.max(0, Math.min(TOTAL, Math.round(t))); lastSeekAt = Date.now(); if (widget) { widget.seekTo(T * 1000); if (!playing) pendingSeek = T; } update(); };
+  const toggle = () => { if (!widget) initSC(); if (widget) widget.toggle(); };
+  const pause = () => { if (widget && playing) widget.pause(); };
+  $('play').onclick = toggle;
+  $('back10').onclick = () => seek(T - 10);
+  $('fwd10').onclick = () => seek(T + 10);
+  $('prevSong').onclick = () => { const c = songAt(T); seek(((T - c.start > 3) ? c : (L[c.n - 2] || c)).start); };
+  $('nextSong').onclick = () => { const c = songAt(T); seek((L[c.n] || c).start); };
+  $('seek').oninput = (e) => seek(Number(e.target.value));
+  document.addEventListener('click', (e) => { const el = e.target.closest('[data-seek]'); if (el) seek(Number(el.dataset.seek)); });
+
+  // ----- subtle prompts: a quiet line that changes with what is happening in the mix
+  const GENERAL = [
+    'What do you hear right now?',
+    'Levels and EQ: is anything clashing or thin?',
+    'Energy: building, holding or dropping? Is that what this moment needs?',
+    'Phrasing: are changes landing on the phrase?',
+    'Something worth praising here?',
+  ];
+  function context(t) {
+    const cur = songAt(t), next = L[cur.n] || null, into = t - cur.start;
+    const toNext = next ? next.start - t : Infinity;
+    if (next && toNext <= 25) return { kind: 'blend', marker: 'Transition to #' + next.n + ' in ' + fmt(toNext), hint: 'Listen to the blend into #' + next.n + ': the bass swap, EQ and phrasing.', ph: 'How is the blend into #' + next.n + ' going?' };
+    if (cur.n > 1 && into <= 20) return { kind: 'landed', marker: 'Just mixed in from #' + (cur.n - 1), hint: 'Did #' + cur.n + ' come in on the phrase? Did the energy carry over?', ph: 'How did that transition land?' };
+    if (cur.ret && into <= 60) return { kind: 'return', marker: '#' + cur.n + ' brings back #' + cur.ret, hint: 'A callback to #' + cur.ret + '. Does bringing it back work here?', ph: 'Does the return of #' + cur.ret + ' work?' };
+    if (t >= TOTAL - 90) return { kind: 'close', marker: 'Last ' + fmt(TOTAL - t), hint: 'How does the mix close? Is the ending deliberate?', ph: 'How does the mix end?' };
+    if (cur.score && into <= 75) return { kind: 'score', marker: '', hint: OWNER + ' scored this a ' + cur.score + ' (' + CHN[cur.score] + '). Listen for whether the selection fits that level.', ph: 'Is #' + cur.n + ' the right song at a ' + cur.score + '?' };
+    return { kind: 'general', marker: next ? 'Next: #' + next.n + ' in ' + fmt(toNext) : '', hint: '', ph: GENERAL[Math.floor(t / 45) % GENERAL.length] };
+  }
+
+  // ----- the writing box keeps the moment it was started, so the comment lands where the thing was heard
+  let at = null, reply = null, me = ROLE.user, canPost = false, canKeep = false;
+  const cKey = 'mr:draft:c:' + pageId, nKey = 'mr:draft:n:' + pageId;
+  const momentT = () => (reply ? reply.t : (at !== null ? at : T));
+  function showMoment() {
+    const t = momentT(), s = songAt(t);
+    $('cAt').textContent = fmt(t);
+    $('cDuring').textContent = 'during #' + s.n + ' ' + s.title;
+    $('cNow').hidden = reply !== null || at === null || Math.abs(at - T) < 3;
+  }
+
+  let lastKind = '', lastHint = '';
+  function update() {
+    const cur = songAt(T), into = T - cur.start, ctx = context(T);
+    $('clock').textContent = fmt(T);
+    $('seek').value = T; $('head').style.left = (T / TOTAL * 100) + '%';
+    for (let i = 0; i < barEls.length; i++) barEls[i].style.background = ((i + 0.5) / barEls.length * TOTAL) <= T ? 'var(--accent)' : 'var(--bar)';
+    laneEls.forEach((el, i) => { el.style.opacity = L[i] === cur ? '1' : '.45'; });
+    $('songPos').textContent = 'Song ' + cur.n + ' of ' + L.length + ' · ' + fmt(into) + ' in';
+    $('songTitle').textContent = cur.title;
+    $('songArtist').textContent = cur.artist || '';
+    $('songTags').innerHTML = (cur.score ? '<span class="mono" style="font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;background:rgba(' + rgb(cur.score) + ',.25);border:1px solid rgb(' + rgb(cur.score) + ')">Score ' + cur.score + ' · ' + CHN[cur.score] + '</span>' : '') +
+      (cur.ret ? '<span style="font-size:12px;color:var(--bluetext);background:var(--blue14);border-radius:999px;padding:1px 9px">Return of #' + cur.ret + '</span>' : '');
+    $('marker').textContent = ctx.marker;
+    $('marker').style.color = ctx.kind === 'blend' ? 'var(--accent)' : 'var(--muted)';
+    $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); $('iPlay').hidden = playing; $('iPause').hidden = !playing;
+
+    // only change the prompt when the moment changes, so it does not flicker
+    const empty = !$('cText').value.trim();
+    if (empty && reply === null) $('cText').placeholder = ctx.ph;
+    if (ctx.kind !== lastKind || ctx.hint !== lastHint) { lastKind = ctx.kind; lastHint = ctx.hint; $('hint').textContent = ctx.hint; }
+
+    // a comment someone already left near here, so the teacher can build on it rather than repeat it
+    const near = all.filter((c) => !c.mine && Math.abs(c.t - T) <= 8);
+    $('nearby').innerHTML = near.slice(0, 2).map((c) => '<div style="margin-bottom:10px;font-size:13px;color:var(--muted);line-height:1.5"><span class="mono" style="color:var(--faint)">' + fmt(c.t) + '</span> <b style="font-weight:600;color:var(--text)">' + esc(c.name) + '</b>: ' + esc(c.text) +
+      (canPost ? ' <button type="button" class="quiet" data-reply="' + all.indexOf(c) + '">reply</button>' : '') + '</div>').join('');
+    showMoment();
+  }
+
+  // ----- who can write here
+  const signInHref = '/api/auth/login?next=' + encodeURIComponent('/r/' + pageId);
+  if (!ROLE.role) {
+    $('gate').hidden = false;
+    $('gate').innerHTML = 'This listening view is for reviewers. Open it from the reviewer link the student shared with you, or <a href="' + fullPath + '">read the full journal</a>.';
+  } else if (!me) {
+    $('gate').hidden = false;
+    $('gate').innerHTML = '<p style="margin:0 0 14px">Sign in with SoundCloud to leave timed comments under your own name. Nothing is posted until you press the button.</p><a class="primary" href="' + signInHref + '" style="display:inline-flex;align-items:center;text-decoration:none">Sign in with SoundCloud</a>';
+  } else {
+    canPost = true; canKeep = ROLE.role === 'reviewer';
+    $('write').hidden = false;
+    $('cKeep').hidden = !canKeep;
+    $('noteBox').hidden = !canKeep;
+    $('noteFor').textContent = '· private to ' + OWNER + ', who can choose to show it';
+    $('whoLine').innerHTML = 'Signed in as ' + esc(me.name) + '. Posted comments appear on SoundCloud under your name. ' + (canKeep ? 'Private additions go into your overall note below. ' : '') + '<button type="button" id="out" class="quiet" style="font-size:12px">Sign out</button>';
+    $('out').onclick = async () => { try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {} location.reload(); };
+    $('cText').value = lsGet(cKey);
+    if (canKeep) { $('nText').value = lsGet(nKey) || ROLE.myNote || ''; if ($('nText').value) $('noteBox').open = true; }
+  }
+
+  const pauseOn = () => lsGet('mr:pausetype') !== 'no';
+  $('pauseType').checked = pauseOn();
+  $('pauseType').onchange = (e) => lsSet('mr:pausetype', e.target.checked ? 'yes' : 'no');
+
+  $('cText').addEventListener('input', () => {
+    const v = $('cText').value;
+    if (v.trim() && at === null && reply === null) { at = T; if (pauseOn()) pause(); }
+    if (!v.trim() && reply === null) at = null;
+    lsSet(cKey, v); showMoment();
+  });
+  $('cText').addEventListener('focus', () => { if ($('cText').value.trim() && pauseOn()) pause(); });
+  $('cNow').onclick = () => { at = T; showMoment(); $('cText').focus(); };
+  $('nText').addEventListener('input', () => lsSet(nKey, $('nText').value));
+
+  const setReply = (c) => {
+    reply = c ? { name: c.name, handle: c.handle || '', t: c.t } : null;
+    $('replying').hidden = !c;
+    if (c) {
+      $('replying').innerHTML = 'Replying to <b>' + esc(c.name) + '</b> at <span class="mono">' + fmt(c.t) + '</span>' + (c.handle ? '' : ' (no profile link found, so no @ will be added)') + ' · <button type="button" id="replyX" class="quiet" style="color:var(--blue)">cancel</button>';
+      $('replyX').onclick = () => { setReply(null); };
+      $('cText').placeholder = 'Your reply to ' + c.name;
+    }
+    showMoment();
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-reply]'); if (!b || !canPost) return; setReply(all[Number(b.dataset.reply)]); $('cText').focus(); });
+
+  const failMsg = (el, e) => {
+    if (e.status === 401) el.innerHTML = 'Your SoundCloud sign-in has run out. Your text is kept here. <a href="' + signInHref + '">Sign in again</a>, then press the button again.';
+    else el.textContent = e.message;
+  };
+  const logged = [];
+  const addLog = (t, text, where) => {
+    logged.unshift({ t, text, where });
+    $('logWrap').hidden = false;
+    $('log').innerHTML = logged.map((x) => '<li style="display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.5"><button type="button" class="mono key" data-seek="' + Math.max(0, x.t - 5) + '" style="height:26px;min-width:0;padding:0 8px;font-size:12px;color:var(--accent)">' + fmt(x.t) + '</button><span style="flex:1;min-width:0;color:var(--text)">' + esc(x.text) + '</span><span style="flex:none;font-size:12px;color:var(--faint)">' + x.where + '</span></li>').join('');
+  };
+  const clearBox = () => { $('cText').value = ''; lsSet(cKey, ''); at = null; setReply(null); update(); };
+
+  $('cPost').onclick = async () => {
+    const text = $('cText').value.trim(); if (!text) { $('cMsg').textContent = 'Please write a comment first.'; $('cText').focus(); return; }
+    const t = momentT(), replied = reply ? reply.handle : '';
+    $('cPost').disabled = true; $('cMsg').textContent = 'Posting…';
+    try {
+      await call('POST', '/comments', { text, seconds: t, replyTo: replied });
+      const full = (replied ? '@' + replied + ' ' : '') + text;
+      all.push({ id: 'new' + Date.now(), t: Math.round(t), userId: me.id, name: me.name, handle: me.handle || '', text: full, mine: true });
+      all.sort((a, b) => a.t - b.t); drawTicks();
+      addLog(t, full, 'on SoundCloud');
+      $('cMsg').textContent = 'Posted at ' + fmt(t) + '.';
+      clearBox();
+    } catch (e) { failMsg($('cMsg'), e); }
+    $('cPost').disabled = false;
+  };
+
+  const saveNote = async (msgEl, okText) => {
+    await call('PUT', '/note', { text: $('nText').value });
+    lsSet(nKey, ''); msgEl.textContent = okText;
+  };
+  $('cKeep').onclick = async () => {
+    const text = $('cText').value.trim(); if (!text) { $('cMsg').textContent = 'Please write something first.'; $('cText').focus(); return; }
+    const t = momentT(), s = songAt(t);
+    const line = '**' + fmt(t) + '** #' + s.n + ' ' + s.title + ': ' + text;
+    const before = $('nText').value;
+    $('nText').value = (before.trim() ? before.replace(/\s+$/, '') + '\n' : '') + line;
+    lsSet(nKey, $('nText').value);
+    $('cKeep').disabled = true; $('cMsg').textContent = 'Saving…';
+    try { await saveNote($('cMsg'), 'Added to your private note at ' + fmt(t) + '.'); addLog(t, text, 'in your note'); clearBox(); }
+    catch (e) { failMsg($('cMsg'), e); }
+    $('cKeep').disabled = false;
+  };
+  $('nSave').onclick = async () => {
+    $('nSave').disabled = true; $('nMsg').textContent = 'Saving…';
+    try { await saveNote($('nMsg'), 'Saved. Only ' + OWNER + ' can see it.'); } catch (e) { failMsg($('nMsg'), e); }
+    $('nSave').disabled = false;
+  };
+
+  // ----- keys: listening stays on the keyboard
+  document.addEventListener('keydown', (e) => {
+    const typing = /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement && document.activeElement.tagName) && document.activeElement.type !== 'range';
+    if (e.key === 'Escape' && typing) { document.activeElement.blur(); return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowLeft' && document.activeElement.id !== 'seek') { e.preventDefault(); seek(T - 10); }
+    else if (e.key === 'ArrowRight' && document.activeElement.id !== 'seek') { e.preventDefault(); seek(T + 10); }
+    else if ((e.key === 'n' || e.key === 'N') && canPost) { e.preventDefault(); $('cText').focus(); }
+  });
+
+  $('msg').hidden = true; $('app').hidden = false;
+  update();
+}
+</script>
+</body>
+</html>

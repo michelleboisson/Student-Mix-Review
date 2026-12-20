@@ -14,6 +14,11 @@
   status = 200
 
 [[redirects]]
+  from = "/r/*"
+  to = "/review.html"
+  status = 200
+
+[[redirects]]
   from = "/p/*"
   to = "/view.html"
   status = 200
