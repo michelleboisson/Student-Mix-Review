@@ -51,7 +51,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #2F4C9A;outline-offset:2p
     box.textContent = 'Loading your mixes…';
     return jf('/api/mixes').then(function (j) {
       var list = j.tracks.map(function (t) {
-        return '<div class="row">' + (t.artwork ? '<img alt="" src="' + esc(t.artwork) + '">' : '<img alt="">') + '<div class="t"><b>' + esc(t.title) + '</b><small>' + Math.round(t.duration / 60) + ' min' + (t.entry ? ' · journal started' : '') + '</small></div><button data-id="' + esc(t.id) + '" class="open">' + (t.entry ? 'Open' : 'Start journal') + '</button></div>';
+        return '<div class="row">' + ((t.artwork || m.user.avatar) ? '<img alt="" src="' + esc(t.artwork || m.user.avatar) + '">' : '<img alt="">') + '<div class="t"><b>' + esc(t.title) + '</b><small>' + Math.round(t.duration / 60) + ' min' + (t.entry ? ' · journal started' : '') + '</small></div><button data-id="' + esc(t.id) + '" class="open">' + (t.entry ? 'Open' : 'Start journal') + '</button></div>';
       }).join('');
       box.innerHTML = '<p>Signed in as <b>' + esc(j.user.name) + '</b> · <button class="ghost" id="out" style="height:32px;line-height:32px">Sign out</button></p>' + (list || '<p>No public tracks found on your SoundCloud account.</p>') + '<p style="margin-top:32px;font-size:13px"><a href="/privacy.html">Privacy</a> · <button class="ghost" id="wipe" style="height:32px;line-height:32px">Delete my data</button></p>';
       document.getElementById('out').onclick = function () { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function () { location.reload(); }); };
