@@ -50,7 +50,8 @@ Built and committed on branch `auth`:
   - Dark theme kept (same journal, dark paper). Fraunces and Caveat self-hosted in public/fonts (OFL).
 
 ## Left to do
-- Start page and the reviewer listening view (review.html) in the journal skin. Add the Return-of-#n marker arrow.
+- Done Dec 21: start page, My journals, privacy and the reviewer listening view (review.html) are in the journal skin.
+- Add the Return-of-#n marker arrow.
 - Official SoundCloud logo and "Connect with SoundCloud" button, used unmodified (Terms). Download from SoundCloud's brand assets; needs Michelle or a file in the project.
 - Owner can set an optional Assignment (fixed list of names). Not started; answer pending.
 - Comment drafts are kept in the browser when sign-in expires. Done in the comment box and note box.

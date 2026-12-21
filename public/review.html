@@ -8,29 +8,30 @@
 <script>try{var t=localStorage.getItem("mr-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-:root{--bg:#0D0E11;--card:#15171C;--line:#23262E;--raised:#1D2027;--btn:#262A33;--line3:#3A3F4B;--text:#ECEDEF;--muted:#A3A9B5;--faint:#7E8591;--bar:#3A3F4B;--accent:#E8864A;--onaccent:#1A1109;--blue:#8FA9FF;--bluetext:#B7C7FF;--blue14:rgba(143,169,255,.14);--wline:rgba(255,255,255,.14);color-scheme:dark}
-:root[data-theme=light]{--bg:#F6F3EE;--card:#FFFFFF;--line:#E6E0D6;--raised:#F1ECE4;--btn:#EAE4DA;--line3:#CFC7BA;--text:#1E1B18;--muted:#6B645C;--faint:#8A8379;--bar:#D8D1C6;--accent:#D9692A;--onaccent:#FFFFFF;--blue:#4361D8;--bluetext:#3350C0;--blue14:rgba(67,97,216,.10);--wline:rgba(60,40,20,.12);color-scheme:light}
+:root{--bg:#1E1B18;--card:#26221D;--line:#3A342C;--raised:#2C2823;--btn:#38322A;--line3:#4A4339;--text:#EDE6D8;--muted:#B3A894;--faint:#8F8574;--bar:#51493F;--played:#EDE6D8;--accent:#F08A6C;--onaccent:#1E1B18;--blue:#A9BBFF;--bluetext:#A9BBFF;--pen:#A9BBFF;--blue14:rgba(169,187,255,.14);--wline:rgba(255,255,255,.10);color-scheme:dark}
+:root[data-theme=light]{--bg:#F3ECDD;--card:#FBF7EE;--line:#CFC3AB;--raised:#EFE5D1;--btn:#E6DCC8;--line3:#CFC3AB;--text:#2B2520;--muted:#5E5347;--faint:#7A6E5F;--bar:#C9BDA5;--played:#2B2520;--accent:#B3402A;--onaccent:#FFFFFF;--blue:#2F4C9A;--bluetext:#22389A;--pen:#22389A;--blue14:rgba(47,76,154,.10);--wline:rgba(60,40,20,.12);color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--blue)}
 .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
-.head{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+.head{font-family:Fraunces,Georgia,serif}
+.hand{font-family:Caveat,'Bradley Hand',cursive}
 .wrap{max-width:760px;margin:0 auto;padding:20px 24px 40px}
 .quiet{border:0;background:none;color:var(--muted);padding:0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .quiet:hover{color:var(--text)}
-.key{height:40px;min-width:40px;padding:0 12px;border-radius:10px;background:var(--raised);border:0;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
-.key:hover{background:var(--btn);color:var(--text)}
-.primary{height:42px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600}
-.second{height:42px;padding:0 16px;border-radius:10px;background:var(--btn);border:0;font-size:14px}
+.key{height:40px;min-width:40px;padding:0 14px;border-radius:999px;background:transparent;border:1.5px solid var(--line3);display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.key:hover{border-color:var(--text);color:var(--text)}
+.primary{height:42px;padding:0 18px;border-radius:999px;background:var(--text);color:var(--bg);border:0;font-weight:600}
+.second{height:42px;padding:0 16px;border-radius:999px;background:transparent;border:1.5px solid var(--text);font-size:14px;font-weight:600}
 .primary:disabled,.second:disabled{opacity:.5;cursor:default}
-textarea{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line3);border-radius:12px;padding:12px 14px;font:16px/1.55 Inter,system-ui,sans-serif;resize:vertical}
+textarea{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line3);border-radius:4px;padding:12px 14px;font:16px/1.55 Inter,system-ui,sans-serif;resize:vertical}
 textarea::placeholder{color:var(--faint)}
-textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
 button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .seek{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;opacity:0;cursor:pointer}
 .wave:focus-within{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
-.eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--faint)}
+.eyebrow{font-family:Caveat,'Bradley Hand',cursive;font-size:22px;font-weight:700;line-height:1;color:var(--accent)}
 .fade{transition:opacity .4s}
 [hidden]{display:none!important}
 </style>
@@ -40,15 +41,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
 
 <div id="app" hidden>
   <div class="wrap">
-    <header style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)">
-      <span class="head" style="font-weight:700;font-size:15px">Mix Journal</span>
-      <span style="color:var(--faint);font-size:13px">Listening</span>
+    <header style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--text)">
+      <span class="head" style="font-style:italic;font-weight:500;font-size:20px">Mix Journal</span>
+      <span class="hand" style="color:var(--accent);font-size:22px;font-weight:700">listening</span>
       <span style="flex:1"></span>
       <a id="fullLink" class="quiet" href="#">Open the full journal</a>
     </header>
 
     <div style="margin-top:18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
-      <h1 id="title" class="head" style="margin:0;font-size:18px;font-weight:600;line-height:1.3"></h1>
+      <h1 id="title" class="head" style="margin:0;font-size:30px;font-weight:600;line-height:1.1"></h1>
       <span id="by" style="color:var(--muted);font-size:14px"></span>
     </div>
 
@@ -60,7 +61,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
       </div>
       <div style="flex:1 1 260px;min-width:0">
         <div class="mono" id="songPos" style="font-size:13px;color:var(--muted)"></div>
-        <div id="songTitle" class="head" style="margin-top:2px;font-size:24px;line-height:1.2;font-weight:700;overflow-wrap:anywhere"></div>
+        <div id="songTitle" class="head" style="margin-top:2px;font-size:26px;line-height:1.2;font-weight:600;overflow-wrap:anywhere"></div>
         <div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="songArtist" style="color:var(--muted);font-size:15px"></span><span id="songTags" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
       </div>
     </section>
@@ -72,7 +73,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
       <div id="lane" style="position:relative;height:8px"></div>
       <div class="wave" style="position:relative;height:64px;margin-top:6px">
         <div id="bars" style="position:absolute;inset:0;display:flex;align-items:center;gap:1px"></div>
-        <div id="head" aria-hidden="true" style="position:absolute;left:0;top:-14px;bottom:-4px;width:2px;background:var(--text);pointer-events:none"></div>
+        <div id="head" aria-hidden="true" style="position:absolute;left:0;top:-14px;bottom:-4px;width:2px;background:var(--accent);pointer-events:none"></div>
         <input id="seek" class="seek" type="range" min="0" step="1" value="0" aria-label="Position in the mix">
       </div>
       <div id="ticks" aria-hidden="true" style="position:relative;height:12px;margin-top:4px"></div>
@@ -80,7 +81,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
 
     <!-- transport -->
     <section style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button id="play" type="button" aria-label="Play" style="width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--onaccent);border:0;display:flex;align-items:center;justify-content:center">
+      <button id="play" type="button" aria-label="Play" style="width:52px;height:52px;border-radius:50%;background:var(--text);color:var(--bg);border:0;display:flex;align-items:center;justify-content:center">
         <svg id="iPlay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
         <svg id="iPause" hidden width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
       </button>
@@ -122,8 +123,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
 
       <details id="noteBox" hidden style="margin-top:28px;border-top:1px solid var(--line);padding-top:18px">
         <summary style="cursor:pointer;font-size:14px;font-weight:600">Overall note <span id="noteFor" style="font-weight:400;color:var(--faint)"></span></summary>
-        <p style="margin:10px 0;font-size:13px;color:var(--faint);line-height:1.55">Write this once you have heard the whole mix. A few headings help the student: what worked, technical targets, style targets and the PhDJ score. Use **bold** for headings.</p>
-        <textarea id="nText" rows="10" maxlength="12000" placeholder="**What worked**&#10;&#10;**Technical targets**&#10;&#10;**Style targets**&#10;&#10;**Overall**"></textarea>
+        <p style="margin:10px 0;font-size:13px;color:var(--faint);line-height:1.55">Write this once you have heard the whole mix. Your first paragraph shows in handwriting at the top of the student&#39;s page. Lines that start with **Tech Target:** or **Style Target:** show beside it. Use **bold** for other headings.</p>
+        <textarea id="nText" rows="10" maxlength="12000" placeholder="A first paragraph to the student, which shows in handwriting.&#10;&#10;**What worked**&#10;&#10;**Tech Target:** one line&#10;&#10;**Style Target:** one line&#10;&#10;**Overall**"></textarea>
         <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <button id="nSave" type="button" class="primary">Save note</button>
           <span id="nMsg" role="status" style="font-size:13px;color:var(--muted)"></span>
@@ -172,7 +173,6 @@ function boot(D, ROLE) {
   const BARS = (SC.bars && SC.bars.length === 170) ? SC.bars : Array.from({ length: 170 }, (_, i) => 40 + Math.round(18 * Math.sin(i / 7)));
   const OWNER = SC.owner.name;
   const CHK = { 1: '232,80,80', 2: '240,140,50', 3: '235,200,60', 4: '80,190,110', 5: '70,170,230', 6: '110,100,230', 7: '180,100,220' };
-  const CHN = { 1: 'Root', 2: 'Sacral', 3: 'Solar', 4: 'Heart', 5: 'Throat', 6: 'Third eye', 7: 'Crown' };
   const rgb = (n) => CHK[n] || '120,125,140';
   const fullPath = '/p/' + pageId;
 
@@ -243,7 +243,7 @@ function boot(D, ROLE) {
     if (cur.n > 1 && into <= 20) return { kind: 'landed', marker: 'Just mixed in from #' + (cur.n - 1), hint: 'Did #' + cur.n + ' come in on the phrase? Did the energy carry over?', ph: 'How did that transition land?' };
     if (cur.ret && into <= 60) return { kind: 'return', marker: '#' + cur.n + ' brings back #' + cur.ret, hint: 'A callback to #' + cur.ret + '. Does bringing it back work here?', ph: 'Does the return of #' + cur.ret + ' work?' };
     if (t >= TOTAL - 90) return { kind: 'close', marker: 'Last ' + fmt(TOTAL - t), hint: 'How does the mix close? Is the ending deliberate?', ph: 'How does the mix end?' };
-    if (cur.score && into <= 75) return { kind: 'score', marker: '', hint: OWNER + ' scored this a ' + cur.score + ' (' + CHN[cur.score] + '). Listen for whether the selection fits that level.', ph: 'Is #' + cur.n + ' the right song at a ' + cur.score + '?' };
+    if (cur.score && into <= 75) return { kind: 'score', marker: '', hint: OWNER + ' scored this a ' + cur.score + '. Listen for whether the selection fits that level.', ph: 'Is #' + cur.n + ' the right song at a ' + cur.score + '?' };
     return { kind: 'general', marker: next ? 'Next: #' + next.n + ' in ' + fmt(toNext) : '', hint: '', ph: GENERAL[Math.floor(t / 45) % GENERAL.length] };
   }
 
@@ -263,12 +263,12 @@ function boot(D, ROLE) {
     const cur = songAt(T), into = T - cur.start, ctx = context(T);
     $('clock').textContent = fmt(T);
     $('seek').value = T; $('head').style.left = (T / TOTAL * 100) + '%';
-    for (let i = 0; i < barEls.length; i++) barEls[i].style.background = ((i + 0.5) / barEls.length * TOTAL) <= T ? 'var(--accent)' : 'var(--bar)';
+    for (let i = 0; i < barEls.length; i++) barEls[i].style.background = ((i + 0.5) / barEls.length * TOTAL) <= T ? 'var(--played)' : 'var(--bar)';
     laneEls.forEach((el, i) => { el.style.opacity = L[i] === cur ? '1' : '.45'; });
     $('songPos').textContent = 'Song ' + cur.n + ' of ' + L.length + ' · ' + fmt(into) + ' in';
     $('songTitle').textContent = cur.title;
     $('songArtist').textContent = cur.artist || '';
-    $('songTags').innerHTML = (cur.score ? '<span class="mono" style="font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;background:rgba(' + rgb(cur.score) + ',.25);border:1px solid rgb(' + rgb(cur.score) + ')">Score ' + cur.score + ' · ' + CHN[cur.score] + '</span>' : '') +
+    $('songTags').innerHTML = (cur.score ? '<span class="mono" style="font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;background:rgba(' + rgb(cur.score) + ',.25);border:1px solid rgb(' + rgb(cur.score) + ')">Score ' + cur.score + '</span>' : '') +
       (cur.ret ? '<span style="font-size:12px;color:var(--bluetext);background:var(--blue14);border-radius:999px;padding:1px 9px">Return of #' + cur.ret + '</span>' : '');
     $('marker').textContent = ctx.marker;
     $('marker').style.color = ctx.kind === 'blend' ? 'var(--accent)' : 'var(--muted)';

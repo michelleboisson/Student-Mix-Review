@@ -255,11 +255,11 @@ function boot(D) {
     // pull "**Tech Target:** ..." and "**Style Target:** ..." out to the right-hand column. A label on its own line takes the next line as its text.
     const rest = lines.slice(i), targets = [], keep = [];
     for (let k = 0; k < rest.length; k++) {
-      const m = rest[k].trim().match(/^\*\*\s*((?:tech|style|technical)\s+target)\s*:?\s*\*\*\s*:?\s*(.*)$/i);
+      const m = rest[k].trim().match(/^\*\*\s*((?:tech|style|technical)\s+targets?)\s*:?\s*\*\*\s*:?\s*(.*)$/i);
       if (!m) { keep.push(rest[k]); continue; }
       let text = m[2].trim();
       if (!text) { let j = k + 1; while (j < rest.length && rest[j].trim() === '') j++; if (j < rest.length) { text = rest[j].trim(); k = j; } }
-      targets.push({ label: m[1].toLowerCase().replace('technical', 'tech'), text });
+      targets.push({ label: m[1].toLowerCase().replace('technical', 'tech').replace(/s$/, ''), text });
     }
     while (keep.length && keep[0].trim() === '') keep.shift();
     while (keep.length && keep[keep.length - 1].trim() === '') keep.pop();
