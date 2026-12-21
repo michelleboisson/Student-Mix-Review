@@ -111,7 +111,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
       <div id="hint" class="fade" style="margin-top:6px;font-size:13px;color:var(--faint);min-height:20px"></div>
       <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <button id="cPost" type="button" class="primary">Post to SoundCloud</button>
-        <button id="cKeep" type="button" class="second" hidden>Add to my private note</button>
         <span id="cMsg" role="status" style="font-size:13px;color:var(--muted)"></span>
       </div>
       <div id="whoLine" style="margin-top:10px;font-size:12px;color:var(--faint)"></div>
@@ -297,10 +296,9 @@ function boot(D, ROLE) {
   } else {
     canPost = true; canKeep = ROLE.role === 'reviewer';
     $('write').hidden = false;
-    $('cKeep').hidden = !canKeep;
     $('noteBox').hidden = !canKeep;
     $('noteFor').textContent = '· private to ' + OWNER + ', who can choose to show it';
-    $('whoLine').innerHTML = 'Signed in as ' + esc(me.name) + '. Posted comments appear on SoundCloud under your name. ' + (canKeep ? 'Private additions go into your overall note below. ' : '') + '<button type="button" id="out" class="quiet" style="font-size:12px">Sign out</button>';
+    $('whoLine').innerHTML = 'Signed in as ' + esc(me.name) + '. Posted comments appear on SoundCloud under your name. ' + (canKeep ? 'Your overall note below is private to ' + esc(OWNER) + '. ' : '') + '<button type="button" id="out" class="quiet" style="font-size:12px">Sign out</button>';
     $('out').onclick = async () => { try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {} location.reload(); };
     $('cText').value = lsGet(cKey);
     if (canKeep) { $('nText').value = lsGet(nKey) || ROLE.myNote || ''; if ($('nText').value) $('noteBox').open = true; }
@@ -363,18 +361,6 @@ function boot(D, ROLE) {
   const saveNote = async (msgEl, okText) => {
     await call('PUT', '/note', { text: $('nText').value });
     lsSet(nKey, ''); msgEl.textContent = okText;
-  };
-  $('cKeep').onclick = async () => {
-    const text = $('cText').value.trim(); if (!text) { $('cMsg').textContent = 'Please write something first.'; $('cText').focus(); return; }
-    const t = momentT(), s = songAt(t);
-    const line = '**' + fmt(t) + '** #' + s.n + ' ' + s.title + ': ' + text;
-    const before = $('nText').value;
-    $('nText').value = (before.trim() ? before.replace(/\s+$/, '') + '\n' : '') + line;
-    lsSet(nKey, $('nText').value);
-    $('cKeep').disabled = true; $('cMsg').textContent = 'Saving…';
-    try { await saveNote($('cMsg'), 'Added to your private note at ' + fmt(t) + '.'); addLog(t, text, 'in your note'); clearBox(); }
-    catch (e) { failMsg($('cMsg'), e); }
-    $('cKeep').disabled = false;
   };
   $('nSave').onclick = async () => {
     $('nSave').disabled = true; $('nMsg').textContent = 'Saving…';
