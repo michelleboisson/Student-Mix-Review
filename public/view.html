@@ -8,170 +8,179 @@
 <script>try{var t=localStorage.getItem("mr-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-:root{--bg:#0D0E11;--card:#15171C;--line:#23262E;--raised:#1D2027;--btn:#262A33;--line2:#2B2F39;--line3:#3A3F4B;--text:#ECEDEF;--muted:#A3A9B5;--faint:#7E8591;--bar:#565C69;--bodytxt:#C4C8D0;--accent:#E8864A;--onaccent:#1A1109;--blue:#8FA9FF;--bluetext:#B7C7FF;--onblue:#0E1530;--scoretxt:#F2A878;--strong:#FFFFFF;--blue16:rgba(143,169,255,.16);--blue30:rgba(143,169,255,.3);--blue14:rgba(143,169,255,.14);--orange14:rgba(232,134,74,.14);--wline:rgba(255,255,255,.14);--wstem:rgba(255,255,255,.3);--ring:rgba(236,237,239,.25);--overlay:rgba(0,0,0,.65);--tipshadow:rgba(0,0,0,.5);--tip:#23262E;--tipline:#3A3F4B;--errbg:#3a1d1d;--errline:#6b2b2b;--errtxt:#ffb4b4;--okbg:#14301f;--okline:#2b6b45;--oktxt:#b4ffd0;--dangerbg:#3a1d1d;--dangertxt:#ffb4b4;color-scheme:dark}
-:root[data-theme=light]{--bg:#F6F3EE;--card:#FFFFFF;--line:#E6E0D6;--raised:#F1ECE4;--btn:#EAE4DA;--line2:#DDD6CA;--line3:#CFC7BA;--text:#1E1B18;--muted:#6B645C;--faint:#8A8379;--bar:#CFC8BE;--bodytxt:#4A443D;--accent:#D9692A;--onaccent:#FFFFFF;--blue:#4361D8;--bluetext:#3350C0;--onblue:#FFFFFF;--scoretxt:#B4521B;--strong:#000000;--blue16:rgba(67,97,216,.12);--blue30:rgba(67,97,216,.22);--blue14:rgba(67,97,216,.10);--orange14:rgba(217,105,42,.12);--wline:rgba(60,40,20,.12);--wstem:rgba(60,40,20,.25);--ring:rgba(30,27,24,.18);--overlay:rgba(40,30,20,.35);--tipshadow:rgba(60,40,20,.18);--tip:#FFFFFF;--tipline:#DDD6CA;--errbg:#FBE9E7;--errline:#E9B7B0;--errtxt:#9A2A1F;--okbg:#E6F4EA;--okline:#A9D5B8;--oktxt:#1D6B3A;--dangerbg:#F9E3E0;--dangertxt:#9A2A1F;color-scheme:light}
-body{margin:0;background:var(--bg)}
+/* Journal skin: paper, ink, pencil. Dark is the same journal read at night. */
+:root{--paper:#1E1B18;--ink:#EDE6D8;--sub:#B3A894;--faint:#8F8574;--rule:#4A4339;--rule2:#3A342C;--note:#26221D;--raised:#2C2823;--pen:#A9BBFF;--red:#F08A6C;--margin:#8A4A3E;--bar:#51493F;--played:#EDE6D8;--link:#A9BBFF;--dot:#A9BBFF;--dotpast:#6E6556;--hl:#3A3322;--hlline:#7A6A3A;--curRow:#332E27;
+  --bg:var(--paper);--card:var(--note);--line:var(--rule2);--btn:var(--raised);--line2:var(--rule2);--line3:var(--rule);--text:var(--ink);--muted:var(--sub);--bodytxt:var(--ink);--accent:var(--red);--onaccent:#1E1B18;--blue:var(--link);--bluetext:var(--pen);--onblue:#1E1B18;--strong:#FFFFFF;--blue14:rgba(169,187,255,.14);--orange14:rgba(240,138,108,.14);color-scheme:dark}
+:root[data-theme=light]{--paper:#F3ECDD;--ink:#2B2520;--sub:#5E5347;--faint:#7A6E5F;--rule:#CFC3AB;--rule2:#E6DCC8;--note:#FBF7EE;--raised:#EFE5D1;--pen:#22389A;--red:#B3402A;--margin:#E39A8C;--bar:#C9BDA5;--played:#2B2520;--link:#2F4C9A;--dot:#2F4C9A;--dotpast:#A99C85;--hl:#FFF3C4;--hlline:#E9CF6E;--curRow:#EADFC9;
+  --onaccent:#FFFFFF;--onblue:#FFFFFF;--strong:#000000;--blue14:rgba(47,76,154,.10);--orange14:rgba(179,64,42,.10);color-scheme:light}
+body{margin:0;background:var(--paper)}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer}
-a{color:var(--blue)}
+a{color:var(--link)}
+a:hover{color:var(--red)}
 .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
-.head{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
-.pin .tip{display:none}
-.pin:hover .tip,.pin:focus-visible .tip{display:block}
-.pin:hover{z-index:30}
+.serif{font-family:Fraunces,Georgia,serif}
+.hand{font-family:Caveat,'Segoe Print','Bradley Hand',cursive}
+.handlink{border:0;background:none;padding:4px 0;color:var(--ink);font-family:Caveat,'Bradley Hand',cursive;font-size:22px;line-height:1.1;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:5px}
+.handlink:hover{text-decoration-color:var(--ink)}
 .seek{-webkit-appearance:none;appearance:none;position:absolute;left:0;top:0;width:100%;height:100%;margin:0;background:transparent;opacity:0;cursor:pointer}
 .seek::-webkit-slider-runnable-track{background:transparent;height:100%}
 .seek::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:200px}
 .seek::-moz-range-thumb{width:2px;height:200px;border:0;background:transparent}
-.wavewrap:focus-within{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
-button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.tsl{background:var(--blue16);color:var(--bluetext);border:0;border-radius:6px;padding:0 6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;line-height:22px}
-.tsl:hover{background:var(--blue30)}
-.row:hover{filter:brightness(1.25)}
-.ghost:hover{background:var(--btn)}
+.wavewrap:focus-within{outline:2px solid var(--link);outline-offset:3px;border-radius:4px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.tsl{background:var(--blue14);color:var(--pen);border:0;border-radius:4px;padding:0 5px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.8em;line-height:1.5}
+.tsl:hover{text-decoration:underline}
+.row:hover{background-color:var(--raised)}
+.ghost:hover{background:var(--raised)}
+.circle{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-family:Caveat,'Bradley Hand',cursive;font-weight:700;line-height:1}
+.sheet{border-top:2px solid var(--ink);padding:16px 0 0}
+.lbl{font-family:Caveat,'Bradley Hand',cursive;font-weight:700;font-size:22px;line-height:1;color:var(--red)}
+.btn{display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.btn.fill{background:var(--ink);color:var(--paper)}
+.round{width:44px;height:44px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.card{transition:opacity .6s ease,transform .6s ease}
+.notch{transition:left .6s ease}
+@media (prefers-reduced-motion: reduce){.card,.notch,.prog{transition:none!important}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div id="msg" style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:Inter,system-ui,sans-serif;padding:24px;text-align:center">Loading the reviews…</div>
+<div id="msg" style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--sub);font-family:Inter,system-ui,sans-serif;padding:24px;text-align:center">Loading the reviews…</div>
 
-<div id="app" hidden style="min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px">
-  <div style="border-bottom:1px solid var(--line)">
-    <div style="max-width:1440px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-      <span class="head" style="font-weight:700;font-size:17px;letter-spacing:.01em">Mix Journal</span>
-      <a id="newPage" href="/mixes.html" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">My Journals</a>
+<div id="app" hidden style="min-height:100vh;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px">
+  <div style="max-width:1280px;margin:0 auto;padding:0 32px">
+
+    <div style="display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:16px 0 12px">
+      <span class="serif" style="font-style:italic;font-weight:500;font-size:20px">Mix Journal</span>
+      <a id="newPage" href="/mixes.html" class="btn" style="height:36px;padding:0 14px">My Journals</a>
       <span style="flex:1"></span>
-      <button id="shareBtn" type="button" class="ghost" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);text-decoration:none;font-size:14px;border:0">Share</button>
-      <button id="themeBtn" type="button" class="ghost" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:10px;background:var(--btn);color:var(--text);border:0"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-      <span style="display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px">
-        <span id="ownerAv" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px"></span>
-        <span id="ownerName"></span>
-      </span>
+      <button id="shareBtn" type="button" class="btn" style="height:36px;padding:0 14px">Share</button>
+      <button id="themeBtn" type="button" class="round" style="width:36px;height:36px"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <span id="ownerName" class="hand" style="font-size:22px;color:var(--sub)"></span>
     </div>
-  </div>
 
-  <div style="max-width:1440px;margin:0 auto;padding:24px 32px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
-    <main style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">
+    <section id="tryBanner" hidden style="border:1.5px dashed var(--red);border-radius:6px;padding:14px 20px;margin:4px 0 12px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+      <div style="flex:1 1 360px;min-width:0;font-size:14px;line-height:1.55"><b>Preview.</b> This is <span id="tryWho"></span>'s mix laid out as a journal, read live from SoundCloud. Nothing is saved and nothing can be posted from this preview. Is it your mix? Sign in to score each song and send a reviewer link.</div>
+      <a href="/api/auth/login?next=/mixes.html" class="btn fill">Sign in with SoundCloud</a>
+    </section>
 
-      <section id="tryBanner" hidden style="background:var(--orange14);border:1px solid var(--accent);border-radius:16px;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
-        <div style="flex:1 1 360px;min-width:0;font-size:14px;line-height:1.55;color:var(--bodytxt)"><b style="color:var(--text)">Preview.</b> This is <span id="tryWho"></span>'s mix laid out as a journal, read live from SoundCloud. Nothing is saved and nothing can be posted from this preview. Is it your mix? Sign in to score each song and send a reviewer link.</div>
-        <a href="/api/auth/login?next=/mixes.html" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:var(--accent);color:var(--onaccent);font-weight:600;font-size:14px;text-decoration:none">Sign in with SoundCloud</a>
-      </section>
-
-      <section style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:16px">
-        <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
-          <button id="play" aria-label="Play" style="width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--onaccent);border:0;display:flex;align-items:center;justify-content:center;flex:none">
-            <svg id="iconPause" style="display:none" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-            <svg id="iconPlay" style="display:block" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-          <div style="flex:1 1 320px;min-width:0">
-            <h1 id="title" class="head" style="margin:0;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-.01em"></h1>
-            <div id="sub" style="margin-top:6px;color:var(--muted);font-size:14px"></div>
-          </div>
-          <div style="display:flex;gap:20px;color:var(--muted);font-size:13px">
-            <div><div id="count" class="mono" style="font-size:22px;font-weight:700;color:var(--text)"></div>comments</div>
-          </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
-          <button id="prev" aria-label="Previous song" class="ghost" style="width:44px;height:44px;border-radius:10px;background:var(--raised);border:0;display:flex;align-items:center;justify-content:center">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M19 5v14L9 12z"/></svg>
-          </button>
-          <button id="next" aria-label="Next song" class="ghost" style="width:44px;height:44px;border-radius:10px;background:var(--raised);border:0;display:flex;align-items:center;justify-content:center">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M5 5v14l10-7z"/></svg>
-          </button>
-          <span class="mono" style="font-size:15px;color:var(--text)"><span id="tText" style="color:var(--accent)"></span> <span id="tTotal" style="color:var(--faint)"></span></span>
-        </div>
-
-        <div id="now" style="border-top:1px solid var(--line);padding-top:14px;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px"></div>
-
-        <div style="position:relative">
-          <div id="lane" style="position:relative;height:30px"></div>
-          <div class="wavewrap" style="position:relative;height:110px;margin-top:6px">
-            <div id="bars" style="position:absolute;inset:0;display:flex;align-items:center;gap:1px"></div>
-            <div id="playhead" aria-hidden="true" style="position:absolute;left:0;top:-36px;bottom:0;width:2px;background:var(--text);pointer-events:none"></div>
-            <input id="seek" class="seek" type="range" min="0" step="1" value="0" aria-label="Seek within the mix">
-          </div>
-          <div id="lines" aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:146px;pointer-events:none"></div>
-          <div id="pins" style="position:relative"></div>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:4px">
-          <span style="color:var(--faint);font-size:13px">Coloured blocks are songs, tinted by score. Click a block to jump. Hover a pin to read the full comment.</span>
-          <span style="flex:1"></span>
-          <span style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px"><span aria-hidden="true" style="width:14px;height:10px;background:var(--line);border-top:2px solid var(--blue);display:inline-block"></span>Return of an earlier track</span>
-          <span id="legendOthersWrap" style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block"></span><span id="legendOthers"></span></span>
-          <span style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block"></span><span id="legendOwner"></span></span>
-        </div>
-
-      </section>
-
-      <section style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
-        <div style="flex:1 1 100%;min-width:0">
-          <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:600">Coming up</div>
-          <div id="upcoming" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"></div>
-        </div>
-      </section>
-
-
-      <section id="panel" hidden style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:18px">
-        <div id="pHead" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600">Review this mix</div>
-        <div id="pListen" hidden style="font-size:14px;color:var(--muted)">Reviewing? <a href="#">Open the listening view</a>: just the audio, where you are in the mix, and a box that keeps the moment you started writing.</div>
-        <div id="pSign" hidden>
-          <p style="margin:0 0 12px;color:var(--bodytxt);font-size:14px;line-height:1.55">Sign in with SoundCloud to leave comments under your own name. They appear on the track on SoundCloud too. Nothing is posted until you press the button.</p>
-          <a id="pSignLink" href="#" style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600;text-decoration:none">Sign in with SoundCloud</a>
-        </div>
-        <div id="pForm" hidden style="display:flex;flex-direction:column;gap:10px">
-          <div style="font-size:14px;color:var(--muted)">Signed in as <b id="pWho" style="color:var(--text);font-weight:600"></b> · <button type="button" id="pOut" class="ghost" style="border:0;background:none;color:var(--blue);padding:0;font-size:14px;text-decoration:underline">sign out</button></div>
-          <div id="cReply" hidden style="font-size:13px;color:var(--bluetext);background:var(--blue14);border-radius:8px;padding:6px 10px"></div>
-          <label for="cText" style="font-size:14px;font-weight:600">Comment <span class="mono" style="font-weight:400;color:var(--accent)">at <span id="cAt">00:00</span></span> <span style="font-weight:400;color:var(--faint)">· uses the playhead time</span></label>
-          <textarea id="cText" rows="3" maxlength="1000" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical"></textarea>
-          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="cPost" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Post to SoundCloud</button><span id="cMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
-        </div>
-        <div id="pNote" hidden style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px">
-          <label for="nText" style="font-size:14px;font-weight:600">Your overall note <span style="font-weight:400;color:var(--faint)">· private to the owner of this mix, who can choose to show it. Use **bold** for labels.</span></label>
-          <textarea id="nText" rows="8" maxlength="12000" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical"></textarea>
-          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="nSave" style="height:44px;padding:0 18px;border-radius:10px;background:var(--accent);color:var(--onaccent);border:0;font-weight:600">Save note</button><span id="nMsg" role="status" style="font-size:14px;color:var(--muted)"></span></div>
-        </div>
-        <div id="pOwner" hidden style="display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px">
-          <div style="border-top:1px solid var(--line);padding-top:14px"></div>
-          <div style="font-size:14px;font-weight:600">Notes from reviewers <span style="font-weight:400;color:var(--faint)">· only you can see these until you choose to show one</span></div>
-          <div id="nList" style="display:flex;flex-direction:column;gap:12px"></div>
-          <label style="font-size:14px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ftOn" style="margin-top:4px"> <span><b style="font-weight:600">Show this journal on the home page as an example.</b> <span style="color:var(--faint)">Visitors see what this page shows anyone: the tracklist, your scores, the SoundCloud comments and any reviewer note you chose to show.</span></span></label>
-          <div style="font-size:14px;font-weight:600">Reviewer link <span style="font-weight:400;color:var(--faint)">· paste this into the homework form. It opens a focused listening view. Anyone with it can comment and write a note.</span></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rvLink" readonly style="flex:1 1 260px;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-radius:10px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" id="rvCopy" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Copy</button><button type="button" id="rvNew" class="ghost" style="height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--text);border:0;font-size:14px">Make a new link</button></div>
-          <div id="rvMsg" style="font-size:13px;color:var(--muted)"></div>
-        </div>
-      </section>
-      <section id="shared" hidden style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:14px"></section>
-      <section id="noteSection" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <b style="font-weight:600;font-size:14px">Overall feedback</b>
-        </div>
-        <div id="lead" style="display:flex;flex-direction:column;gap:12px;max-width:62ch"></div>
-        <div id="noteToggleWrap" style="border-top:1px solid var(--line);padding-top:18px">
-          <button type="button" id="noteToggle" aria-expanded="false" class="ghost" style="height:44px;padding:0 16px;border-radius:10px;background:var(--btn);border:0;font-size:14px">Read the full note</button>
-        </div>
-        <div id="noteBody" hidden style="max-width:70ch;font-size:15px;line-height:1.65;color:var(--bodytxt)"></div>
-      </section>
-      <section style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 24px">
-        <iframe id="scframe" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" style="border:0;border-radius:10px"></iframe>
-        <div style="margin-top:6px;font-size:12px;color:var(--faint)"><span id="credit"></span></div>
-      </section>
-    </main>
-
-    <aside style="flex:1 1 360px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 0 8px;display:flex;flex-direction:column">
-      <div style="padding:0 20px 12px;display:flex;align-items:baseline;gap:10px">
-        <h2 class="head" style="margin:0;font-size:16px;font-weight:700">Tracklist</h2>
-        <span id="segs" style="color:var(--faint);font-size:13px"></span><span id="tlSave" role="status" style="margin-left:auto;color:var(--faint);font-size:13px"></span>
+    <header style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;padding:6px 0 16px;border-bottom:2px solid var(--ink)">
+      <div style="flex:1 1 420px;min-width:0">
+        <div class="hand" style="font-size:22px;color:var(--red)">journal entry</div>
+        <h1 id="title" class="serif" style="margin:0;font-weight:600;font-size:52px;line-height:1.02;letter-spacing:-.01em"></h1>
+        <div style="margin-top:8px;font-size:14px;color:var(--sub)"><span id="sub"></span> · <span id="count"></span> comments</div>
       </div>
-      <div id="tlHelp" hidden style="padding:0 20px 14px;font-size:13px;color:var(--muted);line-height:1.55"></div>
-      <div id="rows" style="border-top:1px solid var(--line);max-height:980px;overflow:auto"></div>
-    </aside>
-  </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <button id="prev" type="button" aria-label="Previous song" class="round"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L5 8l7 5zM3 3v10"/></svg></button>
+        <button id="play" type="button" aria-label="Play" style="width:56px;height:56px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;flex:none">
+          <svg id="iconPause" style="display:none" width="20" height="20" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="4" height="14" rx="1"/><rect x="13" y="4" width="4" height="14" rx="1"/></svg>
+          <svg id="iconPlay" style="display:block" width="20" height="20" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M6 3.5v15l12-7.5z"/></svg>
+        </button>
+        <button id="next" type="button" aria-label="Next song" class="round"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l7 5-7 5zM13 3v10"/></svg></button>
+        <span class="mono" style="font-size:15px;min-width:110px;text-align:right"><span id="tText"></span> <span id="tTotal" style="color:var(--faint)"></span></span>
+      </div>
+    </header>
 
-  <footer style="max-width:1440px;margin:0 auto;padding:0 32px 32px;color:var(--faint);font-size:12px;line-height:1.6">
-    Audio, comments, tracklist and waveform are read live from SoundCloud and are not saved here. This site saves only what people typed here: the owner's song scores and any overall notes from reviewers. Owners can delete their data at any time. <a href="/privacy.html">Privacy</a>
-  </footer>
+    <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;padding-top:20px">
+      <main style="flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:28px">
+
+        <section aria-label="Waveform and comments">
+          <div id="now" style="display:flex;align-items:center;gap:12px;min-height:40px"></div>
+          <div style="position:relative;margin-top:8px">
+            <div id="dots" style="position:relative;height:24px"></div>
+            <div class="wavewrap" style="position:relative;height:84px;margin-top:4px;border-bottom:1.5px solid var(--ink)">
+              <div id="lines" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></div>
+              <div id="bars" style="position:absolute;inset:0;display:flex;align-items:center;gap:2px"></div>
+              <div id="playhead" aria-hidden="true" style="position:absolute;left:0;top:-6px;bottom:-2px;width:2px;margin-left:-1px;background:var(--red);pointer-events:none"></div>
+              <input id="seek" class="seek" type="range" min="0" step="1" value="0" aria-label="Seek within the mix">
+            </div>
+            <div id="lane" style="position:relative;height:16px;margin-top:6px"></div>
+          </div>
+
+          <div style="position:relative;margin-top:18px;border-top:1px solid var(--rule);padding-top:20px">
+            <div id="notch" class="notch" aria-hidden="true" style="position:absolute;top:-9px;width:16px;height:16px;margin-left:-8px;background:var(--note);border-left:1px solid var(--rule);border-top:1px solid var(--rule);transform:rotate(45deg)"></div>
+            <div id="cOne"></div>
+            <div id="cAll" hidden style="max-height:520px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px 6px 2px 2px"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap">
+              <div id="pager" style="display:flex;align-items:center;gap:10px">
+                <button type="button" id="cPrev" aria-label="Previous comment" class="round" style="width:36px;height:36px;border-color:var(--rule);font-size:20px;padding-bottom:2px">‹</button>
+                <span id="cPos" class="hand" style="font-size:22px;min-width:64px;text-align:center"></span>
+                <button type="button" id="cNext" aria-label="Next comment" class="round" style="width:36px;height:36px;border-color:var(--rule);font-size:20px;padding-bottom:2px">›</button>
+              </div>
+              <button type="button" id="cMode" class="handlink" aria-pressed="false"></button>
+            </div>
+          </div>
+        </section>
+
+        <section id="noteSection" class="sheet">
+          <div style="display:flex;align-items:baseline;gap:10px">
+            <h2 class="serif" style="margin:0;font-style:italic;font-weight:500;font-size:26px">Overall feedback</h2>
+            <span id="noteFrom" style="font-size:13px;color:var(--sub)"></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:14px;align-items:flex-start">
+            <div style="flex:3 1 340px;min-width:0">
+              <div id="lead" style="display:flex;flex-direction:column;gap:8px"></div>
+              <div id="noteBody" hidden class="serif" style="margin-top:12px;max-width:68ch;font-size:16px;line-height:1.65"></div>
+              <div id="noteToggleWrap" style="margin-top:8px"><button type="button" id="noteToggle" aria-expanded="false" class="handlink">read the rest of the note</button></div>
+            </div>
+            <div id="targets" hidden style="flex:2 1 240px;min-width:0;display:flex;flex-direction:column;gap:16px"></div>
+          </div>
+        </section>
+
+        <section id="shared" hidden class="sheet" style="display:flex;flex-direction:column;gap:16px"></section>
+
+        <section id="panel" hidden class="sheet" style="display:flex;flex-direction:column;gap:18px">
+          <div id="pHead" class="serif" style="font-style:italic;font-weight:500;font-size:26px">Review this mix</div>
+          <div id="pListen" hidden style="font-size:14px;color:var(--sub)">Reviewing? <a href="#">Open the listening view</a>: just the audio, where you are in the mix, and a box that keeps the moment you started writing.</div>
+          <div id="pSign" hidden>
+            <p style="margin:0 0 12px;font-size:14px;line-height:1.55">Sign in with SoundCloud to leave comments under your own name. They appear on the track on SoundCloud too. Nothing is posted until you press the button.</p>
+            <a id="pSignLink" href="#" class="btn fill">Sign in with SoundCloud</a>
+          </div>
+          <div id="pForm" hidden style="display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:14px;color:var(--sub)">Signed in as <b id="pWho" style="color:var(--ink);font-weight:600"></b> · <button type="button" id="pOut" style="border:0;background:none;color:var(--link);padding:0;font-size:14px;text-decoration:underline">sign out</button></div>
+            <div id="cReply" hidden style="font-size:13px;color:var(--pen);background:var(--blue14);border-radius:4px;padding:6px 10px"></div>
+            <label for="cText" style="font-size:14px;font-weight:600">Comment <span class="mono" style="font-weight:400;color:var(--red)">at <span id="cAt">00:00</span></span> <span style="font-weight:400;color:var(--faint)">· uses the playhead time</span></label>
+            <textarea id="cText" rows="3" maxlength="1000" style="width:100%;background:var(--note);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical"></textarea>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="cPost" class="btn fill">Post to SoundCloud</button><span id="cMsg" role="status" style="font-size:14px;color:var(--sub)"></span></div>
+          </div>
+          <div id="pNote" hidden style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--rule);padding-top:16px">
+            <label for="nText" style="font-size:14px;font-weight:600">Your overall note <span style="font-weight:400;color:var(--faint)">· private to the owner of this mix, who can choose to show it. Use **bold** for labels, like **Tech Target:** and **Style Target:**.</span></label>
+            <textarea id="nText" rows="8" maxlength="12000" style="width:100%;background:var(--note);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical"></textarea>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" id="nSave" class="btn fill">Save note</button><span id="nMsg" role="status" style="font-size:14px;color:var(--sub)"></span></div>
+          </div>
+          <div id="pOwner" hidden style="display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--rule);padding-top:16px">
+            <div style="font-size:14px;font-weight:600">Notes from reviewers <span style="font-weight:400;color:var(--faint)">· only you can see these until you choose to show one</span></div>
+            <div id="nList" style="display:flex;flex-direction:column;gap:12px"></div>
+            <label style="font-size:14px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ftOn" style="margin-top:4px"> <span><b style="font-weight:600">Show this journal on the home page as an example.</b> <span style="color:var(--faint)">Visitors see what this page shows anyone: the tracklist, your scores, the SoundCloud comments and any reviewer note you chose to show.</span></span></label>
+            <div style="font-size:14px;font-weight:600">Reviewer link <span style="font-weight:400;color:var(--faint)">· paste this into the homework form. It opens a focused listening view. Anyone with it can comment and write a note.</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rvLink" readonly style="flex:1 1 260px;min-width:0;background:var(--note);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font:13px 'JetBrains Mono',monospace"><button type="button" id="rvCopy" class="btn">Copy</button><button type="button" id="rvNew" class="btn">Make a new link</button></div>
+            <div id="rvMsg" style="font-size:13px;color:var(--sub)"></div>
+          </div>
+        </section>
+
+        <section class="sheet" style="border-top-width:1px;border-top-color:var(--rule)">
+          <iframe id="scframe" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" style="border:0;border-radius:4px"></iframe>
+          <div style="margin-top:6px;font-size:12px;color:var(--faint)"><span id="credit"></span></div>
+        </section>
+      </main>
+
+      <aside style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;border-top:2px solid var(--ink)">
+        <div style="padding:12px 4px 10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--ink)">
+          <h2 class="serif" style="margin:0;font-style:italic;font-weight:500;font-size:26px">Tracklist</h2>
+          <span style="flex:1;font-size:12px;color:var(--sub)">tap a song to jump</span>
+          <span id="tlSave" role="status" style="font-size:13px;color:var(--faint)"></span>
+          <button type="button" id="scoreEye" aria-pressed="false" style="flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid var(--sub);background:transparent;color:var(--sub)"><svg class="eyeOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eyeShut" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span class="hand" style="font-size:18px">scores</span></button>
+        </div>
+        <div id="tlHelp" hidden style="padding:10px 14px;font-size:13px;color:var(--sub);line-height:1.55;border-bottom:1px solid var(--rule2)"></div>
+        <div id="rows" style="max-height:980px;overflow:auto"></div>
+      </aside>
+    </div>
+
+    <footer style="padding:28px 0 32px;color:var(--faint);font-size:12px;line-height:1.6">
+      Audio, comments, tracklist and waveform are read live from SoundCloud and are not saved here. This site saves only what people typed here: the owner's song scores and any overall notes from reviewers. Owners can delete their data at any time. <a href="/privacy.html">Privacy</a>
+    </footer>
+  </div>
 </div>
 
 <script src="https://w.soundcloud.com/player/api.js"></script>
@@ -198,9 +207,9 @@ function boot(D) {
   const SC = D.sc, REC = D.record;
   const TOTAL = Math.max(60, SC.duration || 60);
   const BARS = (SC.bars && SC.bars.length === 170) ? SC.bars : Array.from({ length: 170 }, (_, i) => 40 + Math.round(18 * Math.sin(i / 7)));
-  const OWNER = SC.owner.name, ownerInitial = (OWNER[0] || '?').toUpperCase();
-  const CHK = { 1: '232,80,80', 2: '240,140,50', 3: '235,200,60', 4: '80,190,110', 5: '70,170,230', 6: '110,100,230', 7: '180,100,220' };
-  const rgb = (n) => CHK[n] || '120,125,140';
+  const OWNER = SC.owner.name;
+  const RAMP = { 1: '#E85050', 2: '#F08C32', 3: '#EBC83C', 4: '#50BE6E', 5: '#46AAE6', 6: '#6E64E6', 7: '#B464DC' };
+  const col = (n) => RAMP[n] || 'var(--rule)';
 
   document.title = SC.title + ' · Mix Journal';
   if (PREVIEW) {
@@ -209,7 +218,7 @@ function boot(D) {
   }
   $('title').textContent = SC.title;
   $('sub').textContent = OWNER + ' · ' + fmt(TOTAL);
-  $('ownerAv').textContent = ownerInitial; $('ownerName').textContent = OWNER; $('legendOwner').textContent = OWNER;
+  $('ownerName').textContent = OWNER;
   $('credit').innerHTML = 'Uploaded by ' + esc(OWNER) + ' · audio plays from <a href="' + esc(safeHref(SC.permalink)) + '" target="_blank" rel="noopener">' + esc(SC.title) + ' on SoundCloud</a>';
 
   // songs: from the SoundCloud tracklist, scores from what the maker typed
@@ -222,21 +231,19 @@ function boot(D) {
   const L = sorted.map((s, i) => { const first = seen[s.key] === undefined; if (first) seen[s.key] = i + 1; return { n: i + 1, si: s.si, start: s.start, end: i + 1 < sorted.length ? sorted[i + 1].start : TOTAL, title: s.title, artist: s.artist, score: s.score, ret: first ? 0 : seen[s.key], ts: fmt(s.start) }; });
   const COMMENTS = SC.comments.map((c) => ({ ...c, owner: c.userId === SC.owner.id }));
   const all = COMMENTS.slice().sort((a, b) => a.t - b.t);
-  (function () {
-    const names = [];
-    COMMENTS.forEach((c) => { if (!c.owner && names.indexOf(c.name) < 0) names.push(c.name); });
-    $('legendOthers').textContent = names.length > 3 ? names.slice(0, 3).join(', ') + ' +' + (names.length - 3) : names.join(', ');
-    $('legendOthersWrap').hidden = !names.length;
-  })();
-  const auOf = (c) => c.owner ? { name: OWNER, initial: ownerInitial, bg: 'var(--accent)', fg: 'var(--onaccent)' } : { name: c.name, initial: (c.name[0] || '?').toUpperCase(), bg: 'var(--blue)', fg: 'var(--onblue)' };
+  const nameOf = (c) => c.owner ? OWNER : c.name;
   const songAt = (t) => { let r = L[0]; for (const s of L) { if (s.start <= t) r = s; } return r; };
-  const tagStyle = (n) => 'display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--text);border-radius:999px;padding:3px 10px;background:rgba(' + rgb(n) + ',.35);border:1px solid rgb(' + rgb(n) + ')';
   let T = 0, playing = false, pendingSeek = null, lastSeekAt = 0, widget = null, noteOpen = false, CAN = false;
+  // how comments show: one at a time (a comment comes into view as the playhead gets close) or all of them
+  const LEAD = 60, HOLD = 10;
+  let MODE = 'one';
+  let SHOW_SCORES = true;
+  try { SHOW_SCORES = localStorage.getItem('mr-scores') !== 'off'; } catch (e) { /* storage blocked; scores stay on */ }
 
-  // ----- overall note
+  // ----- overall note: the first paragraph in handwriting, labelled targets on the right, the rest behind a link
   const parseInline = (line) => line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).filter((x) => x !== '').map((x) => {
     if (x.indexOf('**') === 0 && x.length > 4) return '<span style="font-weight:700;color:var(--strong)">' + esc(x.slice(2, -2)) + '</span>';
-    if (x.charAt(0) === '*' && x.length > 2) return '<span style="font-style:italic;color:var(--accent)">' + esc(x.slice(1, -1)) + '</span>';
+    if (x.charAt(0) === '*' && x.length > 2) return '<span style="font-style:italic;color:var(--red)">' + esc(x.slice(1, -1)) + '</span>';
     return '<span>' + esc(x) + '</span>';
   }).join('');
   (function () {
@@ -244,108 +251,149 @@ function boot(D) {
     if (!note) { $('noteSection').hidden = true; return; }
     const lines = note.split('\n'); let i = 0, lead = '';
     while (i < lines.length && lines[i].trim() === '') i++;
-    while (i < lines.length && lines[i].trim() !== '') { lead += '<p class="head" style="margin:0;font-size:26px;line-height:1.35;font-weight:500;letter-spacing:-.01em;color:var(--text)">' + parseInline(lines[i]) + '</p>'; i++; }
-    while (i < lines.length && lines[i].trim() === '') i++;
-    const body = lines.slice(i).map((l) => l.trim() === '' ? '<p style="margin:0;height:12px"></p>' : '<p style="margin:0 0 2px">' + parseInline(l) + '</p>').join('');
+    while (i < lines.length && lines[i].trim() !== '') { lead += '<p class="hand" style="margin:0;font-weight:600;font-size:26px;line-height:1.2;color:var(--pen)">' + esc(lines[i].replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, '$1$2')) + '</p>'; i++; }
+    // pull "**Tech Target:** ..." and "**Style Target:** ..." out to the right-hand column. A label on its own line takes the next line as its text.
+    const rest = lines.slice(i), targets = [], keep = [];
+    for (let k = 0; k < rest.length; k++) {
+      const m = rest[k].trim().match(/^\*\*\s*((?:tech|style|technical)\s+target)\s*:?\s*\*\*\s*:?\s*(.*)$/i);
+      if (!m) { keep.push(rest[k]); continue; }
+      let text = m[2].trim();
+      if (!text) { let j = k + 1; while (j < rest.length && rest[j].trim() === '') j++; if (j < rest.length) { text = rest[j].trim(); k = j; } }
+      targets.push({ label: m[1].toLowerCase().replace('technical', 'tech'), text });
+    }
+    while (keep.length && keep[0].trim() === '') keep.shift();
+    while (keep.length && keep[keep.length - 1].trim() === '') keep.pop();
+    const body = keep.map((l) => l.trim() === '' ? '<p style="margin:0;height:12px"></p>' : '<p style="margin:0 0 2px">' + parseInline(l) + '</p>').join('');
     $('lead').innerHTML = lead; $('noteBody').innerHTML = body;
+    if (targets.length) {
+      $('targets').hidden = false;
+      $('targets').innerHTML = targets.map((x) => '<div style="padding:2px 0 2px 14px;border-left:3px solid var(--margin)"><div class="lbl">' + esc(x.label) + '</div><div style="margin-top:6px;font-size:14px;line-height:1.5">' + parseInline(x.text) + '</div></div>').join('');
+    }
     if (!body) $('noteToggleWrap').hidden = true;
-    $('noteToggle').onclick = () => { noteOpen = !noteOpen; $('noteBody').hidden = !noteOpen; $('noteToggle').textContent = noteOpen ? 'Hide the full note' : 'Read the full note'; $('noteToggle').setAttribute('aria-expanded', String(noteOpen)); };
+    $('noteToggle').onclick = () => { noteOpen = !noteOpen; $('noteBody').hidden = !noteOpen; $('noteToggle').textContent = noteOpen ? 'hide the rest' : 'read the rest of the note'; $('noteToggle').setAttribute('aria-expanded', String(noteOpen)); };
   })();
 
   // ----- static pieces
   $('tTotal').textContent = '/ ' + fmt(TOTAL);
   $('count').textContent = all.length;
-  $('segs').textContent = L.length + (L.length === 1 ? ' segment' : ' segments');
   $('seek').max = TOTAL;
   $('bars').innerHTML = BARS.map((h) => '<div style="flex:1 1 0;min-width:0;border-radius:1px;height:' + h + '%;background:var(--bar)"></div>').join('');
   const barEls = $('bars').children;
-  $('lines').innerHTML = L.slice(1).map((s) => '<div style="position:absolute;top:0;bottom:0;left:' + (s.start / TOTAL * 100) + '%;width:1px;background:var(--wline)"></div>').join('');
-  $('lane').innerHTML = L.map((s) => '<button data-seek="' + s.start + '" title="' + esc(s.n + '. ' + s.title + (s.artist ? ' — ' + s.artist : '')) + '" aria-label="' + esc(s.title) + '"></button>').join('');
+  $('lines').innerHTML = L.slice(1).map((s) => '<div style="position:absolute;top:0;bottom:0;left:' + (s.start / TOTAL * 100) + '%;width:1px;background:var(--rule2)"></div>').join('');
+  $('lane').innerHTML = L.map((s) => '<button type="button" data-seek="' + s.start + '" title="' + esc(s.n + '. ' + s.title + (s.artist ? ' — ' + s.artist : '')) + '" aria-label="' + esc('Song ' + s.n + ', ' + s.title + (s.score ? ', score ' + s.score : '')) + '"></button>').join('');
   const laneEls = Array.from($('lane').children);
-  const laneStyle = (s, isCur) => 'position:absolute;top:0;bottom:0;left:' + (s.start / TOTAL * 100) + '%;width:calc(' + ((s.end - s.start) / TOTAL * 100) + '% - 1px);border:0;padding:0;border-radius:4px;background:rgba(' + rgb(s.score) + ',' + (isCur ? '.6' : '.32') + ');border-top:2px solid ' + (s.ret ? 'var(--blue)' : 'rgb(' + rgb(s.score) + ')');
+  const laneStyle = (s, isCur) => 'position:absolute;top:0;bottom:0;left:' + (s.start / TOTAL * 100) + '%;width:calc(' + ((s.end - s.start) / TOTAL * 100) + '% - 2px);padding:0;border-radius:2px;font-size:10px;font-weight:700;line-height:1;color:#1B160F;overflow:hidden;background:' + col(s.score) + ';border:' + (isCur ? '2px solid var(--ink)' : '1px solid rgba(43,37,32,.25)') + (s.ret ? ';box-shadow:inset 0 2px 0 var(--link)' : '');
 
-  let pinEls = [];
-  function renderPins() {
-  const rowEnd = [-99, -99, -99]; let maxRow = 0;
-  const pinInfo = all.map((c) => { const left = c.t / TOTAL * 100; let r = 0; while (r < 2 && left - rowEnd[r] < 3.2) r++; rowEnd[r] = left; if (r > maxRow) maxRow = r; return { c, left, r }; });
-  $('pins').style.height = (44 + maxRow * 30) + 'px';
-  $('pins').innerHTML = pinInfo.map((p) => {
-    const au = auOf(p.c), song = songAt(p.c.t);
-    return '<button class="pin" data-seek="' + Math.max(0, p.c.t - 5) + '" aria-label="' + esc('Comment by ' + au.name + ' at ' + fmt(p.c.t)) + '" style="position:absolute;top:' + (10 + p.r * 30) + 'px;left:' + p.left + '%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;padding:0;font-size:12px;font-weight:600">' +
-      '<span aria-hidden="true" style="position:absolute;left:50%;top:' + (-10 - p.r * 30) + 'px;height:' + (10 + p.r * 30) + 'px;width:1px;background:var(--wstem)"></span>' + esc(au.initial) +
-      '<span class="tip" style="position:absolute;top:34px;left:' + (p.left > 80 ? '-250px' : (p.left < 20 ? '-10px' : '50%')) + ';' + (p.left >= 20 && p.left <= 80 ? 'transform:translateX(-50%);' : '') + 'width:300px;text-align:left;background:var(--tip);border:1px solid var(--tipline);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px var(--tipshadow);font-weight:400;color:var(--text);z-index:40">' +
-      '<span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px"><b style="color:var(--text);font-weight:600">' + esc(au.name) + '</b> at <span class="mono">' + fmt(p.c.t) + '</span> · #' + song.n + ' ' + esc(song.title) + '</span>' +
-      '<span style="display:block;font-size:14px;line-height:1.45">' + esc(p.c.text) + '</span>' +
-      '</span></button>';
-  }).join('');
-  pinEls = Array.from($('pins').children);
+  // comment dots above the waveform; click one to bring its comment up
+  let dotEls = [];
+  function renderDots() {
+    $('dots').innerHTML = all.map((c) => '<button type="button" data-seek="' + Math.max(0, c.t - LEAD / 2) + '" aria-label="' + esc('Comment by ' + nameOf(c) + ' at ' + fmt(c.t)) + '" title="' + esc(nameOf(c) + ' · ' + fmt(c.t)) + '" style="position:absolute;bottom:0;left:' + (c.t / TOTAL * 100) + '%;width:22px;height:22px;margin-left:-11px;padding:0;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center"><span style="display:block;border-radius:999px"></span></button>').join('');
+    dotEls = Array.from($('dots').children).map((b) => b.firstChild);
   }
-  renderPins();
+  renderDots();
 
   let SCORE_EDIT = false;
-  const CHN = { 1: 'Root', 2: 'Sacral', 3: 'Solar', 4: 'Heart', 5: 'Throat', 6: 'Third eye', 7: 'Crown' };
   let rowEls = [];
   function renderRows() {
     $('rows').innerHTML = L.map((s, i) => {
       const count = all.filter((c) => c.t >= s.start && c.t < s.end).length;
-      const bt = 'border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:flex-start';
-      const chakra = SCORE_EDIT && s.si >= 0
-        ? '<select data-score="' + i + '" aria-label="' + esc('Chakra score for song ' + s.n) + '" style="flex:none;width:96px;height:30px;font:inherit;font-size:13px;background:var(--bg);color:var(--text);border:1px solid var(--line3);border-left:4px solid rgb(' + rgb(s.score) + ');border-radius:8px;padding:0 4px"><option value="0">–</option>' + [1, 2, 3, 4, 5, 6, 7].map((k) => '<option value="' + k + '"' + (s.score === k ? ' selected' : '') + '>' + k + ' ' + CHN[k] + '</option>').join('') + '</select>'
-        : (s.score ? '<span class="mono" style="flex:none;align-self:center;font-size:12px;font-weight:700;color:var(--text);border-radius:999px;padding:2px 10px;background:rgba(' + rgb(s.score) + ',.35);border:1px solid rgb(' + rgb(s.score) + ')">' + s.score + '</span>' : '<span style="flex:none;width:' + (SCORE_EDIT ? 96 : 0) + 'px"></span>');
-      return '<div class="row" style="">' +
-        '<button type="button" data-seek="' + s.start + '" aria-label="' + esc('Song ' + s.n + ', ' + s.title + ', starts at ' + s.ts) + '" style="' + bt + ';flex:none">' +
-        '<span class="mono" style="width:22px;flex:none;font-size:12px;color:var(--faint);text-align:right;padding-top:2px">' + s.n + '</span>' +
-        '<span class="mono" style="width:58px;flex:none;font-size:13px;color:var(--muted);padding-top:1px">' + s.ts + '</span></button>' +
-        chakra +
-        '<button type="button" data-seek="' + s.start + '" aria-label="' + esc('Play from ' + s.title) + '" style="' + bt + ';flex:1;min-width:0">' +
-        '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;line-height:1.3;color:var(--text)">' + esc(s.title) + '</span><span style="display:block;font-size:12px;line-height:1.3;color:var(--muted)">' + esc(s.artist) + '</span>' +
-        (s.ret ? '<span style="display:inline-block;margin-top:4px;font-size:11px;color:var(--bluetext);background:var(--blue14);border-radius:999px;padding:1px 8px">Return of #' + s.ret + '</span>' : '') + '</span>' +
-        (count ? '<span style="flex:none;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--bluetext);background:var(--blue14);border-radius:999px;padding:2px 9px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' + count + '</span>' : '') + '</button></div>';
+      const bt = 'border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:center';
+      const score = SCORE_EDIT && s.si >= 0
+        ? '<select data-score="' + i + '" aria-label="' + esc('Score for song ' + s.n) + '" style="flex:none;width:64px;height:30px;font:inherit;font-size:13px;background:var(--note);color:var(--ink);border:1px solid var(--rule);border-left:4px solid ' + col(s.score) + ';border-radius:4px;padding:0 4px"><option value="0">–</option>' + [1, 2, 3, 4, 5, 6, 7].map((k) => '<option value="' + k + '"' + (s.score === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>'
+        : (s.score && SHOW_SCORES ? '<span class="circle" aria-label="' + esc('Score ' + s.score) + '" style="width:28px;height:28px;font-size:18px;border:2px solid ' + col(s.score) + '">' + s.score + '</span>' : '');
+      return '<div class="row" style="display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border-bottom:1px solid var(--rule2)">' +
+        '<button type="button" data-seek="' + s.start + '" aria-label="' + esc('Song ' + s.n + ', ' + s.title + ', starts at ' + s.ts) + '" style="' + bt + ';flex:1;min-width:0">' +
+        '<span class="mono" style="width:52px;flex:none;font-size:11px;color:var(--sub)">' + s.ts + '</span>' +
+        '<span style="flex:1;min-width:0"><span class="rt" style="display:block;font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + s.n + '. ' + esc(s.title) + '</span>' +
+        (s.artist ? '<span style="display:block;font-size:11px;line-height:1.3;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.artist) + '</span>' : '') +
+        (s.ret ? '<span style="display:inline-block;margin-top:3px;font-size:11px;color:var(--pen);background:var(--blue14);border-radius:999px;padding:1px 8px">Return of #' + s.ret + '</span>' : '') + '</span></button>' +
+        score +
+        '<span aria-label="' + esc(count + (count === 1 ? ' comment' : ' comments')) + '" style="flex:none;width:20px;text-align:right;font-size:12px;font-weight:700;color:var(--link)">' + (count || '') + '</span></div>';
     }).join('');
     rowEls = Array.from($('rows').children);
   }
   renderRows();
-  const rowStyle = (s, isCur) => 'display:flex;align-items:flex-start;gap:10px;width:100%;min-height:52px;padding:10px 20px;border:0;background:rgba(' + rgb(s.score) + ',' + (isCur ? '.26' : '.1') + ');box-shadow:inset 4px 0 0 rgb(' + rgb(s.score) + ')';
+
+  // the scores eye: hides the scores in the tracklist and on the waveform (remembered in this browser)
+  function paintEye() {
+    $('scoreEye').setAttribute('aria-pressed', String(!SHOW_SCORES));
+    $('scoreEye').setAttribute('aria-label', SHOW_SCORES ? 'Hide scores' : 'Show scores'); $('scoreEye').title = SHOW_SCORES ? 'Hide scores' : 'Show scores';
+    $('scoreEye').querySelector('.eyeOpen').style.display = SHOW_SCORES ? '' : 'none'; $('scoreEye').querySelector('.eyeShut').style.display = SHOW_SCORES ? 'none' : '';
+    $('lane').hidden = !SHOW_SCORES;
+  }
+  $('scoreEye').onclick = () => { SHOW_SCORES = !SHOW_SCORES; try { localStorage.setItem('mr-scores', SHOW_SCORES ? 'on' : 'off'); } catch (e) { /* not remembered */ } paintEye(); renderRows(); update(); };
+  paintEye();
 
   $('scframe').title = SC.title + ' on SoundCloud';
-  $('scframe').src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(SC.url) + '&color=%23e8864a&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+  $('scframe').src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(SC.url) + '&color=%232b2520&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+
+  // comment text: timestamps inside it become jump buttons
+  const richText = (text) => text.split(/(\d{1,2}:\d{2}(?::\d{2})?)/).filter((x) => x !== '').map((x) => /^\d{1,2}:\d{2}(?::\d{2})?$/.test(x) ? '<button type="button" class="tsl" data-seek="' + parseTs(x) + '">' + x + '</button>' : '<span>' + esc(x) + '</span>').join('');
+  const who = (c) => '<span class="hand" style="font-weight:700;font-size:22px;line-height:1;color:' + (c.owner ? 'var(--red)' : 'var(--pen)') + ';text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px">' + esc(nameOf(c)) + '</span>';
+  const meta = (c) => '<button type="button" class="mono" data-seek="' + Math.max(0, c.t - 3) + '" aria-label="Jump to ' + fmt(c.t) + '" style="border:0;background:transparent;padding:0;font-size:12px;color:var(--link);text-decoration:underline">' + fmt(c.t) + '</button>' +
+    '<span style="font-size:12px;color:var(--sub)">song ' + songAt(c.t).n + ', ' + esc(songAt(c.t).title) + '</span>';
+  const replyBtn = (c) => CAN ? '<button type="button" class="handlink" data-reply="' + all.indexOf(c) + '" style="font-size:19px;padding:0">reply</button>' : '';
+  const activeIndex = () => { if (!all.length) return -1; const i = all.findIndex((c) => c.t + HOLD >= T); return i < 0 ? all.length - 1 : i; };
+  let lastAllKey = '';
 
   function update() {
-    const cur = songAt(T), nextSong = L[cur.n] || null;
+    const cur = songAt(T);
     $('tText').textContent = fmt(T); $('seek').value = T; $('playhead').style.left = (T / TOTAL * 100) + '%';
-    for (let i = 0; i < barEls.length; i++) barEls[i].style.background = ((i + 0.5) / barEls.length * TOTAL) <= T ? 'var(--accent)' : 'var(--bar)';
-    L.forEach((s, i) => { const isCur = T >= s.start && T < s.end; laneEls[i].style.cssText = laneStyle(s, isCur); rowEls[i].style.cssText = rowStyle(s, isCur); });
-    const upIdx = all.findIndex((c) => c.t >= T - 15);
-    pinEls.forEach((el, i) => { const c = all[i], au = auOf(c), isNext = i === upIdx, past = c.t < T - 15;
-      el.style.background = au.bg; el.style.color = au.fg; el.style.border = '2px solid ' + (isNext ? 'var(--text)' : au.bg);
-      el.style.boxShadow = isNext ? '0 0 0 3px var(--ring)' : 'none'; el.style.zIndex = isNext ? 20 : ''; el.style.opacity = past ? .45 : 1; });
+    for (let i = 0; i < barEls.length; i++) barEls[i].style.background = ((i + 0.5) / barEls.length * TOTAL) <= T ? 'var(--played)' : 'var(--bar)';
+    L.forEach((s, i) => {
+      const isCur = T >= s.start && T < s.end;
+      laneEls[i].style.cssText = laneStyle(s, isCur); laneEls[i].textContent = s.score ? s.score : '';
+      const r = rowEls[i]; r.style.backgroundColor = isCur ? (SHOW_SCORES && s.score ? col(s.score) + '55' : 'var(--curRow)') : '';
+      r.style.boxShadow = 'inset 4px 0 0 ' + (SHOW_SCORES && s.score ? col(s.score) : 'transparent');
+      const t = r.querySelector('.rt'); if (t) t.style.fontWeight = isCur ? '600' : '400';
+    });
     $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); $('iconPause').style.display = playing ? '' : 'none'; $('iconPlay').style.display = playing ? 'none' : '';
 
-    let now = '<div style="min-width:0;flex:1 1 260px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600">Now playing</div>' +
-      '<div class="mono" style="margin-top:6px;font-size:13px;color:var(--muted)">Song ' + cur.n + ' of ' + L.length + (cur.score ? ' · Score ' + cur.score : '') + ' · ' + fmt(T - cur.start) + ' in</div>' +
-      '<div class="head" style="margin-top:2px;font-size:24px;line-height:1.2;font-weight:700">' + esc(cur.title) + '</div>' +
-      (cur.artist ? '<div style="margin-top:2px;font-size:15px;color:var(--muted)">' + esc(cur.artist) + '</div>' : '') +
-      (cur.score ? '<span class="mono" style="' + tagStyle(cur.score) + '">Score ' + cur.score + '</span>' : '') + '</div>';
-    if (nextSong) now += '<div style="min-width:0;flex:0 1 320px;text-align:right;margin-left:auto"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:600">Next in <span class="mono" style="color:var(--text)">' + fmt(nextSong.start - T) + '</span></div>' +
-      '<div style="margin-top:6px;font-size:16px;line-height:1.3;color:var(--text)"><span class="mono" style="color:var(--faint)">#' + nextSong.n + '</span> ' + esc(nextSong.title) + '</div>' +
-      (nextSong.artist ? '<div style="margin-top:2px;font-size:14px;color:var(--muted)">' + esc(nextSong.artist) + '</div>' : '') +
-      (nextSong.score ? '<span class="mono" style="' + tagStyle(nextSong.score) + '">Score ' + nextSong.score + (nextSong.score === cur.score ? ' (same)' : ' next') + '</span>' : '') + '</div>';
-    $('now').innerHTML = now;
+    $('now').innerHTML = (SHOW_SCORES && cur.score ? '<span class="circle" aria-label="' + esc('Score ' + cur.score) + '" style="width:36px;height:36px;font-size:24px;border:3px solid ' + col(cur.score) + '">' + cur.score + '</span>' : '') +
+      '<div style="min-width:0;flex:1"><div style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + cur.n + '. ' + esc(cur.title) + '</div>' +
+      '<div style="font-size:12px;color:var(--sub)">' + (cur.artist ? esc(cur.artist) + ' · ' : '') + fmt(T - cur.start) + ' in</div></div>';
 
-    const ups = all.filter((c) => c.t >= T - 15).slice(0, 3);
-    $('upcoming').innerHTML = ups.length ? ups.map((c, i) => {
-      const d = c.t - T, justNow = d <= 0, au = auOf(c), song = songAt(c.t);
-      const parts = c.text.split(/(\d{1,2}:\d{2}(?::\d{2})?)/).filter((x) => x !== '').map((x) => /^\d{1,2}:\d{2}(?::\d{2})?$/.test(x) ? '<button type="button" class="tsl" data-seek="' + parseTs(x) + '">' + x + '</button>' : '<span>' + esc(x) + '</span>').join('');
-      return '<article style="background:var(--raised);border-radius:14px;padding:14px 16px;border:1px solid ' + (i === 0 ? 'var(--blue)' : 'var(--line2)') + '">' +
-        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;background:' + au.bg + ';color:' + au.fg + ';font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">' + esc(au.initial) + '</span>' +
-        '<b style="font-weight:600;font-size:14px">' + esc(au.name) + '</b>' +
-        '<button type="button" class="mono ghost" data-seek="' + Math.max(0, c.t - 5) + '" aria-label="Jump to ' + fmt(c.t) + '" style="height:32px;padding:0 10px;border-radius:8px;background:var(--btn);border:0;font-size:13px;color:var(--accent)">' + fmt(c.t) + '</button>' +
-        '<span style="font-size:12px;color:var(--muted)">during #' + song.n + ' ' + esc(song.title) + '</span>' +
-        (CAN ? '<button type="button" class="ghost" data-reply="' + all.indexOf(c) + '" style="height:32px;padding:0 10px;border-radius:8px;background:var(--btn);border:0;font-size:13px">Reply</button>' : '') + '<span style="flex:1"></span>' +
-        '<span class="mono" style="font-size:13px;font-weight:700;color:' + (justNow ? 'var(--accent)' : (i === 0 ? 'var(--text)' : 'var(--muted)')) + '">' + (justNow ? 'now' : 'in ' + fmt(d)) + '</span></div>' +
-        '<p style="margin:10px 0 0;font-size:15px;line-height:1.55">' + parts + '</p>' + '</article>';
-    }).join('') : '<div style="color:var(--muted);font-size:14px">No more comments in the rest of the mix.</div>';
+    const ai = activeIndex();
+    dotEls.forEach((d, i) => { const c = all[i], on = i === ai, size = on ? 14 : 8;
+      d.style.width = size + 'px'; d.style.height = size + 'px';
+      d.style.background = on ? 'var(--ink)' : (c.t < T ? 'var(--dotpast)' : (c.owner ? 'var(--red)' : 'var(--dot)'));
+      d.style.boxShadow = on ? '0 0 0 3px #F3D36B' : 'none'; d.parentNode.style.zIndex = on ? 5 : ''; });
+
+    const none = ai < 0;
+    $('cPos').textContent = none ? '' : (ai + 1) + ' of ' + all.length;
+    $('pager').hidden = none || MODE !== 'one';
+    $('cMode').hidden = none;
+    $('cMode').textContent = MODE === 'one' ? 'see all ' + all.length + ' comments' : 'back to one at a time';
+    $('cMode').setAttribute('aria-pressed', String(MODE === 'all'));
+    $('notch').hidden = none || MODE !== 'one';
+    $('cOne').hidden = MODE !== 'one'; $('cAll').hidden = MODE !== 'all';
+    if (none) { $('cOne').innerHTML = '<div style="color:var(--sub);font-size:14px">No comments on this mix yet.</div>'; return; }
+
+    if (MODE === 'one') {
+      const c = all[ai], dt = c.t - T, prox = dt <= 0 ? 1 : Math.max(0, 1 - dt / LEAD), now = dt <= 0;
+      $('notch').style.left = Math.max(2, Math.min(98, c.t / TOTAL * 100)) + '%';
+      $('notch').style.background = now ? 'var(--hl)' : 'var(--note)';
+      $('cOne').innerHTML = '<article class="card" style="position:relative;max-width:620px;background:' + (now ? 'var(--hl)' : 'var(--note)') + ';background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 33px,var(--rule2) 33px,var(--rule2) 34px);border:1px solid ' + (now ? 'var(--hlline)' : 'var(--rule2)') + ';box-shadow:inset 3px 0 0 var(--margin),0 1px 3px rgba(43,37,32,.12);border-radius:2px;padding:14px 18px 16px 26px;opacity:' + (0.6 + 0.4 * prox).toFixed(2) + ';transform:translateY(' + Math.round((1 - prox) * 14) + 'px)">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + who(c) + meta(c) + '<span style="flex:1"></span>' + replyBtn(c) +
+        '<span style="font-size:13px;font-weight:700">' + (now ? 'now' : 'in ' + fmt(dt)) + '</span></div>' +
+        '<div style="height:4px;background:var(--rule2);border-radius:2px;margin-top:10px;overflow:hidden"><div class="prog" style="height:4px;width:' + Math.round(prox * 100) + '%;background:var(--ink);border-radius:2px;transition:width 1s linear"></div></div>' +
+        '<p class="serif" style="margin:10px 0 0;font-size:22px;line-height:34px">' + richText(c.text) + '</p></article>';
+    } else {
+      const key = ai + ':' + all.length + ':' + CAN;
+      if (key === lastAllKey) return;
+      const jump = !lastAllKey; lastAllKey = key;
+      $('cAll').innerHTML = all.map((c, i) => { const on = i === ai, past = c.t < T - HOLD && !on;
+        return '<article style="background:' + (on ? 'var(--hl)' : 'var(--note)') + ';border:1px solid ' + (on ? 'var(--hlline)' : 'var(--rule2)') + ';box-shadow:inset 3px 0 0 var(--margin);border-radius:2px;padding:10px 14px 12px 20px;opacity:' + (past ? '.62' : '1') + '">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + who(c) + meta(c) + '<span style="flex:1"></span>' + replyBtn(c) +
+          '<span style="font-size:12px;font-weight:700">' + (on ? (c.t > T ? 'next' : 'now') : (past ? 'heard' : '')) + '</span></div>' +
+          '<p class="serif" style="margin:6px 0 0;font-size:17px;line-height:1.5">' + richText(c.text) + '</p></article>'; }).join('');
+      const a = $('cAll').children[ai]; if (jump && a) $('cAll').scrollTop = a.offsetTop - $('cAll').offsetTop - 8;
+    }
   }
+
+  $('cPrev').onclick = () => { const ai = activeIndex(); if (ai < 0) return; seek(all[Math.max(0, ai - 1)].t - 3); };
+  $('cNext').onclick = () => { const ai = activeIndex(); if (ai < 0 || ai + 1 >= all.length) return; seek(all[ai + 1].t - LEAD / 2); };
+  $('cMode').onclick = () => { MODE = MODE === 'one' ? 'all' : 'one'; lastAllKey = ''; update(); };
 
   function seek(t) { T = Math.max(0, Math.min(TOTAL, Math.round(t))); lastSeekAt = Date.now(); if (widget) { widget.seekTo(T * 1000); if (!playing) pendingSeek = T; } update(); }
 
@@ -408,7 +456,7 @@ function boot(D) {
       if (role.role === 'owner') { ownerBlock(role); SCORE_EDIT = true; renderRows(); update(); }
     }).catch(() => {});
 
-    // chakra scores save as the owner picks them
+    // scores save as the owner picks them
     let saveTimer = null;
     const saveScores = async () => {
       const scores = Array.from({ length: (SC.songs || []).length }, (_, i) => 0);
@@ -451,7 +499,7 @@ function boot(D) {
         await call('POST', '/comments', { text, seconds: at, replyTo: replied });
         // SoundCloud's comment list can lag behind, so show the new comment now. A reload takes over with SoundCloud's own list.
         all.push({ id: 'new' + Date.now(), t: Math.max(0, Math.round(at)), userId: me.id, name: me.name, handle: me.handle || '', text: (replied ? '@' + replied + ' ' : '') + text, owner: String(me.id) === String(SC.owner.id) });
-        all.sort((a, b) => a.t - b.t); $('count').textContent = all.length; renderPins(); update();
+        all.sort((a, b) => a.t - b.t); $('count').textContent = all.length; renderDots(); update();
         $('cMsg').textContent = 'Posted to SoundCloud at ' + fmt(at) + ' and added here.';
         $('cText').value = ''; lsSet(cKey, ''); setReply(null);
       } catch (e) { failMsg($('cMsg'), e); }

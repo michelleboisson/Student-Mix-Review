@@ -42,8 +42,15 @@ Built and committed on branch `auth`:
 - Home page lets visitors in without an account: "Try it with any mix" opens /try?url=... (any public SoundCloud track in the journal layout, read live, nothing saved, nothing can be posted), and "See some journals" lists entries whose owners ticked "Show this journal on the home page" on their own page (max 6, cards read live, owner-only switch, removed on delete).
 - To do (Michelle): tick the switch on one or two of her own journals so the home page has examples.
 
+## Status (Dec 21)
+- Journal page (view.html) rebuilt in the chosen design, "one comment at a time, journal skin" from the design canvas: paper and ink, serif titles, handwriting for labels only.
+  - Comment dots above the waveform, score strip under it, one comment at a time under the waveform (comes into view as the playhead nears, notch points at its spot), pager "‹ 8 of 22 ›" and a "see all N comments" switch.
+  - Overall feedback: first paragraph in handwriting, rest behind "read the rest of the note"; lines labelled **Tech Target:** / **Style Target:** move to a column on the right.
+  - Tracklist on the right with an eye button that hides scores in the tracklist and on the waveform (remembered per browser). Owner score picker shows plain numbers 1-7.
+  - Dark theme kept (same journal, dark paper). Fraunces and Caveat self-hosted in public/fonts (OFL).
+
 ## Left to do
-- Port the scrapbook design into view.html, then the start page, then a dark theme. Open question: should a sticky click move the playhead? (Default if not decided: no, pins on the waveform do.) Add the Return-of-#n marker arrow.
+- Start page and the reviewer listening view (review.html) in the journal skin. Add the Return-of-#n marker arrow.
 - Official SoundCloud logo and "Connect with SoundCloud" button, used unmodified (Terms). Download from SoundCloud's brand assets; needs Michelle or a file in the project.
 - Owner can set an optional Assignment (fixed list of names). Not started; answer pending.
 - Comment drafts are kept in the browser when sign-in expires. Done in the comment box and note box.
