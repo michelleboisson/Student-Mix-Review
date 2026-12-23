@@ -3,82 +3,399 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mix Journal</title>
+<title>Mix Journal · Mix feedback that stays on the beat</title>
+<meta name="description" content="Mix Journal puts you and your collaborators on the same page as your mix. Every comment lands on the moment it's about.">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-body{margin:0;background:#F3ECDD;color:#2B2520;font:16px/1.65 Inter,system-ui,sans-serif}
-a{color:#2F4C9A}a:hover{color:#B3402A}
+html,body{margin:0;background:#F3ECDD;color:#2B2520;font:16px/1.6 Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#2F4C9A}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+.serif{font-family:Fraunces,Georgia,serif}
 .hand{font-family:Caveat,'Bradley Hand',cursive}
-.brand{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:20px;color:#2B2520;text-decoration:none}
-.btn{display:inline-block;font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:1.5px solid #2B2520;border-radius:999px;padding:0 20px;height:44px;line-height:41px;background:#2B2520;color:#F3ECDD;text-decoration:none}
-.btn:hover{background:#3D352E;color:#F3ECDD}
-.btn.line,button.ghost{background:transparent;color:#2B2520}
-.btn.line:hover,button.ghost:hover{background:#EFE5D1;color:#2B2520}
-.err{color:#B3402A}
-main{max-width:640px;margin:0 auto;padding:40px 24px 64px}
-.top{display:flex;align-items:center;padding-bottom:12px;border-bottom:2px solid #2B2520;margin-bottom:40px}
-h1{font:600 56px/1.02 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
-.tag{font-family:Caveat,'Bradley Hand',cursive;font-weight:700;font-size:30px;line-height:1.1;color:#B3402A;margin:6px 0 18px}
-p{color:#5E5347;margin:0 0 16px}
-ol{color:#2B2520;padding-left:0;margin:0 0 28px;list-style:none;counter-reset:n}
-ol li{counter-increment:n;display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid #E6DCC8;margin:0}
-ol li::before{content:counter(n);font-family:Caveat,'Bradley Hand',cursive;font-weight:700;font-size:24px;line-height:1;color:#22389A;flex:none;width:18px}
-h2{font:italic 500 28px/1.2 Fraunces,Georgia,serif;margin:52px 0 8px;padding-top:16px;border-top:2px solid #2B2520}
-form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
-input[type=url]{flex:1 1 280px;min-width:0;height:44px;border:1px solid #CFC3AB;border-radius:4px;padding:0 14px;font:inherit;font-size:15px;background:#FBF7EE;color:#2B2520}
-input[type=url]:focus-visible,.btn:focus-visible,.card a:focus-visible{outline:2px solid #2F4C9A;outline-offset:2px}
-.cards{display:flex;flex-direction:column;margin-top:12px;border-top:1px solid #CFC3AB}
-.card{display:flex;gap:14px;align-items:center;border-bottom:1px solid #E6DCC8;padding:12px 2px}
-.card img,.card .ph{width:56px;height:56px;border-radius:2px;object-fit:cover;background:#EFE5D1;flex:none;box-shadow:0 1px 3px rgba(43,37,32,.2)}
-.card .t{flex:1;min-width:0}
-.card .t a.open{display:block;font:600 17px/1.3 Fraunces,Georgia,serif;color:#2B2520;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card .t a.open:hover{text-decoration:underline}
-.card .meta{font-size:13px;color:#7A6E5F}
-small{display:block;margin-top:40px;padding-top:14px;border-top:1px solid #CFC3AB;color:#7A6E5F;font-size:13px;line-height:1.6}
+.mono{font-family:'JetBrains Mono',monospace}
+.nav{display:flex;align-items:center;gap:24px;padding:20px 0 14px;border-bottom:2px solid #2B2520}
+.brand{font:italic 500 22px Fraunces,Georgia,serif}
+.nav .links{display:flex;gap:22px;font-size:14px;color:#5E5347;margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:600 15px Inter,sans-serif;border:1.5px solid #2B2520;border-radius:999px;padding:0 22px;height:48px;background:#2B2520;color:#F3ECDD;text-decoration:none;white-space:nowrap}
+.btn.line{background:transparent;color:#2B2520}
+.btn.sm{height:38px;font-size:14px;padding:0 16px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:64px 0 72px}
+.eyebrow{font:700 26px/1 Caveat,cursive;color:#B3402A}
+h1{font:600 64px/1.02 Fraunces,Georgia,serif;letter-spacing:-.015em;margin:10px 0 20px}
+.lede{font-size:19px;line-height:1.55;color:#5E5347;margin:0 0 28px;max-width:30em}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fine{margin-top:16px;font-size:13px;color:#7A6E5F}
+/* the little journal in the hero */
+.page{background:#FBF7EE;border:1px solid #CFC3AB;border-radius:4px;box-shadow:0 18px 40px -18px rgba(43,37,32,.45);padding:22px 22px 20px;transform:rotate(-1.2deg)}
+.page .top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #2B2520;padding-bottom:8px;margin-bottom:14px}
+.page .title{font:600 26px/1 Fraunces,Georgia,serif}
+.now{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.ring{width:32px;height:32px;border-radius:999px;border:3px solid #50BE6E;display:flex;align-items:center;justify-content:center;font:700 20px Caveat,cursive;flex:none}
+.dots{position:relative;height:14px}
+.dots span{position:absolute;bottom:2px;width:8px;height:8px;border-radius:999px;background:#22389A;margin-left:-4px}
+.dots span.past{background:#B7AB95}
+.dots span.on{width:14px;height:14px;background:#2B2520;box-shadow:0 0 0 3px #EBC83C;bottom:0;margin-left:-7px}
+.bars{display:flex;gap:2px;align-items:center;height:64px;border-bottom:1.5px solid #2B2520;position:relative}
+.bars i{flex:1;border-radius:1px;background:#C9BDA5}
+.bars i.p{background:#2B2520}
+.head{position:absolute;top:-4px;bottom:-2px;width:2px;background:#B3402A}
+.lane{display:flex;gap:2px;margin-top:6px}
+.lane b{height:12px;border-radius:2px;font-size:0}
+.card{margin-top:18px;border:1px solid #E6DCC8;border-left:3px solid #E39A8C;background:#FFFDF7;padding:12px 16px 14px;background-image:repeating-linear-gradient(#FFFDF7 0 29px,#E6DCC8 29px 30px)}
+.card .who{display:flex;gap:10px;align-items:baseline;font-size:12px;color:#5E5347}
+.card .who .n{font:700 22px/1 Caveat,cursive;color:#22389A;text-decoration:underline;text-underline-offset:4px}
+.card p{font:400 19px/30px Fraunces,Georgia,serif;margin:6px 0 0}
+.pager{display:flex;align-items:center;gap:10px;margin-top:12px;font:400 17px Fraunces,serif}
+.pager .c{width:30px;height:30px;border:1.5px solid #CFC3AB;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.sticky{position:absolute;right:-18px;bottom:-26px;background:#F7E27A;padding:10px 14px;font:700 22px/1.1 Caveat,cursive;color:#2B2520;transform:rotate(4deg);box-shadow:0 8px 16px -8px rgba(0,0,0,.35);max-width:190px}
+/* sections */
+section{padding:72px 0;border-top:2px solid #2B2520}
+.kick{font:700 24px/1 Caveat,cursive;color:#B3402A;margin-bottom:6px}
+h2{font:italic 500 42px/1.12 Fraunces,Georgia,serif;margin:0 0 14px;letter-spacing:-.01em}
+.sub{color:#5E5347;font-size:17px;max-width:38em;margin:0}
+.before{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px}
+.col h3{font:600 20px Fraunces,serif;margin:0 0 14px}
+.list{border-top:1px solid #CFC3AB}
+.list div{display:flex;gap:14px;padding:14px 2px;border-bottom:1px solid #E6DCC8;font-size:15px}
+.list .x{font:700 22px/1 Caveat,cursive;color:#B3402A;flex:none;width:18px}
+.list .v{font:700 22px/1 Caveat,cursive;color:#22389A;flex:none;width:18px}
+.trunc{font-family:'JetBrains Mono',monospace;font-size:12px;background:#EFE5D1;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px}
+.ben{border-top:1.5px solid #2B2520;padding-top:16px}
+.ben .num{font:700 30px/1 Caveat,cursive;color:#22389A}
+.ben h3{font:600 22px/1.2 Fraunces,serif;margin:6px 0 8px}
+.ben p{margin:0;color:#5E5347;font-size:15px}
+.ben .demo{margin-top:16px;background:#FBF7EE;border:1px solid #E6DCC8;border-radius:4px;padding:12px 14px;font-size:13px}
+.trow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #E6DCC8}
+.trow:last-child{border-bottom:0}
+.trow .t{font-family:'JetBrains Mono',monospace;font-size:11px;color:#7A6E5F;width:40px}
+.trow .s{flex:1}
+.mini{width:24px;height:24px;border-radius:999px;border:2px solid;display:flex;align-items:center;justify-content:center;font:700 16px Caveat,cursive}
+.tgt{border-left:3px solid #E39A8C;padding:2px 0 2px 12px;margin-bottom:10px}
+.tgt:last-child{margin-bottom:0}
+.tgt .l{font:600 17px Fraunces,serif;color:#B3402A}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:36px;counter-reset:n}
+.step{background:#FBF7EE;border:1px solid #CFC3AB;padding:22px 22px 24px;border-radius:4px;position:relative}
+.step .n{font:700 44px/1 Caveat,cursive;color:#B3402A}
+.step h3{font:600 20px/1.25 Fraunces,serif;margin:6px 0 6px}
+.step p{margin:0;font-size:15px;color:#5E5347}
+.maker{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
+.quote{font:500 30px/1.3 Fraunces,Georgia,serif;margin:0}
+.quote em{color:#B3402A}
+.sig{margin-top:16px;font:700 26px Caveat,cursive;color:#22389A}
+.note{background:#FBF7EE;border:1px solid #CFC3AB;padding:24px;border-radius:4px;transform:rotate(.8deg)}
+.note .lead{font:600 26px/1.2 Caveat,cursive;color:#22389A}
+.note .row{display:flex;gap:16px;margin-top:16px}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:28px}
+.q{padding:18px 0;border-bottom:1px solid #E6DCC8}
+.q h3{font:600 18px Fraunces,serif;margin:0 0 6px}
+.q p{margin:0;font-size:15px;color:#5E5347}
+.final{text-align:center;padding:88px 0 96px}
+.final h2{font-size:52px;font-style:normal;font-weight:600}
+.final .sub{margin:0 auto 28px}
+footer{border-top:1px solid #CFC3AB;padding:20px 0 36px;font-size:13px;color:#7A6E5F;display:flex;gap:18px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:36px}
+.bpanel{background:#FFFFFF;border:1px solid #E6DCC8;border-radius:6px;padding:22px 22px 20px;position:relative;overflow:hidden}
+.bpanel.after{background:#FBF7EE;border-color:#CFC3AB}
+.blabel{font:700 22px/1 Caveat,cursive;color:#B3402A}
+.btitle{font:600 24px/1.15 Fraunces,Georgia,serif;margin:6px 0 18px}
+.bwave{position:relative;padding-top:12px}
+.bdots{position:relative;height:10px;margin-bottom:6px}
+.bdots span{position:absolute;top:0;width:7px;height:7px;margin-left:-3px;border-radius:99px;background:#F08C32}
+.bbars,.abars{display:flex;align-items:center;gap:1px;height:60px}
+.bbars i,.abars i{flex:1 1 0;border-radius:1px}
+.bbars i{background:#8E8576}
+.tip{position:absolute;top:-22px;transform:translateX(-12%);background:#2B2520;color:#F3ECDD;font-size:12px;padding:5px 9px;border-radius:6px;white-space:nowrap;opacity:0;animation:tip 9s infinite}
+.t2{animation-delay:3s}.t3{animation-delay:6s}
+@keyframes tip{0%{opacity:0;transform:translate(-12%,6px)}4%,28%{opacity:1;transform:translate(-12%,0)}33%,100%{opacity:0}}
+.chores{display:flex;flex-direction:column;gap:8px;margin-top:26px}
+.chore{background:#F3ECDD;border-radius:6px;padding:9px 12px;font-size:14px;color:#5E5347;position:relative}
+.chore::after{content:"";position:absolute;left:12px;top:50%;height:1.5px;background:#B3402A;width:0;animation:strike 9s infinite}
+.c2::after{animation-delay:.4s}.c3::after{animation-delay:.8s}
+@keyframes strike{0%,30%{width:0}40%,100%{width:calc(100% - 24px)}}
+.clist{margin-top:22px;border-top:1px solid #E6DCC8}
+.clabel{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7A6E5F;margin:10px 0 2px}
+.crow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #F0E9DA;font-size:13px;color:#5E5347}
+.crow .av{width:24px;height:24px;border-radius:99px;flex:none;background:#CFC3AB}
+.crow b{color:#2B2520;font-weight:600}
+.crow .at{font-size:11px;color:#9A8F7E;margin-left:6px}
+.crow .tx{display:block;margin-top:1px;color:#2B2520}
+.awave{position:relative;margin-top:12px}
+.abars i{background:#C9BDA5}
+.aph{position:absolute;top:-6px;bottom:-4px;width:2px;background:#B3402A;left:30%;animation:aph 9s linear infinite}
+@keyframes aph{0%{left:30%}55%{left:62%}100%{left:70%}}
+.adot{position:absolute;top:-16px;width:12px;height:12px;margin-left:-6px;border-radius:99px;background:#22389A;animation:adot 9s infinite}
+@keyframes adot{0%,50%{background:#22389A;box-shadow:none}56%,100%{background:#2B2520;box-shadow:0 0 0 3px #EBC83C}}
+.aplayed{position:absolute;inset:0;clip-path:inset(0 70% 0 0);animation:apl 9s linear infinite}
+.aplayed .abars i{background:#2B2520}
+@keyframes apl{0%{clip-path:inset(0 70% 0 0)}55%{clip-path:inset(0 38% 0 0)}100%{clip-path:inset(0 30% 0 0)}}
+.alane{display:flex;gap:2px;margin-top:8px}
+.alane b{height:10px;border-radius:2px}
+.acard{position:relative;margin-top:18px;animation:acard 9s ease-out infinite}
+@keyframes acard{0%,22%{opacity:.25;transform:translateY(14px)}32%,100%{opacity:1;transform:none}}
+.anotch{position:absolute;top:-7px;width:13px;height:13px;margin-left:-7px;background:#FFFDF7;border-left:1px solid #E6DCC8;border-top:1px solid #E6DCC8;transform:rotate(45deg)}
+.abody{border:1px solid #E6DCC8;border-left:3px solid #E39A8C;background:#FFFDF7;padding:12px 16px 14px;animation:anow 9s infinite}
+@keyframes anow{0%,54%{background:#FFFDF7}58%,100%{background:#FFF3C4}}
+.abody .who{display:flex;gap:10px;align-items:baseline;font-size:12px;color:#5E5347}
+.abody .who .n{font:700 22px/1 Caveat,cursive;color:#22389A;text-decoration:underline;text-underline-offset:4px}
+.astate{margin-left:auto;font-weight:700;color:#2B2520}
+.astate::before{content:"next";animation:st 9s infinite}
+.astate{font-size:0}.astate::before{font-size:12px}
+@keyframes st{0%,54%{content:"next"}56%,100%{content:"now"}}
+.afill{height:3px;background:#E6DCC8;border-radius:2px;margin-top:8px;overflow:hidden}
+.afill i{display:block;height:3px;background:#2B2520;width:0;animation:afill 9s linear infinite}
+@keyframes afill{0%,25%{width:0}55%,100%{width:100%}}
+.abody p{font:400 18px/1.45 Fraunces,Georgia,serif;margin:8px 0 0}
+.atargets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;font-size:13px;opacity:0;animation:atg 9s infinite}
+@keyframes atg{0%,62%{opacity:0;transform:translateY(8px)}70%,100%{opacity:1;transform:none}}
+@media (max-width:760px){.ba{grid-template-columns:1fr}.atargets{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){.aplayed,.tip,.chore::after,.aph,.adot,.acard,.abody,.afill i,.atargets,.astate::before{animation:none}.t1,.atargets{opacity:1}.chore::after{width:calc(100% - 24px)}.afill i{width:100%}}
+/* two comments arriving early, one after the other (10 s loop) */
+.jplayed{position:absolute;inset:0;animation:jpl 14s linear infinite}
+.jplayed .abars i{background:#2B2520}
+@keyframes jpl{0%{clip-path:inset(0 80% 0 0)}57.1%,100%{clip-path:inset(0 32% 0 0)}}
+.jph{position:absolute;top:-6px;bottom:-4px;width:2px;background:#B3402A;animation:jph 14s linear infinite}
+@keyframes jph{0%{left:20%}57.1%,100%{left:68%}}
+.jdot{position:absolute;top:-16px;width:12px;height:12px;margin-left:-6px;border-radius:99px;background:#22389A}
+.jd1{animation:jd1 14s infinite}.jd2{animation:jd2 14s infinite}
+@keyframes jd1{0%,20.7%{background:#22389A;box-shadow:none}22.1%,35.7%{background:#2B2520;box-shadow:0 0 0 3px #EBC83C}37.9%,100%{background:#B7AB95;box-shadow:none}}
+@keyframes jd2{0%,53.6%{background:#22389A;box-shadow:none}55%,100%{background:#2B2520;box-shadow:0 0 0 3px #EBC83C}}
+.jcards{display:grid;margin-top:16px}
+.jc{grid-area:1/1}
+.jc{opacity:0}
+.jc1{animation:jc1 14s ease-out infinite}.jc2{animation:jc2 14s ease-out infinite}
+@keyframes jc1{0%{opacity:0;transform:translateY(12px)}4.3%,34.3%{opacity:1;transform:none}37.9%,100%{opacity:0;transform:translateY(-10px)}}
+@keyframes jc2{0%,37.1%{opacity:0;transform:translateY(12px)}41.4%,94%{opacity:1;transform:none}99%,100%{opacity:0}}
+.jbody{border:1px solid #E6DCC8;border-left:3px solid #E39A8C;background:#FFFDF7;padding:10px 14px 12px}
+.jc1 .jbody{animation:jb1 14s infinite}.jc2 .jbody{animation:jb2 14s infinite}
+@keyframes jb1{0%,20.7%{background:#FFFDF7}22.1%,100%{background:#FFF3C4}}
+@keyframes jb2{0%,53.6%{background:#FFFDF7}55%,100%{background:#FFF3C4}}
+.jbody .who{display:flex;gap:10px;align-items:baseline;font-size:12px;color:#5E5347}
+.jbody .who .n{font:700 22px/1 Caveat,cursive;color:#22389A;text-decoration:underline;text-underline-offset:4px}
+.jbody p{font:400 17px/1.45 Fraunces,Georgia,serif;margin:6px 0 0}
+.jst{margin-left:auto;font-weight:700;color:#2B2520;position:relative;min-width:40px;height:14px;align-self:center;text-align:right}
+.jst span{position:absolute;right:0;top:0;opacity:0}
+.jc1 .s-next{animation:sn1 14s infinite}.jc1 .s-now{animation:sw1 14s infinite}.jc1 .s-heard{animation:sh1 10s infinite;color:#7A6E5F}
+@keyframes sn1{0%,20.7%{opacity:1}21.4%,100%{opacity:0}}
+@keyframes sw1{0%,20.7%{opacity:0}21.4%,100%{opacity:1}}
+@keyframes sh1{0%,75%{opacity:0}76%,100%{opacity:1}}
+.jc2 .s-next{animation:sn2 14s infinite}.jc2 .s-now{animation:sw2 14s infinite}
+@keyframes sn2{0%,53.6%{opacity:1}54.3%,100%{opacity:0}}
+@keyframes sw2{0%,53.6%{opacity:0}54.3%,100%{opacity:1}}
+.atargets{animation-name:atg2;animation-duration:14s;margin-top:10px}
+.anote{opacity:0;animation:atg2 14s infinite}
+.anote .alead,.anote .atargets{opacity:1 !important;animation:none !important}
+.alead{margin-top:18px}
+.alead .al{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7A6E5F}
+.alead .lt{font:600 23px/1.2 Caveat,cursive;color:#22389A;margin-top:4px}
+@media (prefers-reduced-motion: reduce){.anote{animation:none;opacity:1}}
+@keyframes atg2{0%,57%{opacity:0;transform:translateY(8px)}62%,94%{opacity:1;transform:none}99%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.jplayed,.jph,.jdot,.jc,.jbody,.jst span{animation:none}.jc1,.jc1 .s-now{opacity:1}.jph{left:45%}.jplayed{clip-path:inset(0 55% 0 0)}}
+@media (max-width:760px){
+ .wrap{padding:0 20px}
+ .nav .links{display:none}
+ .nav .btn{margin-left:auto}
+ .hero{grid-template-columns:1fr;gap:40px;padding:36px 0 56px}
+ h1{font-size:42px}
+ .lede{font-size:17px}
+ .page{transform:none}
+ .sticky{position:relative;right:auto;bottom:auto;margin:-14px 0 0 auto;font-size:19px}
+ section{padding:52px 0}
+ h2{font-size:32px}
+ .before,.grid,.steps,.maker,.faq{grid-template-columns:1fr;gap:24px}
+ .final{padding:60px 0 72px}
+ .final h2{font-size:36px}
+ .quote{font-size:24px}
+}
+[hidden]{display:none!important}
+.nav .links a{color:#5E5347;text-decoration:none}.nav .links a:hover{color:#B3402A}
+.btn:hover{background:#3D352E;color:#F3ECDD}.btn.line:hover{background:#EFE5D1;color:#2B2520}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2F4C9A;outline-offset:2px}
+button.btn{cursor:pointer}
+#tryForm{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:620px;margin:22px auto 0}
+#tryForm input{flex:1 1 300px;min-width:0;height:48px;border:1px solid #CFC3AB;border-radius:999px;padding:0 18px;font:inherit;font-size:15px;background:#FBF7EE;color:#2B2520}
+.err{color:#B3402A;font-size:14px;margin:12px 0 0}
+footer{flex-direction:column;gap:8px}
+footer .frow{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+footer a{color:#7A6E5F}
+footer .fine{margin:0;font-size:12px}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main>
-<div class="top"><span class="brand">Mix Journal</span></div>
-<h1>Mix Journal</h1>
-<div class="tag">Notes where they happen.</div>
-<p>A place to read feedback on your DJ mixes, score each song, and reply to your reviewers.</p>
-<ol>
-<li>Post your mix on SoundCloud and put the tracklist in the description.</li>
-<li>Sign in here and open the mix.</li>
-<li>Score the songs and copy your reviewer link into the homework form.</li>
-</ol>
-<div id="go"><a class="btn" href="/api/auth/login?next=/mixes.html">Sign in with SoundCloud</a></div>
+<div class="wrap">
+<div class="nav">
+<span class="brand">My Mix Journal</span>
+<div class="links"><a href="#why">Why</a><a href="#how">How it works</a><a href="#faq">Questions</a></div>
+<a class="btn sm go" href="/api/auth/login?next=/mixes.html">Start your journal</a>
+</div>
 
-<section id="examples" hidden>
-<h2>See some journals</h2>
-<p>Mixes from students who chose to share their journal. Open one to see the tracklist, scores and timestamped comments together.</p>
-<div class="cards" id="cards"></div>
+<div class="hero">
+<div>
+<div class="eyebrow">Notes where they happen.</div>
+<h1>Mix feedback that stays on the beat</h1>
+<p class="lede">Mix Journal puts you and your collaborators on the same page as your music set recording. Feedback is clearer, the conversation stays in time, and your skills and output improve over time.</p>
+<div class="ctas">
+<a class="btn go" href="/api/auth/login?next=/mixes.html">Start your journal</a>
+<a class="btn line" id="example" href="#try" hidden>See an example</a>
+<a class="btn line" id="heroTry" href="#try">Try it with any mix</a>
+</div>
+
+</div>
+
+<div style="position:relative">
+<div class="page">
+<div class="top"><span class="title">Open Decks Night Prep</span><span class="hand" style="font-size:20px;color:#B3402A">journal entry</span></div>
+<div class="now"><span class="ring">4</span><div><div style="font-size:14px;font-weight:600">7. Golden Hour</div><div style="font-size:12px;color:#5E5347">Kolsch · 00:40 in</div></div><span class="mono" style="margin-left:auto;font-size:13px">27:20 / 55:00</span></div>
+<div class="dots"><span class="past" style="left:4%"></span><span class="past" style="left:10%"></span><span class="past" style="left:17%"></span><span class="past" style="left:25%"></span><span class="past" style="left:33%"></span><span class="on" style="left:49%"></span><span style="left:58%"></span><span style="left:66%"></span><span style="left:74%"></span><span style="left:84%"></span><span style="left:92%"></span></div>
+<div class="bars">
+<i class="p" style="height:62%"></i><i class="p" style="height:70%"></i><i class="p" style="height:55%"></i><i class="p" style="height:80%"></i><i class="p" style="height:66%"></i><i class="p" style="height:48%"></i><i class="p" style="height:58%"></i><i class="p" style="height:72%"></i><i class="p" style="height:84%"></i><i class="p" style="height:64%"></i><i class="p" style="height:42%"></i><i class="p" style="height:38%"></i><i class="p" style="height:52%"></i><i class="p" style="height:61%"></i><i class="p" style="height:70%"></i><i class="p" style="height:78%"></i><i class="p" style="height:86%"></i><i class="p" style="height:74%"></i><i class="p" style="height:60%"></i><i class="p" style="height:66%"></i><i class="p" style="height:80%"></i><i class="p" style="height:90%"></i><i class="p" style="height:76%"></i><i class="p" style="height:64%"></i>
+<i style="height:52%"></i><i style="height:46%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:72%"></i><i style="height:60%"></i><i style="height:54%"></i><i style="height:68%"></i><i style="height:80%"></i><i style="height:88%"></i><i style="height:78%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:56%"></i><i style="height:64%"></i><i style="height:74%"></i><i style="height:82%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:50%"></i><i style="height:62%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:52%"></i>
+<span class="head" style="left:49%"></span>
+</div>
+<div class="lane"><b style="flex:6;background:#F08C32"></b><b style="flex:5;background:#E85050"></b><b style="flex:6;background:#F08C32"></b><b style="flex:6;background:#EBC83C"></b><b style="flex:5;background:#EBC83C"></b><b style="flex:6;background:#50BE6E"></b><b style="flex:6;background:#50BE6E;outline:2px solid #2B2520"></b><b style="flex:5;background:#46AAE6"></b><b style="flex:6;background:#50BE6E"></b><b style="flex:6;background:#6E64E6"></b><b style="flex:5;background:#6E64E6"></b><b style="flex:6;background:#B464DC"></b></div>
+<div class="card">
+<div class="who"><span class="n">Jess</span><span class="mono" style="color:#2F4C9A;text-decoration:underline">27:20</span><span>song 7, Golden Hour</span><span style="margin-left:auto;font-weight:700;color:#2B2520">now</span></div>
+<p>Phrase-matched beautifully. This is the moment the room would notice.</p>
+</div>
+<div class="pager"><span class="c">‹</span><span>8 of 15</span><span class="c">›</span><span style="margin-left:auto;font-size:15px;border-bottom:1.5px solid #CFC3AB">see all 15 comments</span></div>
+</div>
+<div class="sticky">the full comment shows in the moment it references.</div>
+</div>
+</div>
+</div>
+
+<section id="why">
+<div class="wrap">
+<div class="kick">the problem</div>
+<h2>Feedback shouldn’t be a scavenger hunt.</h2>
+<p class="sub">You put hours into a recording. Then the notes arrive in pieces.</p>
+<div class="ba">
+<div class="bpanel">
+<div class="blabel">how it usually arrives</div>
+<h3 class="btitle">Sasha left 22 comments.</h3>
+<div class="bwave">
+<div class="bdots"><span style="left:3%"></span><span style="left:9%"></span><span style="left:13%"></span><span style="left:18%"></span><span style="left:22%"></span><span style="left:27%"></span><span style="left:30%"></span><span style="left:34%"></span><span style="left:39%"></span><span style="left:44%"></span><span style="left:47%"></span><span style="left:51%"></span><span style="left:55%"></span><span style="left:59%"></span><span style="left:63%"></span><span style="left:66%"></span><span style="left:70%"></span><span style="left:74%"></span><span style="left:79%"></span><span style="left:84%"></span><span style="left:88%"></span><span style="left:92%"></span></div>
+<div class="bbars"><i style="height:8px"></i><i style="height:8px"></i><i style="height:21px"></i><i style="height:20px"></i><i style="height:21px"></i><i style="height:21px"></i><i style="height:27px"></i><i style="height:21px"></i><i style="height:25px"></i><i style="height:31px"></i><i style="height:42px"></i><i style="height:54px"></i><i style="height:56px"></i><i style="height:13px"></i><i style="height:8px"></i><i style="height:53px"></i><i style="height:56px"></i><i style="height:56px"></i><i style="height:56px"></i><i style="height:17px"></i><i style="height:31px"></i><i style="height:30px"></i><i style="height:27px"></i><i style="height:30px"></i><i style="height:34px"></i><i style="height:35px"></i><i style="height:31px"></i><i style="height:21px"></i><i style="height:34px"></i><i style="height:8px"></i><i style="height:38px"></i><i style="height:37px"></i><i style="height:35px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:17px"></i><i style="height:13px"></i><i style="height:15px"></i><i style="height:24px"></i><i style="height:16px"></i><i style="height:23px"></i><i style="height:35px"></i><i style="height:37px"></i><i style="height:32px"></i><i style="height:37px"></i><i style="height:36px"></i><i style="height:15px"></i><i style="height:39px"></i><i style="height:37px"></i><i style="height:37px"></i><i style="height:34px"></i><i style="height:38px"></i><i style="height:21px"></i><i style="height:25px"></i><i style="height:24px"></i><i style="height:23px"></i><i style="height:26px"></i><i style="height:29px"></i><i style="height:29px"></i><i style="height:25px"></i><i style="height:27px"></i><i style="height:27px"></i><i style="height:16px"></i><i style="height:21px"></i><i style="height:23px"></i><i style="height:20px"></i><i style="height:25px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:30px"></i><i style="height:25px"></i><i style="height:35px"></i><i style="height:8px"></i><i style="height:26px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:22px"></i><i style="height:27px"></i><i style="height:35px"></i></div>
+<div class="tip t1" style="left:22%">around 9:20 the blend gets m…</div>
+<div class="tip t2" style="left:48%">watch the gain here, the mas…</div>
+<div class="tip t3" style="left:70%">this jump feels early, try o…</div>
+</div>
+<div class="clist">
+<div class="clabel">22 comments</div>
+<div class="crow"><span class="av" style="background:#E39A8C"></span><span><b>Sasha</b><span class="at">at 31:45</span><span class="tx">Watch the gain here, the master is clipping for about 8 bars.</span></span></div>
+<div class="crow"><span class="av" style="background:#9FB3D9"></span><span><b>Dev</b><span class="at">at 28:20</span><span class="tx">I'm craving more energy in the 3s.</span></span></div>
+<div class="crow"><span class="av" style="background:#E39A8C"></span><span><b>Sasha</b><span class="at">at 27:20</span><span class="tx">Phrase-matched beautifully. This is the moment the room would notice.</span></span></div>
+</div>
+<div class="chores">
+<div class="chore c1">scroll to find the full comment</div>
+<div class="chore c2">guess which moment it is meant for</div>
+<div class="chore c3">dig up the overall note in another chat</div>
+</div>
+</div>
+<div class="bpanel after">
+<div class="blabel" style="color:#22389A">in Mix Journal</div>
+<h3 class="btitle">Each note arrives right where it happens.</h3>
+<div class="awave">
+<div class="abars"><i style="height:8px"></i><i style="height:8px"></i><i style="height:21px"></i><i style="height:20px"></i><i style="height:21px"></i><i style="height:21px"></i><i style="height:27px"></i><i style="height:21px"></i><i style="height:25px"></i><i style="height:31px"></i><i style="height:42px"></i><i style="height:54px"></i><i style="height:56px"></i><i style="height:13px"></i><i style="height:8px"></i><i style="height:53px"></i><i style="height:56px"></i><i style="height:56px"></i><i style="height:56px"></i><i style="height:17px"></i><i style="height:31px"></i><i style="height:30px"></i><i style="height:27px"></i><i style="height:30px"></i><i style="height:34px"></i><i style="height:35px"></i><i style="height:31px"></i><i style="height:21px"></i><i style="height:34px"></i><i style="height:8px"></i><i style="height:38px"></i><i style="height:37px"></i><i style="height:35px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:17px"></i><i style="height:13px"></i><i style="height:15px"></i><i style="height:24px"></i><i style="height:16px"></i><i style="height:23px"></i><i style="height:35px"></i><i style="height:37px"></i><i style="height:32px"></i><i style="height:37px"></i><i style="height:36px"></i><i style="height:15px"></i><i style="height:39px"></i><i style="height:37px"></i><i style="height:37px"></i><i style="height:34px"></i><i style="height:38px"></i><i style="height:21px"></i><i style="height:25px"></i><i style="height:24px"></i><i style="height:23px"></i><i style="height:26px"></i><i style="height:29px"></i><i style="height:29px"></i><i style="height:25px"></i><i style="height:27px"></i><i style="height:27px"></i><i style="height:16px"></i><i style="height:21px"></i><i style="height:23px"></i><i style="height:20px"></i><i style="height:25px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:30px"></i><i style="height:25px"></i><i style="height:35px"></i><i style="height:8px"></i><i style="height:26px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:22px"></i><i style="height:27px"></i><i style="height:35px"></i></div>
+<div class="jplayed"><div class="abars"><i style="height:8px"></i><i style="height:8px"></i><i style="height:21px"></i><i style="height:20px"></i><i style="height:21px"></i><i style="height:21px"></i><i style="height:27px"></i><i style="height:21px"></i><i style="height:25px"></i><i style="height:31px"></i><i style="height:42px"></i><i style="height:54px"></i><i style="height:56px"></i><i style="height:13px"></i><i style="height:8px"></i><i style="height:53px"></i><i style="height:56px"></i><i style="height:56px"></i><i style="height:56px"></i><i style="height:17px"></i><i style="height:31px"></i><i style="height:30px"></i><i style="height:27px"></i><i style="height:30px"></i><i style="height:34px"></i><i style="height:35px"></i><i style="height:31px"></i><i style="height:21px"></i><i style="height:34px"></i><i style="height:8px"></i><i style="height:38px"></i><i style="height:37px"></i><i style="height:35px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:17px"></i><i style="height:13px"></i><i style="height:15px"></i><i style="height:24px"></i><i style="height:16px"></i><i style="height:23px"></i><i style="height:35px"></i><i style="height:37px"></i><i style="height:32px"></i><i style="height:37px"></i><i style="height:36px"></i><i style="height:15px"></i><i style="height:39px"></i><i style="height:37px"></i><i style="height:37px"></i><i style="height:34px"></i><i style="height:38px"></i><i style="height:21px"></i><i style="height:25px"></i><i style="height:24px"></i><i style="height:23px"></i><i style="height:26px"></i><i style="height:29px"></i><i style="height:29px"></i><i style="height:25px"></i><i style="height:27px"></i><i style="height:27px"></i><i style="height:16px"></i><i style="height:21px"></i><i style="height:23px"></i><i style="height:20px"></i><i style="height:25px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:30px"></i><i style="height:25px"></i><i style="height:35px"></i><i style="height:8px"></i><i style="height:26px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:22px"></i><i style="height:27px"></i><i style="height:35px"></i></div></div>
+<div class="jph"></div>
+<span class="jdot jd1" style="left:38%"></span>
+<span class="jdot jd2" style="left:66%"></span>
+</div>
+<div class="alane"><b style="flex:6;background:#F08C32"></b><b style="flex:5;background:#E85050"></b><b style="flex:6;background:#F08C32"></b><b style="flex:6;background:#EBC83C"></b><b style="flex:5;background:#EBC83C"></b><b style="flex:6;background:#50BE6E"></b><b style="flex:6;background:#50BE6E"></b><b style="flex:5;background:#46AAE6"></b><b style="flex:6;background:#50BE6E"></b><b style="flex:6;background:#6E64E6"></b></div>
+<div class="jcards">
+<div class="jc jc1">
+<div class="jbody">
+<div class="who"><span class="n">Jess</span><span class="mono" style="color:#2F4C9A;text-decoration:underline">17:40</span><span>song 5, Midnight Drive</span><span class="jst"><span class="s-next">next</span><span class="s-now">now</span></span></div>
+<p>Good restraint. The EQ is doing the work instead of the fader.</p>
+</div>
+</div>
+<div class="jc jc2">
+<div class="jbody">
+<div class="who"><span class="n">Jess</span><span class="mono" style="color:#2F4C9A;text-decoration:underline">31:45</span><span>song 8, Higher Ground</span><span class="jst"><span class="s-next">next</span><span class="s-now">now</span></span></div>
+<p>Watch the gain here. The master clips for about 8 bars, so ride the channel down before the drop.</p>
+</div>
+</div>
+</div>
+<div class="anote">
+<div class="alead"><div class="al">overall note from Jess</div><div class="lt">You told a real story with this one. The first half stays patient, and the climb feels earned.</div></div>
+<div class="atargets"><div class="tgt"><div class="l">tech target</div>Ride the gain before the drop.</div><div class="tgt"><div class="l">style target</div>Hold each score for two songs.</div></div>
+</div>
+<div style="margin-top:10px;font-size:12px;color:#7A6E5F">Sample notes for illustration.</div>
+</div>
+</div>
+</div>
 </section>
 
-<section id="try">
-<h2>Try it with any mix</h2>
-<p>No account needed. Paste a link to any public mix on SoundCloud and see it laid out as a journal. Nothing is saved.</p>
+<section id="how">
+<div class="wrap">
+<div class="kick">how it works</div>
+<h2>Three steps, and your mix becomes a journal.</h2>
+<div class="steps">
+<div class="step"><div class="n">1</div><h3>Sign in and pick a mix</h3><p>The mixes you already post show up. Choose one and it opens as a journal page, with every comment on its moment.</p></div>
+<div class="step"><div class="n">2</div><h3>Score your songs</h3><p>Give each track a score from 1 to 7, so your collaborators hear what you meant the set to do, and can tell you where it landed.</p></div>
+<div class="step"><div class="n">3</div><h3>Share your link</h3><p>Send the link to your teacher or anyone you trust. Their notes land right where they happen.</p></div>
+</div>
+</div>
+</section>
+
+<section id="faq">
+<div class="wrap">
+<div class="kick">questions</div>
+<h2>Good to know</h2>
+<div class="faq">
+<div class="q"><h3>Does this replace my current music sharing platform?</h3><p>No. You continue to upload your audio file and tracklist to a platform, like SoundCloud. You write and collect comments there. Mix Journal is a design layer that makes the feedback easier to understand.</p></div>
+<div class="q"><h3>Will it post anything without me?</h3><p>Never. While you can post comments from here to the music sharing platform, this requires an explicit action from you.</p></div>
+<div class="q"><h3>Do I upload my mix here?</h3><p>No. Your mix stays where you posted it, on a music sharing platform, like SoundCloud. Mix Journal reads it live and links back to it.</p></div>
+<div class="q"><h3>What gets saved?</h3><p>Only what you enter here: your song scores and any overall notes. These are optional and you can delete this data any time. Note that your mix, comments, and description all live on your music sharing platform. We only read and reformat that data.</p></div>
+<div class="q"><h3>Who can see my journal?</h3><p>Anyone with the link can read it. Reviewers’ overall notes stay private until you choose to show one.</p></div>
+<div class="q"><h3>What does it cost?</h3><p>It’s free. Open any of your mixes and see it as a journal in a minute.</p></div>
+</div>
+</div>
+</section>
+
+<section id="try" class="final">
+<div class="wrap">
+<div class="eyebrow">your next mix deserves better notes</div>
+<h2>See your feedback where it happens.</h2>
+<p class="sub">Open your latest mix as a journal.</p>
+<div class="ctas" style="justify-content:center"><a class="btn go" href="/api/auth/login?next=/mixes.html">Start your journal</a></div>
 <form id="tryForm">
-<input type="url" id="tryUrl" name="url" required placeholder="https://soundcloud.com/artist/mix-name" aria-label="Link to a public SoundCloud mix">
-<button class="btn line" type="submit">Open as a journal</button>
+<input type="url" id="tryUrl" name="url" required placeholder="Paste a link to any public mix" aria-label="Link to a public SoundCloud mix">
+<button class="btn line" type="submit">Try it with any mix</button>
 </form>
 <p id="tryErr" class="err" role="status" hidden></p>
+<p id="signinErr" class="err" role="status" hidden></p>
+</div>
 </section>
-<small>Mix Journal reads your public tracks and comments live from SoundCloud and posts nothing unless you press a button. It is not made by or endorsed by SoundCloud. <a href="/privacy.html">Privacy</a></small>
-</main>
+
+<footer class="wrap"><div class="frow"><span class="brand" style="font-size:16px">Mix Journal</span><a href="/privacy.html">Privacy</a><span>Made with love by Michelle Boisson</span></div><div class="fine">Mix Journal reads your public tracks and comments live from SoundCloud and posts nothing unless you press a button. It is not made by or endorsed by SoundCloud.</div></footer>
 <script>
 (function () {
-  var go = document.getElementById('go');
+  // signed in already? every "Start your journal" button goes straight to My journals
+  fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.user) return;
+    document.querySelectorAll('a.go').forEach(function (a) { a.href = '/mixes.html'; a.textContent = 'My journals'; });
+  }).catch(function () { /* stay on sign-in */ });
+
   var flag = new URLSearchParams(location.search).get('signin');
   if (flag) {
-    var p = document.createElement('p'); p.className = 'err';
-    p.textContent = flag === 'cancelled' ? 'Sign-in was cancelled.' : 'Sign-in did not work. Please try again.';
-    go.parentNode.insertBefore(p, go);
+    var se = document.getElementById('signinErr');
+    se.hidden = false;
+    se.textContent = flag === 'cancelled' ? 'Sign-in was cancelled.' : 'Sign-in did not work. Please try again.';
+    document.getElementById('try').scrollIntoView();
   }
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var safeSc = function (u) { return /^https:\/\/(www\.)?soundcloud\.com\//.test(u) ? u : 'https://soundcloud.com'; };
-  var safeImg = function (u) { return /^https:\/\/([a-z0-9-]+\.)*sndcdn\.com\//.test(u || '') ? u : ''; };
+
+  // "See an example" opens a journal its owner chose to show on the home page
+  fetch('/api/featured').then(function (r) { return r.ok ? r.json() : { journals: [] }; }).then(function (j) {
+    var first = (j.journals || [])[0];
+    if (!first || !/^\/p\/[A-Za-z0-9_-]+$/.test(first.path || '')) return;
+    var ex = document.getElementById('example');
+    ex.href = first.path; ex.hidden = false; document.getElementById('heroTry').hidden = true;
+  }).catch(function () { /* no example to show */ });
 
   // paste any public mix: opens the preview page, which reads it live and saves nothing
   document.getElementById('tryForm').onsubmit = function (e) {
@@ -90,27 +407,9 @@ small{display:block;margin-top:40px;padding-top:14px;border-top:1px solid #CFC3A
     err.hidden = true;
     location.href = '/try?url=' + encodeURIComponent(v);
   };
-
-  // example journals, chosen by their owners
-  fetch('/api/featured').then(function (r) { return r.ok ? r.json() : { journals: [] }; }).then(function (j) {
-    var list = (j.journals || []);
-    if (!list.length) return;
-    document.getElementById('cards').innerHTML = list.map(function (c) {
-      var img = safeImg(c.artwork);
-      var bits = [Math.round((c.duration || 0) / 60) + ' min'];
-      if (c.songs) bits.push(c.songs + ' songs');
-      if (c.comments) bits.push(c.comments + ' comments');
-      return '<div class="card">' + (img ? '<img alt="" src="' + esc(img) + '">' : '<span class="ph"></span>') +
-        '<div class="t"><a class="open" href="' + esc(c.path) + '">' + esc(c.title) + '</a>' +
-        '<div class="meta">by ' + esc(c.uploader) + ' · ' + esc(bits.join(' · ')) + ' · <a href="' + esc(safeSc(c.permalink)) + '" target="_blank" rel="noopener">on SoundCloud</a></div></div>' +
-        '<a class="btn line" style="height:36px;line-height:33px;font-size:14px;padding:0 14px" href="' + esc(c.path) + '">Open</a></div>';
-    }).join('');
-    document.getElementById('examples').hidden = false;
-  }).catch(function () { /* no examples to show */ });
-
-  fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
-    if (j.user) go.innerHTML = '<a class="btn" href="/mixes.html">My journals</a>';
-  }).catch(function () { /* stay on the sign-in button */ });
+  document.querySelectorAll('a[href="#try"]').forEach(function (a) {
+    a.addEventListener('click', function () { setTimeout(function () { document.getElementById('tryUrl').focus({ preventScroll: true }); }, 400); });
+  });
 })();
 </script>
 </body>
