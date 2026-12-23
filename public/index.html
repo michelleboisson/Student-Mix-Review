@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mix Journal · Mix feedback that stays on the beat</title>
-<meta name="description" content="Mix Journal puts you and your collaborators on the same page as your mix. Every comment lands on the moment it's about.">
+<meta name="description" content="Mix Journal puts you and your collaborators on the same page as your SoundCloud mix. Every comment lands on the moment it's about.">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 html,body{margin:0;background:#F3ECDD;color:#2B2520;font:16px/1.6 Inter,system-ui,sans-serif}
@@ -236,7 +236,7 @@ html{scroll-behavior:smooth}
 <div>
 <div class="eyebrow">Notes where they happen.</div>
 <h1>Mix feedback that stays on the beat</h1>
-<p class="lede">Mix Journal puts you and your collaborators on the same page as your music set recording. Feedback is clearer, the conversation stays in time, and your skills and output improve over time.</p>
+<p class="lede">Mix Journal puts you and your collaborators on the same page as your SoundCloud mix. Feedback is clearer, the conversation stays in time, and your skills and output improve over time.</p>
 <div class="ctas">
 <a class="btn go" href="/api/auth/login?next=/mixes.html">Start your journal</a>
 <a class="btn line" id="example" href="#try" hidden>See an example</a>
@@ -335,7 +335,7 @@ html{scroll-behavior:smooth}
 <div class="kick">how it works</div>
 <h2>Three steps, and your mix becomes a journal.</h2>
 <div class="steps">
-<div class="step"><div class="n">1</div><h3>Sign in and pick a mix</h3><p>The mixes you already post show up. Choose one and it opens as a journal page, with every comment on its moment.</p></div>
+<div class="step"><div class="n">1</div><h3>Sign in and pick a mix</h3><p>Sign in with SoundCloud and your public mixes show up. Choose one and it opens as a journal page, with every comment on its moment.</p></div>
 <div class="step"><div class="n">2</div><h3>Score your songs</h3><p>Give each track a score from 1 to 7, so your collaborators hear what you meant the set to do, and can tell you where it landed.</p></div>
 <div class="step"><div class="n">3</div><h3>Share your link</h3><p>Send the link to your teacher or anyone you trust. Their notes land right where they happen.</p></div>
 </div>
@@ -347,10 +347,10 @@ html{scroll-behavior:smooth}
 <div class="kick">questions</div>
 <h2>Good to know</h2>
 <div class="faq">
-<div class="q"><h3>Does this replace my current music sharing platform?</h3><p>No. You continue to upload your audio file and tracklist to a platform, like SoundCloud. You write and collect comments there. Mix Journal is a design layer that makes the feedback easier to understand.</p></div>
-<div class="q"><h3>Will it post anything without me?</h3><p>Never. While you can post comments from here to the music sharing platform, this requires an explicit action from you.</p></div>
-<div class="q"><h3>Do I upload my mix here?</h3><p>No. Your mix stays where you posted it, on a music sharing platform, like SoundCloud. Mix Journal reads it live and links back to it.</p></div>
-<div class="q"><h3>What gets saved?</h3><p>Only what you enter here: your song scores and any overall notes. These are optional and you can delete this data any time. Note that your mix, comments, and description all live on your music sharing platform. We only read and reformat that data.</p></div>
+<div class="q"><h3>Does this replace SoundCloud?</h3><p>No. You keep uploading your mix and tracklist to SoundCloud, and comments still live there. Mix Journal is a design layer that makes the feedback easier to understand.</p></div>
+<div class="q"><h3>Will it post anything without me?</h3><p>Never. You can post comments from here to SoundCloud, but only when you press Post.</p></div>
+<div class="q"><h3>Do I upload my mix here?</h3><p>No. Your mix stays on SoundCloud. Mix Journal reads it live and links back to it.</p></div>
+<div class="q"><h3>What gets saved?</h3><p>Only what you enter here: your song scores and any overall notes. These are optional and you can delete this data any time. Note that your mix, comments, and description all live on SoundCloud. We only read and reformat that data.</p></div>
 <div class="q"><h3>Who can see my journal?</h3><p>Anyone with the link can read it. Reviewers’ overall notes stay private until you choose to show one.</p></div>
 <div class="q"><h3>What does it cost?</h3><p>It’s free. Open any of your mixes and see it as a journal in a minute.</p></div>
 </div>
@@ -364,7 +364,7 @@ html{scroll-behavior:smooth}
 <p class="sub">Open your latest mix as a journal.</p>
 <div class="ctas" style="justify-content:center"><a class="btn go" href="/api/auth/login?next=/mixes.html">Start your journal</a></div>
 <form id="tryForm">
-<input type="url" id="tryUrl" name="url" required placeholder="Paste a link to any public mix" aria-label="Link to a public SoundCloud mix">
+<input type="url" id="tryUrl" name="url" required placeholder="Paste a link to any public SoundCloud mix" aria-label="Link to a public SoundCloud mix">
 <button class="btn line" type="submit">Try it with any mix</button>
 </form>
 <p id="tryErr" class="err" role="status" hidden></p>
