@@ -59,11 +59,16 @@ Built and committed on branch `auth`:
 - Test that the SoundCloud refresh token keeps renewing after an hour (post a comment as a reviewer an hour after signing in).
 
 ## Launch (Michelle)
-- [ ] Buy mymixjournal.com; add as custom domain in Netlify (HTTPS is included).
-- [ ] Switch the SoundCloud Redirect URI to https://mymixjournal.com/api/auth/callback (the box takes one address).
-- [ ] Merge `auth` into `main` once everything is tested on the branch deploy (each production deploy = 15 credits; Free plan = 300/month).
+Do the first five in this order:
+- [x] Buy mymixjournal.com and connect it to Netlify. Done: it loads over HTTPS (Dec 23), showing the old app until `auth` is merged.
+- [ ] In Netlify, check that mymixjournal.com (not www) is the primary domain, and that PUBLIC_ORIGIN is not set.
+- [ ] Finish testing on the branch deploy, then merge `auth` into `main` and push (each production deploy = 15 credits; Free plan = 300/month). netlify.toml then sends studentmixreview.netlify.app to mymixjournal.com.
+- [ ] Right after that deploy, switch the SoundCloud Redirect URI to https://mymixjournal.com/api/auth/callback (the box takes one address, so sign-in on the branch deploy stops working).
+- [ ] Test on mymixjournal.com: sign in, open a journal, make a reviewer link. Also check that the old address redirects.
+
+Also before launch:
 - [ ] Read the SoundCloud API Terms and Rate Limits before launch; consider asking API support about the "do not replicate SoundCloud" clause.
 - [ ] Add a contact line to the privacy page.
-- [ ] Netlify env vars SC_CLIENT_ID, SC_CLIENT_SECRET, SESSION_SECRET are set. PUBLIC_ORIGIN is optional.
+- [ ] Netlify env vars SC_CLIENT_ID, SC_CLIENT_SECRET, SESSION_SECRET are set. PUBLIC_ORIGIN is not needed: sign-in uses the address the visitor is on.
 - [ ] A second SoundCloud account or Jess for reviewer testing.
 - [ ] Clean npm install on her Mac; delete pleasure_mix_helper/; review the mix-review-page skill proposal.

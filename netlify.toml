@@ -8,6 +8,14 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# The old production address goes to the real domain, so sign-in always starts there.
+# Branch deploys (auth--studentmixreview.netlify.app) are a different host and are not affected.
+[[redirects]]
+  from = "https://studentmixreview.netlify.app/*"
+  to = "https://mymixjournal.com/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/try"
   to = "/view.html"
